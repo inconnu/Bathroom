@@ -20,7 +20,7 @@
     "description": "Model core: src/model/units.ts (formatFtIn/parseFtIn, 1/4in rounding), geometry.ts (Rect, overlap/contains, rotateFootprint), floorplan.ts (all Reference Geometry constants with source comments, walls/openings/rooms per phase incl. immutable stack wall, Before fixtures, After Starter layout, list of ESTIMATE constants). Exhaustive unit tests.",
     "skillName": "model-logic",
     "milestone": 1,
-    "status": "pending",
+    "status": "completed",
     "fulfills": [
       "VAL-PLAN-002",
       "VAL-PLAN-005",
@@ -30,7 +30,7 @@
     "expectedBehavior": "buildFloorPlan() returns phase-specific geometry matching architecture.md tables; tests assert room sizes 148x137, 159x137, 124x38, before bath 60x95, stack wall x0-48 y180-184.",
     "workerSessionIds": [],
     "createdAt": "2026-12-19T23:31:49Z",
-    "updatedAt": "2026-12-19T23:31:49Z",
+    "updatedAt": "2026-12-19T23:43:04Z",
     "cancelReason": null
   },
   {

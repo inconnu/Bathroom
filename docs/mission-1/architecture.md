@@ -253,3 +253,37 @@ the list.
 - **3D is view-only.** The editing UX stays in 2D and 3D is a derived renderer. The project doc notes that 3D
   complicates object creation.
 - **Port 5317 / 5318 with strictPort.** This avoids clashing with other Vite apps on the default 5173.
+
+## As-Built Notes (updated by the orchestrator from worker handoffs)
+
+These decisions were made during FEAT-002. Later features must follow them.
+
+### Fixtures
+- Fixtures in `floorplan.ts` are `FixtureSpec = {id, kind, cx, cy, w, d, rot}`. They are built on `Footprint` from
+  `geometry.ts`.
+- At `rot: 0`, `w` runs east–west and the fixture's front faces south. The Before tub and the Starter counter use
+  `rot: 90`.
+- FEAT-005 maps `plan.starterFixtures` straight to `PlacedObject`.
+
+### Openings
+`Opening.along` is the **absolute** coordinate along the wall's long axis. It is not an offset from the wall's start.
+
+### IDs
+These ids become the testids `wall-<id>`, `opening-<id>` and `room-<id>`.
+
+- **Walls:** `ext-n`, `ext-s`, `ext-w`, `ext-e`, `bed-n`, `bed-s`, `hall-west` (the green wall, exported as
+  `GREEN_WALL_ID`), `stack`, `bath-n`, `bath-s`, `closet-n-div`, `closet-s-div`, and `bath-door-infill` (After only).
+- **Openings:** `win-nw-north`, `win-nw-west`, `win-bath-west`, `win-sw-west`, `win-sw-south`, `door-nw`, `door-sw`,
+  `door-closet-n`, `door-closet-s`, `door-linen-n`, `door-linen-s`, `door-bath-east`, `stair`, `barn-n`, `barn-s`.
+- **Before-only rooms:** `closet-n`, `closet-s`, `linen-n`, `linen-s`.
+
+### Helpers
+`floorplan.ts` exports these helpers:
+
+- `wallsFor`, `openingsFor`, `roomsFor`, `fixturesFor`
+- `roomFor`, `stackWall`
+- `openingRect`, `stairRunRect`, `fixtureRect`
+- `ESTIMATES`: 42 entries. The info panel should group them by category.
+
+### Measurement judgment calls
+These are recorded in `library/measurements.md`.

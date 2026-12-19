@@ -1,0 +1,13 @@
+{
+  "featureId": "FEAT-002",
+  "status": "completed",
+  "startedAt": "",
+  "completedAt": "2026-12-19T23:43:04Z",
+  "repoChanged": true,
+  "commitId": "243ac0c",
+  "repoPath": "/Users/craigkelley/Projects/Bathroom",
+  "summary": "Added src/model/units.ts (formatFtIn/parseFtIn with 1/4in rounding, roundToQuarter; parse returns null on bad input), src/model/geometry.ts (Point/Rect/Footprint/Region types, rectsOverlap with edge-touch=no overlap, rectContains, regionContainsRect, regionOutline, rotateFootprint for 0/90/180/270, normalizeRotation) and src/model/floorplan.ts (all Reference Geometry constants with PDF/ESTIMATE source comments, derived y-bands, deeply-frozen buildFloorPlan() with phase-scoped walls incl. immutable 'stack' wall x0-48 y180-184, openings incl. barn-n/barn-s with slide data, rooms incl. After bathroom with stack cutout, Before fixtures, After Starter fixtures, bounds, ESTIMATES list; helpers wallsFor/openingsFor/roomsFor/fixturesFor/roomFor/stackWall/openingRect/stairRunRect). 164 unit tests pass; typecheck and lint clean. Judgment calls recorded in docs/mission-1/library/measurements.md.",
+  "needsOrchestrator": false,
+  "orchestratorNote": null,
+  "workerSessionId": null
+}
