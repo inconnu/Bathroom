@@ -299,3 +299,13 @@ These are recorded in `library/measurements.md`.
 - `src/ui/app.ts` owns state and exposes `app.setState(...)`. `src/ui/toolbar.ts` builds toolbar groups. The shell
   `main` holds `.plan-area`. Side panels go in an `<aside>` appended to `main`.
 - Rooms that get dimensions are listed in `DIMENSIONED_ROOMS` in `svgPlan.ts`.
+
+### Fixtures and info panel (FEAT-004)
+- Read-only Before fixtures and Starter fixtures are drawn by `src/render/svgObjects.ts` as `fixture-<id>` groups,
+  e.g. `fixture-before-tub`. Each carries `data-readonly`. They are separate from `obj-<id>`, which is reserved for
+  editable placed objects (M2).
+- `renderPlan` draws `fixturesFor(phase)` by default. `options.fixtures` overrides this.
+- **M2 must** turn the Starter fixtures into layout objects. In After it must then pass `options.fixtures: []` (or
+  equivalent), so the Starter fixtures are not drawn twice. Draw the editable objects with the shared
+  `renderFixtureSymbol`.
+- The info panel (`src/ui/info.ts`) groups the estimates by constant-name prefix, using `ESTIMATE_CATEGORIES`.

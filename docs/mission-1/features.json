@@ -56,7 +56,7 @@
     "description": "Before/After toggle (phase-before/phase-after, default after): Before shows closets, original bath walls, east door, original fixtures; After shows enlarged bath, barn doors + tracks on bedroom side, walled-in east door, red stack wall, green vanity wall. Info panel listing ESTIMATE constants and +/-5% caveat. e2e tests.",
     "skillName": "ui-feature",
     "milestone": 1,
-    "status": "pending",
+    "status": "completed",
     "fulfills": [
       "VAL-VIEW-001",
       "VAL-VIEW-002",
@@ -68,7 +68,7 @@
     "expectedBehavior": "Both phases render per architecture.md; full M1 command suite green.",
     "workerSessionIds": [],
     "createdAt": "2026-12-19T23:31:49Z",
-    "updatedAt": "2026-12-19T23:31:49Z",
+    "updatedAt": "2026-12-19T23:54:34Z",
     "cancelReason": null
   },
   {

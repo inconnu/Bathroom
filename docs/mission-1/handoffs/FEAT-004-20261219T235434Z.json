@@ -1,0 +1,13 @@
+{
+  "featureId": "FEAT-004",
+  "status": "completed",
+  "startedAt": "",
+  "completedAt": "2026-12-19T23:54:34Z",
+  "repoChanged": true,
+  "commitId": "a04be05b4ac66c9be60ba1988ded0b64699064a6",
+  "repoPath": "/Users/craigkelley/Projects/Bathroom",
+  "summary": "Added the Before/After toggle to the toolbar (phase-before/phase-after with aria-pressed, default After). Phase switching re-renders through app.setState. New src/render/svgObjects.ts draws fixtures as plan symbols (tub with drain, toilet tank and bowl, counter with sink oval) as fixture-<id> groups carrying data-kind/cx/cy/w/d/rot/x/y and data-readonly. renderPlan draws fixturesFor(phase) by default and accepts an optional options.fixtures override for M2. New src/ui/info.ts adds the info-panel aside: all 42 ESTIMATES grouped into Walls and closets, Windows, Doors and stair, Barn doors and Fixtures (unknown names go to Other), with ft-in values, constant names and the +/-5% caveat. Unit tests cover the grouping and the symbols. tests/e2e/phase.spec.ts covers VAL-VIEW-001..004, keyboard toggling and tablet width. typecheck, lint, test (200), build and test:e2e (15) are all green. Screenshots are in library/screenshots/FEAT-004.png and FEAT-004-before.png.",
+  "needsOrchestrator": false,
+  "orchestratorNote": null,
+  "workerSessionId": null
+}
