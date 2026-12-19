@@ -38,7 +38,7 @@
     "description": "SVG plan renderer + viewport: render/viewport.ts (inch<->px, zoom 25-800%, pan, fit), render/svgPlan.ts (walls, windows, doors with swings, stair, room labels, dimension callouts, north arrow, toggleable grid), cursor ft-in readout; toolbar zoom/grid buttons; e2e tests.",
     "skillName": "ui-feature",
     "milestone": 1,
-    "status": "pending",
+    "status": "completed",
     "fulfills": [
       "VAL-PLAN-001",
       "VAL-PLAN-003",
@@ -48,7 +48,7 @@
     "expectedBehavior": "Plan renders with correct testids and dimension labels; zoom/pan/grid/cursor readout work.",
     "workerSessionIds": [],
     "createdAt": "2026-12-19T23:31:49Z",
-    "updatedAt": "2026-12-19T23:31:49Z",
+    "updatedAt": "2026-12-19T23:51:06Z",
     "cancelReason": null
   },
   {

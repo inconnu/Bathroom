@@ -287,3 +287,15 @@ These ids become the testids `wall-<id>`, `opening-<id>` and `room-<id>`.
 
 ### Measurement judgment calls
 These are recorded in `library/measurements.md`.
+
+### Renderer (FEAT-003)
+- `src/render/svgNode.ts` is a virtual SVG tree, which makes `renderPlan(plan, phase, view, {grid})` pure. Apply it to
+  the DOM with `renderInto(svg, node)`. That call keeps the root `<svg>` element, so pointer capture survives
+  re-renders.
+- `plan-svg` carries `data-phase`, `data-zoom`, `data-scale`, `data-tx`, `data-ty` and `data-grid`.
+- `cursor-readout` shows the position as ft-in text and also carries `data-x` and `data-y` in inches.
+- Zoom: 100% = 1 CSS px per inch. The default view is fit-to-floor.
+- An element marked `data-no-pan` (or anything inside one) does not start a pan. Placed objects must use it.
+- `src/ui/app.ts` owns state and exposes `app.setState(...)`. `src/ui/toolbar.ts` builds toolbar groups. The shell
+  `main` holds `.plan-area`. Side panels go in an `<aside>` appended to `main`.
+- Rooms that get dimensions are listed in `DIMENSIONED_ROOMS` in `svgPlan.ts`.
