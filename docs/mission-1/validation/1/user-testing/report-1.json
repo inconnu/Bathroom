@@ -1,0 +1,50 @@
+{
+  "overallStatus": "pass",
+  "assertionResults": [
+    {
+      "id": "VAL-PLAN-001",
+      "status": "passed",
+      "evidence": "Playwright/Chromium against http://localhost:5318 (1400x900). room-nw-bedroom, room-sw-bedroom, room-hallway and room-bathroom are visible, with text labels 'Bedroom, Upper NW', 'Bedroom, Upper SW', 'Upper Hallway' and 'Bathroom'. Dim labels: dim-nw-bedroom-depth=12'4\", dim-nw-bedroom-width=11'5\", dim-sw-bedroom-depth=13'3\", dim-sw-bedroom-width=11'5\", dim-hallway-depth=10'4\", dim-hallway-width=3'2\". Screenshots: 01-initial-after.png, 06-after-zoomed.png. Raw data: raw-results.json (plan001)."
+    },
+    {
+      "id": "VAL-PLAN-003",
+      "status": "passed",
+      "evidence": "[data-testid^=opening-] count: After=10 (win-nw-north, win-nw-west, win-bath-west, win-sw-west, win-sw-south, door-nw, door-sw, stair, barn-n, barn-s); Before=13 (the same 5 windows, 2 bedroom doors and stair, plus door-closet-n/s, door-linen-n/s and door-bath-east, and no barn doors). The windows sit on ext-n, ext-w (x3) and ext-s. The bedroom doors are on bed-n/bed-s at x 99-135, off the hallway. The stair is on ext-e (y 205, 36\") and drawn with treads and 'DN'. Screenshots: 04-before-full.png, 02-after-full.png, 05-before-zoomed.png, 06-after-zoomed.png."
+    },
+    {
+      "id": "VAL-PLAN-004",
+      "status": "passed",
+      "evidence": "Fit (default): zoom 171%, scale 1.709. zoom-in gave 214% (scale 2.136). 3x zoom-out gave 109%. The zoom clamps at 25% and 800%. Mouse wheel zooms (171 to 268%). zoom-fit returns to 171% with all exterior walls and the stair inside the svg bounds. Dragging on empty svg space panned tx/ty by exactly (+120,+80) with the zoom unchanged. Dragging on empty room floor also pans (-50,-30). grid-toggle: plan-grid is removed and data-grid=off / aria-pressed=false, then restored on a second click. cursor-readout at the NW bedroom interior NW corner, default zoom: '0'0 1/4\", 0'0 1/4\"' (data-x=0.25, data-y=0.25, within 1\"). At (137,148) it reads 11'5\", 12'4\". It reads '—' when the pointer leaves the plan. Screenshots: 07-zoom-in.png, 08-zoom-out.png, 09-zoom-fit.png, 10-panned.png, 11-grid-off.png, 12-cursor-nw-corner.png."
+    },
+    {
+      "id": "VAL-VIEW-001",
+      "status": "passed",
+      "evidence": "After clicking phase-before: plan-svg data-phase=before, and phase-before is aria-pressed=true. Visible: wall-closet-n-div, wall-closet-s-div, wall-bath-n (x48-95, y180-184), wall-bath-s (x0-95, y244-248), wall-stack, opening-door-bath-east, and read-only fixture-before-tub (60x30 at x0,y184), fixture-before-toilet (18x28 at x37,y184) and fixture-before-vanity (29x19 at x55,y186). There are 0 barn-door elements and wall-bath-door-infill is absent. The bathroom room is x0-95, y184-244, with dims reading 5'0\" (depth) x 7'11\" (width). Closet and linen rooms are labeled. Screenshots: 04-before-full.png, 05-before-zoomed.png."
+    },
+    {
+      "id": "VAL-VIEW-002",
+      "status": "passed",
+      "evidence": "phase-after (default and after toggling back): the closet-n/s-div and bath-n/s walls, the closet and linen rooms and door-bath-east are all absent; wall-stack remains. room-bathroom spans x0-95, y152-276 and its dims read 10'4\" x 7'11\". opening-barn-n and opening-barn-s are drawn with tracks from x 12 to 88. The north panel sits at y145.6-148 (NW bedroom side of bed-n) and the south panel at y280-282.3 (SW bedroom side of bed-s). Green wall: wall-hall-west x95-99, y152-276 plus wall-bath-door-infill y212-242, both green rgb(46,125,50), with no openings on hall-west, so the wall is continuous. Screenshots: 02-after-full.png, 06-after-zoomed.png."
+    },
+    {
+      "id": "VAL-VIEW-003",
+      "status": "passed",
+      "evidence": "wall-stack is present in both phases with data-x=0, data-y=180, data-w=48, data-h=4. Its screen-bbox converted to model units is x0-48, y180-184 in both phases. It has data-immutable=true in both phases. After: computed fill is red rgb(211,47,47), class wall--stack-highlight. Before: the fill is the normal partition colour rgb(62,76,89). Screenshots: 06-after-zoomed.png, 05-before-zoomed.png."
+    },
+    {
+      "id": "VAL-VIEW-004",
+      "status": "passed",
+      "evidence": "info-panel is visible beside the plan. info-caveat reads 'Source measurements (Pillar To Post PDFs) are quoted at ±5%. ... verify them in the field.' It has 42 estimate-* rows in 5 groups (walls/closets, windows, doors/stair, barn doors, fixtures), each showing its name, constant id, ft-in value and an 'est.' tag. The count matches the 42 ESTIMATES stated in architecture.md. All EST constants in the architecture Reference Geometry table are present: PARTITION_T 0'4\", EXTERIOR_T 0'6\", CLOSET_DEPTH 2'4\", STACK_WALL_LEN 4'0\". Screenshot: 03-info-panel.png."
+    }
+  ],
+  "friction": [
+    "No console errors or warnings were seen during the whole run.",
+    "The VAL-VIEW-003 title says the stack wall is 'highlighted in both phases', but the body only requires red in After. In Before the stack wall has the same fill as other partitions; it can only be told apart from the lighter bath-n wall next to it by shade. This meets the contract text, but the title may lead readers to expect a Before highlight.",
+    "Before mode reuses the After viewport (zoom and pan persist across the phase toggle). This is expected, but worth knowing for screenshot comparisons.",
+    "Readout probes need the plan's screen transform: (svgRect.left + data-tx + x*data-scale). The data-tx/ty/scale attributes on plan-svg made this easy. A library/user-testing.md documenting this would help future validators.",
+    "No library/user-testing.md exists. No isolation rules were needed: a single read-only browser session against the shared preview server."
+  ],
+  "milestone": 1,
+  "type": "user-testing",
+  "sequence": 1
+}

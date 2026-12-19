@@ -1,0 +1,88 @@
+{
+  "overallStatus": "pass",
+  "commandResults": {
+    "typecheck": "pass",
+    "lint": "pass",
+    "test": "pass",
+    "build": "pass",
+    "test_e2e": "pass"
+  },
+  "autoFixesApplied": [],
+  "featureReviews": [
+    {
+      "featureId": "FEAT-001",
+      "commitId": "9701bff777ddd67a7ac4e1d05a1ed5adf03d28eb",
+      "verdict": "approved",
+      "findings": [
+        "Vite + strict TS, ESLint flat config, Vitest (tests/unit), Playwright (tests/e2e) scaffolded; scripts dev/build/preview/typecheck/lint/test/test:e2e present.",
+        "vite.config.ts pins server 5317 and preview 5318, both strictPort: true; playwright webServer reuses the 5318 preview (reuseExistingServer: true)."
+      ]
+    },
+    {
+      "featureId": "FEAT-002",
+      "commitId": "243ac0c",
+      "verdict": "approved",
+      "findings": [
+        "src/model/floorplan.ts exports every Reference Geometry constant with matching values and a source comment (PDF central-/wall-measurements or ESTIMATE); derived bands are computed from them, not re-stated.",
+        "Cross-check: every constant whose comment says ESTIMATE is listed in ESTIMATES (42 entries), and none tagged PDF is. Non-PDF/non-ESTIMATE sources are only CEILING_HEIGHT (project_design.md), COUNTER_DEPTH (mission.md), BARN_*_SLIDE (markup.png direction): acceptable, not in the reference table.",
+        "Stack wall: kind 'stack', immutable true, rect x0-48 y180-184, phases both; only immutable wall (unit tested).",
+        "units.ts: formatFtIn/parseFtIn handle 148<->12'4\", 63.5<->5'3 1/2\", plain inches, quarter-inch rounding with carry, reject malformed input (returns null; formatFtIn throws RangeError on non-finite). Minor nit: parseFtIn rejects `5'\"` (feet with bare inch mark); harmless.",
+        "Model is DOM-free and the plan is deep-frozen."
+      ]
+    },
+    {
+      "featureId": "FEAT-003",
+      "commitId": "26d3321",
+      "verdict": "approved",
+      "findings": [
+        "renderPlan(plan, phase, view, options) is pure over a virtual SvgNode tree; renderInto keeps the root <svg>. Matches architecture as-built notes.",
+        "All pixel sizes (zoom limits 25%-800%, fit padding, annotation sizes) live in render/viewport.ts; svgPlan converts via pxToInches. Grid spacing derives from INCHES_PER_FOOT. No dimension literals in src/render or src/ui (only symbol proportion ratios and pixel styling constants).",
+        "Dimension labels are formatFtIn of the room rect sizes, so they can't drift from the model; dim-<room>-width/-depth testids per UI contract.",
+        "Pan ignores [data-no-pan] targets unless Space is held, ready for M2 objects; cursor readout updates without re-rendering the plan."
+      ]
+    },
+    {
+      "featureId": "FEAT-004",
+      "commitId": "a04be05b4ac66c9be60ba1988ded0b64699064a6",
+      "verdict": "approved",
+      "findings": [
+        "Phase toggle defaults to 'after'; phase-filtered walls/openings/rooms/fixtures via *For(phase) helpers.",
+        "wall-stack gets class wall--stack-highlight (fill #d32f2f) only in After, and data-immutable=\"true\" in both phases. GREEN wall + bath-door-infill styled green in After.",
+        "Fixtures are drawn as fixture-<id> with data-readonly, leaving obj-<id> for M2 editable objects, per as-built notes.",
+        "Info panel built from ESTIMATES, grouped via ESTIMATE_CATEGORIES, with formatFtIn values and a ±5% caveat. Static and phase-independent.",
+        "Observation (not a failure): in Before the stack wall uses the default wall fill. The contract body only requires red in After, although the VAL-VIEW-003 title says 'highlighted in both phases'."
+      ]
+    }
+  ],
+  "assertionResults": [
+    {
+      "id": "VAL-PLAN-001",
+      "status": "passed",
+      "evidence": "svgPlan.ts renders room-<id> groups with labels and dim-<room>-width/-depth computed by formatFtIn from room rects (NW 148x137, SW 159x137, hallway 124x38). e2e plan.spec.ts 'VAL-PLAN-001' passed against the 5318 preview, asserting dim texts 12'4\"/11'5\", 13'3\"/11'5\", 10'4\"/3'2\" and the four room testids are visible."
+    },
+    {
+      "id": "VAL-PLAN-002",
+      "status": "passed",
+      "evidence": "floorplan.ts exports all Reference Geometry constants with PDF/ESTIMATE source comments. tests/unit/floorplan.test.ts asserts NW 148x137, SW 159x137, hallway 124x38 and Before bath 60x95 (rect 0,184-95,244). A grep of src/render and src/ui finds no dimension literals: only pixel styling in viewport.ts (the sanctioned pixel module), symbol proportion ratios in svgObjects.ts and grid spacing derived from INCHES_PER_FOOT. npm test: 200/200 passed."
+    },
+    {
+      "id": "VAL-PLAN-005",
+      "status": "passed",
+      "evidence": "tests/unit/units.test.ts covers 148<->12'4\", 63.5<->5'3 1/2\", plain inches, nearest-1/4\" rounding incl. carry into next inch/foot, round-trip both ways, and rejects malformed inputs (toBeNull). npm test passed."
+    },
+    {
+      "id": "VAL-VIEW-003",
+      "status": "passed",
+      "evidence": "Model: stack wall rect x0-48 y180-184, phases both, immutable (unit-tested). Render: wall-stack carries data-x=0 data-y=180 data-w=48 data-h=4 and data-immutable=true in both phases; class wall--stack-highlight -> fill #d32f2f in After only. e2e phase.spec.ts 'VAL-VIEW-003' passed, checking attributes in both phases and CSS fill rgb(211,47,47) in After."
+    },
+    {
+      "id": "VAL-QUAL-001",
+      "status": "passed",
+      "evidence": "npm run typecheck exit 0; npm run lint exit 0; npm test exit 0 (8 files, 200 tests); build (tsc --noEmit && vite build) exit 0; npm run test:e2e exit 0 (15/15 passed against the running 5318 preview)."
+    }
+  ],
+  "friction": [
+    "The build gate was run as `npx tsc --noEmit && npx vite build --outDir <scratchpad>/dist`, the same steps as `npm run build` with a different output directory. Writing to the repo's dist/ would have changed the files the shared 5318 preview server was serving while the parallel user-testing validator was using it. The output had 17 modules, 25.87 kB JS and 3.98 kB CSS.",
+    "The FEAT-002 handoff records an abbreviated commitId (243ac0c), unlike the full SHAs for FEAT-001/004. It still resolves."
+  ]
+}
