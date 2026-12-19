@@ -3,7 +3,7 @@
  * from `(plan, phase, view, grid)`; the DOM is never patched ad hoc.
  */
 
-import { buildFloorPlan, type FloorPlan, type Phase } from '../model/floorplan.ts';
+import { buildFloorPlan, ESTIMATES, type FloorPlan, type Phase } from '../model/floorplan.ts';
 import type { Point } from '../model/geometry.ts';
 import { formatFtIn, roundToQuarter } from '../model/units.ts';
 import { renderInto, SVG_NS } from '../render/svgNode.ts';
@@ -18,6 +18,7 @@ import {
   type ViewState,
 } from '../render/viewport.ts';
 import { mountAppShell } from '../shell.ts';
+import { createInfoPanel } from './info.ts';
 import { createToolbar } from './toolbar.ts';
 import { attachViewportInput } from './viewportInput.ts';
 
@@ -50,6 +51,7 @@ export function mountApp(root: HTMLElement): App {
   const svg = document.createElementNS(SVG_NS, 'svg');
   planArea.append(svg);
   shell.main.append(planArea);
+  shell.main.append(createInfoPanel(ESTIMATES));
 
   const screenSize = (): ScreenSize => {
     const r = svg.getBoundingClientRect();
@@ -58,7 +60,7 @@ export function mountApp(root: HTMLElement): App {
 
   const render = (): void => {
     renderInto(svg, renderPlan(plan, state.phase, state.view, { grid: state.grid }));
-    toolbar.update({ zoomPercent: zoomPercent(state.view), grid: state.grid });
+    toolbar.update({ phase: state.phase, zoomPercent: zoomPercent(state.view), grid: state.grid });
   };
 
   const setState = (patch: Partial<AppState>): void => {
@@ -77,6 +79,7 @@ export function mountApp(root: HTMLElement): App {
   };
 
   const toolbar = createToolbar({
+    onPhase: (phase) => setState({ phase }),
     onZoomIn: () => userView(zoomIn(state.view, screenSize())),
     onZoomOut: () => userView(zoomOut(state.view, screenSize())),
     onZoomFit: () => {

@@ -8,6 +8,7 @@
  */
 
 import {
+  fixturesFor,
   GREEN_WALL_ID,
   isHorizontal,
   openingRect,
@@ -16,6 +17,7 @@ import {
   stairRunRect,
   wallsFor,
   type Direction,
+  type FixtureSpec,
   type FloorPlan,
   type Opening,
   type Phase,
@@ -24,6 +26,7 @@ import {
 } from '../model/floorplan.ts';
 import { rectBottom, rectRight, regionOutline, type Point, type Rect } from '../model/geometry.ts';
 import { formatFtIn, INCHES_PER_FOOT } from '../model/units.ts';
+import { renderFixtures } from './svgObjects.ts';
 import { h, num, type SvgNode } from './svgNode.ts';
 import {
   ANNOTATION_PX,
@@ -37,6 +40,11 @@ import {
 export interface PlanRenderOptions {
   /** Draw the 6" / 1 ft grid. */
   readonly grid: boolean;
+  /**
+   * Fixtures to draw. Defaults to the phase's plan fixtures: the read-only Before fixtures or the After "Starter"
+   * preset (M2 passes the editable layout's objects instead).
+   */
+  readonly fixtures?: readonly FixtureSpec[];
 }
 
 /** Grid spacings: 1 ft major lines and 6" minor lines (unit definitions, not measurements). */
@@ -87,6 +95,7 @@ export function renderPlan(plan: FloorPlan, phase: Phase, view: ViewState, optio
   const layers: SvgNode[] = [];
   if (options.grid) layers.push(renderGrid(plan.bounds, view));
   layers.push(h('g', { class: 'plan-rooms' }, rooms.map((r) => renderRoom(r, ctx))));
+  layers.push(renderFixtures(options.fixtures ?? fixturesFor(phase, plan), phase));
   layers.push(h('g', { class: 'plan-walls' }, walls.map((w) => renderWall(w, phase))));
   layers.push(h('g', { class: 'plan-openings' }, openings.map((o) => renderOpening(o, plan, walls, ctx))));
   layers.push(h('g', { class: 'plan-dims' }, rooms.flatMap((r) => renderRoomDims(r, ctx))));

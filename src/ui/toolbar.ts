@@ -1,9 +1,12 @@
+import type { Phase } from '../model/floorplan.ts';
+
 /**
- * The top toolbar: zoom and grid controls plus the cursor readout. It holds no state of its own; `update` reflects
+ * The top toolbar: the Before/After phase toggle, zoom and grid controls plus the cursor readout. It holds no state of its own; `update` reflects
  * the app state and the callbacks report user intent back to the app.
  */
 
 export interface ToolbarCallbacks {
+  readonly onPhase: (phase: Phase) => void;
   readonly onZoomIn: () => void;
   readonly onZoomOut: () => void;
   readonly onZoomFit: () => void;
@@ -11,6 +14,7 @@ export interface ToolbarCallbacks {
 }
 
 export interface ToolbarView {
+  readonly phase: Phase;
   readonly zoomPercent: number;
   readonly grid: boolean;
 }
@@ -52,6 +56,9 @@ export function createToolbar(cb: ToolbarCallbacks): Toolbar {
   element.setAttribute('aria-label', 'Plan tools');
   element.dataset.testid = 'toolbar';
 
+  const phaseBefore = button('phase-before', 'Before', 'Show the Before (current) layout', () => cb.onPhase('before'));
+  const phaseAfter = button('phase-after', 'After', 'Show the After (remodel) layout', () => cb.onPhase('after'));
+
   const zoomOut = button('zoom-out', '−', 'Zoom out', cb.onZoomOut);
   const zoomIn = button('zoom-in', '+', 'Zoom in', cb.onZoomIn);
   const zoomFit = button('zoom-fit', 'Fit', 'Zoom to fit the whole floor', cb.onZoomFit);
@@ -75,6 +82,7 @@ export function createToolbar(cb: ToolbarCallbacks): Toolbar {
   spacer.className = 'tb-spacer';
 
   element.append(
+    group('Layout phase', phaseBefore, phaseAfter),
     group('Zoom', zoomOut, zoomLevel, zoomIn, zoomFit),
     group('Display', grid),
     spacer,
@@ -84,6 +92,8 @@ export function createToolbar(cb: ToolbarCallbacks): Toolbar {
   return {
     element,
     update(view) {
+      phaseBefore.setAttribute('aria-pressed', String(view.phase === 'before'));
+      phaseAfter.setAttribute('aria-pressed', String(view.phase === 'after'));
       zoomLevel.textContent = `${view.zoomPercent}%`;
       grid.setAttribute('aria-pressed', String(view.grid));
     },
