@@ -4,7 +4,7 @@
     "description": "Scaffold Vite + strict TypeScript app with ESLint, Vitest and Playwright; scripts dev/build/preview/typecheck/lint/test/test:e2e; ports 5317/5318 strictPort; app shell + smoke tests; README run instructions.",
     "skillName": "scaffold",
     "milestone": 1,
-    "status": "pending",
+    "status": "completed",
     "fulfills": [
       "VAL-QUAL-001"
     ],
@@ -12,7 +12,7 @@
     "expectedBehavior": "All services.yaml commands pass; preview serves app shell on 5318.",
     "workerSessionIds": [],
     "createdAt": "2026-12-19T23:31:49Z",
-    "updatedAt": "2026-12-19T23:31:49Z",
+    "updatedAt": "2026-12-19T23:35:30Z",
     "cancelReason": null
   },
   {
