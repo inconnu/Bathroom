@@ -1,0 +1,255 @@
+# Architecture: Bathroom Remodel Planner (Mission 1)
+
+## System Overview
+
+This is a static single-page app: Vite and strict TypeScript, with no framework and no backend. The core is the
+**plan model** in `src/model/`. It is pure TypeScript with no DOM access, which makes it fully unit-testable, and it
+describes the fixed building geometry in inches. On top of the model sits a **layout**: the user-editable list of
+placed objects.
+
+Rendering is a pure function:
+
+```
+render(plan: FloorPlan, phase: 'before'|'after', layout: Layout, view: ViewState) -> SVG DOM
+```
+
+User input is turned into **commands** on an undo/redo history. Every committed change re-renders the plan and
+triggers a debounced autosave to `localStorage`. The 3D view (M5) is a second renderer over the same
+`(plan, phase, layout)` data.
+
+```
+ ┌────────────┐   commands    ┌──────────────┐   state    ┌──────────────┐
+ │  src/ui/*  │ ────────────▶ │ model/history│ ─────────▶ │ render/svg   │ ─▶ <svg>
+ │ (toolbar,  │               │ + model/rules│            │ three/scene  │ ─▶ <canvas> (M5)
+ │  panels,   │ ◀──────────── │ (validate)   │            └──────────────┘
+ │  pointer)  │   issues       └──────┬───────┘
+ └────────────┘                       │ debounced
+                                      ▼
+                               store/localStore ─▶ localStorage ("bathroom-planner:*")
+```
+
+## Coordinate System & Units
+
+- All model values are **inches**.
+- The origin `(0,0)` is the **interior NW corner of the NW bedroom**. +x points east and +y points south.
+- Interior building width is `137"` (11'5"), from x=0 to x=137.
+- All walls are **axis-aligned rectangles** `{x, y, w, h}`. Diagonal walls are not needed.
+- Display uses ft-in to the nearest ¼", via `formatFtIn(inches)`. For example, `formatFtIn(148)` returns `12'4"`.
+
+## Reference Geometry (`src/model/floorplan.ts`)
+
+Each value below is a named, exported constant in `floorplan.ts`, with its source in a comment. Values marked **EST**
+are estimated from the drawings; the info panel lists them as "estimated — verify in field".
+
+| Constant | Value (in) | Source |
+|---|---|---|
+| `INTERIOR_WIDTH` | 137 | PDF (11'5") |
+| `PARTITION_T` (interior wall thickness) | 4 | EST |
+| `EXTERIOR_T` (drawn outside the interior box) | 6 | EST |
+| `NW_DEPTH` (NW bedroom N–S) | 148 | PDF (12'4") |
+| `BAND_DEPTH` (central band N–S, which is also the hallway length) | 124 | PDF (10'4") |
+| `SW_DEPTH` (SW bedroom N–S) | 159 | PDF (13'3") |
+| `BATH_WIDTH` (west part of band, W–E) | 95 | PDF (7'11") |
+| `HALL_WIDTH` | 38 | PDF (3'2") |
+| `BATH_DEPTH_ORIG` | 60 | PDF (5'0") |
+| `CLOSET_DEPTH` (N and S closets) | 28 | EST: (124 − 60 − 2×4)/2 |
+| `STACK_WALL_LEN` (red wall, measured from the west wall) | 48 | EST from markup |
+
+Derived y-bands, from north to south:
+
+| Band | y range |
+|---|---|
+| NW bedroom | 0–148 |
+| North bedroom wall | 148–152 |
+| North closet | 152–180 |
+| **Old N bath wall** | 180–184 (red wall = x 0–48 of this) |
+| Original bath | 184–244 |
+| Old S bath wall | 244–248 |
+| South closet | 248–276 |
+| South bedroom wall | 276–280 |
+| SW bedroom | 280–439 |
+
+On x:
+
+| Area | x range |
+|---|---|
+| Bath and closets | 0–95 |
+| Hallway west wall (the **green wall** in After) | 95–99 |
+| Hallway | 99–137 |
+
+### Walls and openings
+
+Each wall is `{ id, rect, kind, phases }`.
+
+- `kind`: one of `exterior`, `partition`, `closet`, `bath`, `stack` or `new`.
+- `phases`: a subset of `['before', 'after']`.
+
+| Phase | Walls |
+|---|---|
+| Before only | Closet walls, the original N/S bath walls (except the stack segment), the small linen-closet walls by the hallway, and the east bath door |
+| After only | Infill where the east bath door was (making the green wall solid), and the barn-door openings and tracks |
+| Both | Exterior walls, both bedroom/band walls, the hallway west wall (x 95–99), and the stack wall `x 0–48, y 180–184` |
+
+The stack wall has `kind: 'stack'`, `immutable: true` and is rendered red in After.
+
+Each opening is `{ id, wallId, along: number, width, kind, phases }`. `kind` is `window`, `door`, `barn-door` or
+`stair`. All window and door positions are **EST** from the PDF drawing at about 1.59 px/in:
+
+| Opening | Position | Width | Phases |
+|---|---|---|---|
+| NW north window | x 52–84 | 32" | both |
+| NW west window | y 88–123 | | both |
+| Bath west window | y 201–236 | | both |
+| SW west window | y 292–321 | | both |
+| SW south window | x 33–93 | | both |
+| NW bedroom door (from hallway, on wall y148) | x 99–135 | | both |
+| SW bedroom door (on wall y276) | x 99–135 | | both |
+| Old closet doors (bedroom side) and old bath door (east wall) | y 212–242 | 30" | before only |
+| Stair opening (east exterior wall) | y 205–241 | 36" wide, 56" run east | both |
+| **Barn doors** (after) | north on wall y148, south on wall y276, both x 50–86 | 36" | after |
+
+Each barn-door panel is 38" wide and slides **west**, along the bedroom-side face of the wall. Its track is drawn from
+x 12 to x 88. The opening position, width and slide direction are constants (`BARN_N_*`, `BARN_S_*`).
+
+### Rooms (polygons, for labels and containment)
+
+| Room | x | y | Phases |
+|---|---|---|---|
+| `nw-bedroom` | 0–137 | 0–148 | both |
+| `sw-bedroom` | 0–137 | 280–439 | both |
+| `hallway` | 99–137 | 152–276 | both |
+| `bathroom` (Before) | 0–95 | 184–244 | before |
+| `bathroom` (After) | 0–95 | 152–276, minus the stack wall rect | after |
+
+### Default fixtures
+
+- **Before** fixtures are fixed and read-only:
+  - tub `x 0–30, y 184–244` (60×30, along the west wall)
+  - toilet centered at x 46 against y 184, 18×28
+  - vanity `x 55–84, y 186–205`
+- **After** default layout (the "Starter" preset):
+  - tub and toilet in their original positions (the plumbing is there)
+  - counter 22" deep, flush to the green wall (`x 73–95`), y 160–268 (108" long)
+
+## Components
+
+| Module | Responsibility | Milestone |
+|---|---|---|
+| `src/model/units.ts` | `formatFtIn`, `parseFtIn` (accepts `5'3"`, `63`, `5' 3 1/2"`), rounding to ¼" | M1 |
+| `src/model/geometry.ts` | Rect/point types, `rectsOverlap`, `rectContains`, `rotateFootprint(obj)` returning the axis-aligned rect at 0/90/180/270° | M1 |
+| `src/model/floorplan.ts` | Constants above; `buildFloorPlan(): FloorPlan` returning walls, openings, rooms and defaults; `wallsFor(phase)` | M1 |
+| `src/render/viewport.ts` | Inches↔screen transform, zoom (wheel, buttons, 25%–800%) and pan (drag on empty space or space+drag); the **only** place pixels exist | M1 |
+| `src/render/svgPlan.ts` | Draws walls, openings (door swings, window lines, barn-door panels and tracks), room labels, dimension callouts, grid, north arrow and the stack wall highlight | M1 |
+| `src/render/svgObjects.ts` | Draws placed objects as symbols (tub, toilet, counter with sink; furniture in M4), plus selection handles and issue highlights | M2 |
+| `src/model/catalog.ts` | `ObjectKind` → `{label, defaultW, defaultD, minW, maxW, minD, maxD, allowedRooms, clearances, snapToWall?}` | M2 (extended M4) |
+| `src/model/layout.ts` | `Layout = { schemaVersion: 1, objects: PlacedObject[] }`; `PlacedObject = { id, kind, cx, cy, w, d, rot: 0\|90\|180\|270 }`, with `(cx,cy)` the footprint center, `w` along local x and `d` along local y | M2 |
+| `src/model/rules.ts` | `clampMove(obj, plan, layout)` for hard constraints; `validate(layout, plan): Issue[]` for soft issues | M2 |
+| `src/model/snap.ts` | 1" grid snap; snaps an edge flush to a wall face within 3"; counter snaps to the green wall | M2 |
+| `src/model/history.ts` | Command pattern (`AddObject`, `MoveObject`, `ResizeObject`, `RotateObject`, `DeleteObject`, `ReplaceLayout`), undo/redo stacks, max depth 200; one drag = one command | M2 |
+| `src/store/schema.ts` | Versioned `SavedConfig = { schemaVersion, id, name, createdAt, updatedAt, layout }`; `validateConfig(unknown)`; `migrate()` | M3 |
+| `src/store/localStore.ts` | CRUD over `localStorage` (keys below); handles quota and parse errors gracefully | M3 |
+| `src/ui/app.ts` | Bootstraps the app and owns app state `{phase, mode2d3d, layout, selection, history, activeConfigId}` | M1+ |
+| `src/ui/toolbar.ts`, `palette.ts`, `props.ts`, `issues.ts`, `configs.ts`, `info.ts` | Panels | M1–M3 |
+| `src/ui/pointer.ts` | Pointer and keyboard interaction: select, drag, resize handles, arrow nudge (1", Shift = 6"), Delete/Backspace, R to rotate, Ctrl/Cmd+Z / Shift+Z | M2 |
+| `src/three/scene.ts`, `src/three/controls.ts` | 3D scene from `(plan, phase, layout)`; orbit and walk (WASD + pointer lock, wall collision, eye height 64") | M5 |
+
+**Rule details** (`src/model/rules.ts`):
+
+- **Hard constraints** (`clampMove`):
+  - A bathroom fixture's footprint must lie inside the After bathroom.
+  - No footprint may intersect the stack wall.
+  - Furniture must lie inside its allowed room.
+  - A move or resize that would break a hard constraint is clamped to the nearest valid position. If that's
+    impossible, it is rejected and the object stays where it was.
+- **Soft issues** (`validate`), each with an `objectId` and a `kind`:
+  - `overlap`
+  - `toilet-side-clearance`: less than 15" from the toilet's center to a wall or object
+  - `toilet-front-clearance`: less than 21" clear in front
+  - `blocks-window`: M4, a keep-clear zone 36" deep in front of the NW north window
+  - `blocks-barn-door`: M4, a barn-door panel's slide path or the area in front of an opening
+
+### Persistence keys
+
+| Key | Contents |
+|---|---|
+| `bathroom-planner:draft` | `SavedConfig`-shaped working draft (autosave, debounced 500 ms) |
+| `bathroom-planner:configs` | `[{id, name, updatedAt}]` index |
+| `bathroom-planner:config:<id>` | Full `SavedConfig` |
+
+Export downloads `<name>.bathroom-plan.json`. Import validates the file, migrates it, assigns a new id and adds it to
+the list.
+
+## UI Contract (stable `data-testid`s, used by e2e and validators)
+
+### Toolbar and viewport
+
+| testid | Element |
+|---|---|
+| `phase-before`, `phase-after` | Toggle buttons. The active one has `aria-pressed="true"`. The default is **after**. |
+| `plan-svg` | The root `<svg>`. It carries `data-phase`. |
+| `zoom-in`, `zoom-out`, `zoom-fit` | Zoom buttons |
+| `grid-toggle` | Grid on/off |
+| `cursor-readout` | Pointer position in ft-in |
+| `wall-<id>` | Each wall. The stack wall is `wall-stack` and carries `data-immutable="true"`. |
+| `room-<id>` | Each room |
+| `opening-<id>` | Each opening. Barn doors are `opening-barn-n` and `opening-barn-s`. |
+| `dim-<room-id>-width`, `dim-<room-id>-depth` | Dimension labels |
+| `info-panel` | Lists the estimated constants |
+
+### Editing (M2)
+
+| testid | Element |
+|---|---|
+| `add-bathtub`, `add-toilet`, `add-counter` | Palette buttons. They are disabled in Before. |
+| `obj-<id>` | Each placed object. It carries `data-kind`, `data-cx`, `data-cy`, `data-w`, `data-d`, `data-rot` (inches/degrees) and `data-selected`. |
+| `handle-<n\|s\|e\|w\|ne\|nw\|se\|sw>` | Resize handles on the selected object |
+| `prop-w`, `prop-d`, `prop-cx`, `prop-cy` | Numeric inputs that accept ft-in or inches |
+| `btn-rotate`, `btn-delete`, `btn-undo`, `btn-redo` | Action buttons |
+| `issues-panel` | Has one `issue-<kind>-<objectId>` child per issue. Issue objects also get `data-issue="true"`. |
+
+### Configurations (M3)
+
+| testid | Element |
+|---|---|
+| `config-name` | Name input |
+| `btn-save`, `btn-save-as`, `btn-rename`, `btn-delete-config` | Config actions |
+| `config-list` | List of `config-item-<id>`, each with a `data-name` |
+| `btn-export` | Export button |
+| `input-import` | `<input type=file>` |
+| `toast` | Status and error messages |
+
+### Later milestones
+
+| testid | Element |
+|---|---|
+| `add-king-bed`, `add-closet-module`, `add-couch`, `add-mirror` | Furniture palette buttons (M4) |
+| `mode-2d`, `mode-3d`, `three-canvas`, `walk-toggle` | 3D view controls (M5) |
+
+## Invariants
+
+1. Every model value is in inches. No pixel value exists outside `render/viewport.ts`.
+2. The stack wall is present in both phases, can't be edited, and no object footprint ever intersects it. This holds
+   after any move, resize, undo, redo, load or import.
+3. Before is a read-only view. Nothing in Before can be added, selected for editing, saved or changed.
+4. After-phase fixtures always lie within the After bathroom polygon. In M4, furniture lies within its allowed room.
+5. `render` is a pure function of its inputs. Re-rendering the same state produces the same SVG.
+6. Every user mutation of the layout goes through `history`, so it is undoable.
+7. A stored config always passes `validateConfig`. Corrupt or unknown data is reported and never silently dropped:
+   it is kept in place and a toast is shown.
+8. Measured or estimated dimensions exist only in `floorplan.ts` and `catalog.ts`.
+
+## Key Decisions & Rationale
+
+- **SVG over Canvas for 2D.** Pointer and hit-testing are native, it is crisp at any zoom, it is easy to test
+  (DOM + `data-*`), and the scale is small (fewer than 100 objects).
+- **No framework.** The app has one screen and a handful of panels. Plain TS modules keep dependencies to Vite and
+  Three.js, and keep the rendering pure and testable.
+- **Axis-aligned walls and 90° rotation.** The real floor plan is entirely rectilinear. This keeps the collision math
+  trivial and exact.
+- **Center-based object coordinates.** Rotation doesn't move an object's position, and the `data-cx/cy` test hooks
+  stay stable.
+- **Hard constraints are clamped; soft constraints are flagged.** The user should be able to explore layouts that
+  are too tight, while physically impossible states (inside a wall, outside the room) never happen.
+- **3D is view-only.** The editing UX stays in 2D and 3D is a derived renderer. The project doc notes that 3D
+  complicates object creation.
+- **Port 5317 / 5318 with strictPort.** This avoids clashing with other Vite apps on the default 5173.

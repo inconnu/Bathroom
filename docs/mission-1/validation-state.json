@@ -1,0 +1,423 @@
+{
+  "VAL-PLAN-001": {
+    "title": "Plan renders with the measured rooms",
+    "area": "PLAN",
+    "milestone": 1,
+    "assignedValidators": [
+      "scrutiny",
+      "user-testing"
+    ],
+    "status": "pending",
+    "evidence": null,
+    "lastCheckedAt": null,
+    "lastCheckedBy": null
+  },
+  "VAL-PLAN-002": {
+    "title": "Geometry constants trace to the sources",
+    "area": "PLAN",
+    "milestone": 1,
+    "assignedValidators": [
+      "scrutiny"
+    ],
+    "status": "pending",
+    "evidence": null,
+    "lastCheckedAt": null,
+    "lastCheckedBy": null
+  },
+  "VAL-PLAN-003": {
+    "title": "Windows, doors and stairs are drawn",
+    "area": "PLAN",
+    "milestone": 1,
+    "assignedValidators": [
+      "user-testing"
+    ],
+    "status": "pending",
+    "evidence": null,
+    "lastCheckedAt": null,
+    "lastCheckedBy": null
+  },
+  "VAL-PLAN-004": {
+    "title": "Zoom, pan, grid and cursor readout",
+    "area": "PLAN",
+    "milestone": 1,
+    "assignedValidators": [
+      "user-testing"
+    ],
+    "status": "pending",
+    "evidence": null,
+    "lastCheckedAt": null,
+    "lastCheckedBy": null
+  },
+  "VAL-PLAN-005": {
+    "title": "Units formatting and parsing",
+    "area": "PLAN",
+    "milestone": 1,
+    "assignedValidators": [
+      "scrutiny"
+    ],
+    "status": "pending",
+    "evidence": null,
+    "lastCheckedAt": null,
+    "lastCheckedBy": null
+  },
+  "VAL-VIEW-001": {
+    "title": "Before shows the original layout",
+    "area": "VIEW",
+    "milestone": 1,
+    "assignedValidators": [
+      "user-testing"
+    ],
+    "status": "pending",
+    "evidence": null,
+    "lastCheckedAt": null,
+    "lastCheckedBy": null
+  },
+  "VAL-VIEW-002": {
+    "title": "After shows the remodel",
+    "area": "VIEW",
+    "milestone": 1,
+    "assignedValidators": [
+      "user-testing"
+    ],
+    "status": "pending",
+    "evidence": null,
+    "lastCheckedAt": null,
+    "lastCheckedBy": null
+  },
+  "VAL-VIEW-003": {
+    "title": "The stack wall is highlighted in both phases",
+    "area": "VIEW",
+    "milestone": 1,
+    "assignedValidators": [
+      "scrutiny",
+      "user-testing"
+    ],
+    "status": "pending",
+    "evidence": null,
+    "lastCheckedAt": null,
+    "lastCheckedBy": null
+  },
+  "VAL-VIEW-004": {
+    "title": "Info panel lists estimated measurements",
+    "area": "VIEW",
+    "milestone": 1,
+    "assignedValidators": [
+      "user-testing"
+    ],
+    "status": "pending",
+    "evidence": null,
+    "lastCheckedAt": null,
+    "lastCheckedBy": null
+  },
+  "VAL-FIX-001": {
+    "title": "Add each fixture type",
+    "area": "FIX",
+    "milestone": 2,
+    "assignedValidators": [
+      "scrutiny",
+      "user-testing"
+    ],
+    "status": "pending",
+    "evidence": null,
+    "lastCheckedAt": null,
+    "lastCheckedBy": null
+  },
+  "VAL-FIX-002": {
+    "title": "Move by drag and keyboard with snapping",
+    "area": "FIX",
+    "milestone": 2,
+    "assignedValidators": [
+      "user-testing"
+    ],
+    "status": "pending",
+    "evidence": null,
+    "lastCheckedAt": null,
+    "lastCheckedBy": null
+  },
+  "VAL-FIX-003": {
+    "title": "Resize via handles and numeric inputs",
+    "area": "FIX",
+    "milestone": 2,
+    "assignedValidators": [
+      "user-testing"
+    ],
+    "status": "pending",
+    "evidence": null,
+    "lastCheckedAt": null,
+    "lastCheckedBy": null
+  },
+  "VAL-FIX-004": {
+    "title": "Rotate and delete",
+    "area": "FIX",
+    "milestone": 2,
+    "assignedValidators": [
+      "user-testing"
+    ],
+    "status": "pending",
+    "evidence": null,
+    "lastCheckedAt": null,
+    "lastCheckedBy": null
+  },
+  "VAL-FIX-005": {
+    "title": "Fixtures stay inside the bathroom",
+    "area": "FIX",
+    "milestone": 2,
+    "assignedValidators": [
+      "scrutiny",
+      "user-testing"
+    ],
+    "status": "pending",
+    "evidence": null,
+    "lastCheckedAt": null,
+    "lastCheckedBy": null
+  },
+  "VAL-FIX-006": {
+    "title": "The stack wall is immutable and impassable",
+    "area": "FIX",
+    "milestone": 2,
+    "assignedValidators": [
+      "scrutiny",
+      "user-testing"
+    ],
+    "status": "pending",
+    "evidence": null,
+    "lastCheckedAt": null,
+    "lastCheckedBy": null
+  },
+  "VAL-FIX-007": {
+    "title": "Soft issues are flagged, not blocked",
+    "area": "FIX",
+    "milestone": 2,
+    "assignedValidators": [
+      "user-testing"
+    ],
+    "status": "pending",
+    "evidence": null,
+    "lastCheckedAt": null,
+    "lastCheckedBy": null
+  },
+  "VAL-FIX-008": {
+    "title": "Before is read-only",
+    "area": "FIX",
+    "milestone": 2,
+    "assignedValidators": [
+      "user-testing"
+    ],
+    "status": "pending",
+    "evidence": null,
+    "lastCheckedAt": null,
+    "lastCheckedBy": null
+  },
+  "VAL-HIST-001": {
+    "title": "Undo/redo every edit type",
+    "area": "HIST",
+    "milestone": 2,
+    "assignedValidators": [
+      "scrutiny",
+      "user-testing"
+    ],
+    "status": "pending",
+    "evidence": null,
+    "lastCheckedAt": null,
+    "lastCheckedBy": null
+  },
+  "VAL-STORE-001": {
+    "title": "Save and load named configurations",
+    "area": "STORE",
+    "milestone": 3,
+    "assignedValidators": [
+      "scrutiny",
+      "user-testing"
+    ],
+    "status": "pending",
+    "evidence": null,
+    "lastCheckedAt": null,
+    "lastCheckedBy": null
+  },
+  "VAL-STORE-002": {
+    "title": "Save As, rename and delete",
+    "area": "STORE",
+    "milestone": 3,
+    "assignedValidators": [
+      "user-testing"
+    ],
+    "status": "pending",
+    "evidence": null,
+    "lastCheckedAt": null,
+    "lastCheckedBy": null
+  },
+  "VAL-STORE-003": {
+    "title": "Autosave draft survives reload",
+    "area": "STORE",
+    "milestone": 3,
+    "assignedValidators": [
+      "user-testing"
+    ],
+    "status": "pending",
+    "evidence": null,
+    "lastCheckedAt": null,
+    "lastCheckedBy": null
+  },
+  "VAL-STORE-004": {
+    "title": "Export and import JSON",
+    "area": "STORE",
+    "milestone": 3,
+    "assignedValidators": [
+      "scrutiny",
+      "user-testing"
+    ],
+    "status": "pending",
+    "evidence": null,
+    "lastCheckedAt": null,
+    "lastCheckedBy": null
+  },
+  "VAL-STORE-005": {
+    "title": "Bad data is handled safely",
+    "area": "STORE",
+    "milestone": 3,
+    "assignedValidators": [
+      "scrutiny",
+      "user-testing"
+    ],
+    "status": "pending",
+    "evidence": null,
+    "lastCheckedAt": null,
+    "lastCheckedBy": null
+  },
+  "VAL-FURN-001": {
+    "title": "Add a king bed",
+    "area": "FURN",
+    "milestone": 4,
+    "assignedValidators": [
+      "user-testing"
+    ],
+    "status": "pending",
+    "evidence": null,
+    "lastCheckedAt": null,
+    "lastCheckedBy": null
+  },
+  "VAL-FURN-002": {
+    "title": "Closet furnishings in the NW bedroom",
+    "area": "FURN",
+    "milestone": 4,
+    "assignedValidators": [
+      "user-testing"
+    ],
+    "status": "pending",
+    "evidence": null,
+    "lastCheckedAt": null,
+    "lastCheckedBy": null
+  },
+  "VAL-FURN-003": {
+    "title": "Keep-clear zones",
+    "area": "FURN",
+    "milestone": 4,
+    "assignedValidators": [
+      "scrutiny",
+      "user-testing"
+    ],
+    "status": "pending",
+    "evidence": null,
+    "lastCheckedAt": null,
+    "lastCheckedBy": null
+  },
+  "VAL-FURN-004": {
+    "title": "Furniture persists",
+    "area": "FURN",
+    "milestone": 4,
+    "assignedValidators": [
+      "user-testing"
+    ],
+    "status": "pending",
+    "evidence": null,
+    "lastCheckedAt": null,
+    "lastCheckedBy": null
+  },
+  "VAL-3D-001": {
+    "title": "3D view matches the plan",
+    "area": "3D",
+    "milestone": 5,
+    "assignedValidators": [
+      "scrutiny",
+      "user-testing"
+    ],
+    "status": "pending",
+    "evidence": null,
+    "lastCheckedAt": null,
+    "lastCheckedBy": null
+  },
+  "VAL-3D-002": {
+    "title": "Orbit and walk modes",
+    "area": "3D",
+    "milestone": 5,
+    "assignedValidators": [
+      "user-testing"
+    ],
+    "status": "pending",
+    "evidence": null,
+    "lastCheckedAt": null,
+    "lastCheckedBy": null
+  },
+  "VAL-3D-003": {
+    "title": "3D is view-only and lazy-loaded",
+    "area": "3D",
+    "milestone": 5,
+    "assignedValidators": [
+      "scrutiny",
+      "user-testing"
+    ],
+    "status": "pending",
+    "evidence": null,
+    "lastCheckedAt": null,
+    "lastCheckedBy": null
+  },
+  "VAL-QUAL-001": {
+    "title": "Green build per milestone",
+    "area": "QUAL",
+    "milestone": 1,
+    "assignedValidators": [
+      "scrutiny"
+    ],
+    "status": "pending",
+    "evidence": null,
+    "lastCheckedAt": null,
+    "lastCheckedBy": null
+  },
+  "VAL-QUAL-002": {
+    "title": "No console errors, no network calls",
+    "area": "QUAL",
+    "milestone": 3,
+    "assignedValidators": [
+      "user-testing"
+    ],
+    "status": "pending",
+    "evidence": null,
+    "lastCheckedAt": null,
+    "lastCheckedBy": null
+  },
+  "VAL-CROSS-001": {
+    "title": "Design → save → compare → restore",
+    "area": "CROSS",
+    "milestone": 3,
+    "assignedValidators": [
+      "user-testing"
+    ],
+    "status": "pending",
+    "evidence": null,
+    "lastCheckedAt": null,
+    "lastCheckedBy": null
+  },
+  "VAL-CROSS-002": {
+    "title": "The stack wall survives every path",
+    "area": "CROSS",
+    "milestone": 3,
+    "assignedValidators": [
+      "scrutiny",
+      "user-testing"
+    ],
+    "status": "pending",
+    "evidence": null,
+    "lastCheckedAt": null,
+    "lastCheckedBy": null
+  }
+}
