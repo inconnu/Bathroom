@@ -2,6 +2,16 @@
   font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   color: #1f2933;
   background: #f5f7fa;
+  --wall: #3e4c59;
+  --room: #fdfcf8;
+  --plan-bg: #eef1f4;
+  --grid-minor: #dfe5eb;
+  --grid-major: #c3ccd5;
+  --dim: #52606d;
+  --stack: #d32f2f;
+  --green: #2e7d32;
+  --barn: #1565c0;
+  --focus: #1565c0;
 }
 
 body {
@@ -11,7 +21,8 @@ body {
 #app {
   display: flex;
   flex-direction: column;
-  min-height: 100vh;
+  height: 100vh;
+  min-height: 0;
 }
 
 .app-header {
@@ -25,6 +36,234 @@ body {
   font-size: 1.25rem;
 }
 
-.app-main {
+/* Toolbar */
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.4rem 1rem;
+  background: #fff;
+  border-bottom: 1px solid #d9e2ec;
+}
+
+.tb-group {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+.tb-spacer {
   flex: 1;
+}
+
+.tb-button {
+  min-width: 2.25rem;
+  padding: 0.3rem 0.6rem;
+  font: inherit;
+  font-size: 0.9rem;
+  color: #1f2933;
+  background: #f0f4f8;
+  border: 1px solid #bcccdc;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.tb-button:hover {
+  background: #e1e8ef;
+}
+
+.tb-button[aria-pressed='true'] {
+  color: #fff;
+  background: #334e68;
+  border-color: #334e68;
+}
+
+.tb-button:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.tb-zoom-level {
+  min-width: 3.5rem;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.tb-label {
+  color: #627d98;
+  font-size: 0.85rem;
+}
+
+.tb-cursor {
+  min-width: 9rem;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.9rem;
+}
+
+/* Main area: the plan fills everything left over. */
+.app-main {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+}
+
+.plan-area {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  background: var(--plan-bg);
+}
+
+.plan-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+  user-select: none;
+  cursor: crosshair;
+}
+
+.plan-svg.is-pan-ready {
+  cursor: grab;
+}
+
+.plan-svg.is-panning {
+  cursor: grabbing;
+}
+
+/* Plan drawing. Strokes keep a constant on-screen width at every zoom level. */
+.plan-svg path,
+.plan-svg rect {
+  vector-effect: non-scaling-stroke;
+}
+
+.grid-minor {
+  fill: none;
+  stroke: var(--grid-minor);
+  stroke-width: 0.5px;
+}
+
+.grid-major {
+  fill: none;
+  stroke: var(--grid-major);
+  stroke-width: 0.75px;
+}
+
+.room-fill {
+  fill: var(--room);
+  fill-opacity: 0.82;
+  stroke: none;
+}
+
+.plan-text {
+  fill: #243b53;
+  stroke: var(--room);
+  paint-order: stroke;
+  stroke-linejoin: round;
+  pointer-events: none;
+}
+
+.room-label {
+  font-weight: 600;
+}
+
+.wall {
+  fill: var(--wall);
+}
+
+.wall--closet,
+.wall--bath {
+  fill: #7b8794;
+}
+
+.wall--green {
+  fill: var(--green);
+}
+
+.wall--stack-highlight {
+  fill: var(--stack);
+}
+
+.opening-gap {
+  fill: var(--room);
+}
+
+.window-frame {
+  fill: #fff;
+  stroke: var(--wall);
+  stroke-width: 1px;
+}
+
+.window-glass {
+  fill: none;
+  stroke: #4a90c2;
+  stroke-width: 1.5px;
+}
+
+.door-leaf {
+  fill: none;
+  stroke: var(--wall);
+  stroke-width: 1.5px;
+}
+
+.door-swing {
+  fill: none;
+  stroke: var(--dim);
+  stroke-width: 0.75px;
+  stroke-dasharray: 4 3;
+}
+
+.barn-track {
+  fill: none;
+  stroke: var(--barn);
+  stroke-width: 2px;
+}
+
+.barn-panel {
+  fill: var(--barn);
+  fill-opacity: 0.85;
+  stroke: var(--barn);
+  stroke-width: 1px;
+}
+
+.barn-panel-open {
+  fill: none;
+  stroke: var(--barn);
+  stroke-width: 1px;
+  stroke-dasharray: 4 3;
+}
+
+.stair-run {
+  fill: #fff;
+  stroke: var(--wall);
+  stroke-width: 1px;
+}
+
+.stair-tread {
+  fill: none;
+  stroke: var(--dim);
+  stroke-width: 0.75px;
+}
+
+.dim-line {
+  fill: none;
+  stroke: var(--dim);
+  stroke-width: 1px;
+}
+
+.dim-text {
+  fill: var(--dim);
+}
+
+.north-arrow-shape {
+  fill: #243b53;
+  stroke: #243b53;
+  stroke-width: 1px;
+}
+
+.north-arrow-text {
+  font-weight: 700;
 }

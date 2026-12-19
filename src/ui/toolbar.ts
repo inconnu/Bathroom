@@ -1,0 +1,101 @@
+/**
+ * The top toolbar: zoom and grid controls plus the cursor readout. It holds no state of its own; `update` reflects
+ * the app state and the callbacks report user intent back to the app.
+ */
+
+export interface ToolbarCallbacks {
+  readonly onZoomIn: () => void;
+  readonly onZoomOut: () => void;
+  readonly onZoomFit: () => void;
+  readonly onToggleGrid: () => void;
+}
+
+export interface ToolbarView {
+  readonly zoomPercent: number;
+  readonly grid: boolean;
+}
+
+export interface Toolbar {
+  readonly element: HTMLElement;
+  update(view: ToolbarView): void;
+  /** Shows the pointer position text, or clears it when `null`. */
+  setCursor(text: string | null, x?: number, y?: number): void;
+}
+
+function button(testId: string, label: string, title: string, onClick: () => void): HTMLButtonElement {
+  const b = document.createElement('button');
+  b.type = 'button';
+  b.className = 'tb-button';
+  b.dataset.testid = testId;
+  b.textContent = label;
+  b.title = title;
+  b.setAttribute('aria-label', title);
+  b.addEventListener('click', onClick);
+  return b;
+}
+
+function group(label: string, ...children: HTMLElement[]): HTMLElement {
+  const g = document.createElement('div');
+  g.className = 'tb-group';
+  g.setAttribute('role', 'group');
+  g.setAttribute('aria-label', label);
+  g.append(...children);
+  return g;
+}
+
+export const CURSOR_EMPTY = '—';
+
+export function createToolbar(cb: ToolbarCallbacks): Toolbar {
+  const element = document.createElement('div');
+  element.className = 'toolbar';
+  element.setAttribute('role', 'toolbar');
+  element.setAttribute('aria-label', 'Plan tools');
+  element.dataset.testid = 'toolbar';
+
+  const zoomOut = button('zoom-out', '−', 'Zoom out', cb.onZoomOut);
+  const zoomIn = button('zoom-in', '+', 'Zoom in', cb.onZoomIn);
+  const zoomFit = button('zoom-fit', 'Fit', 'Zoom to fit the whole floor', cb.onZoomFit);
+  const zoomLevel = document.createElement('output');
+  zoomLevel.className = 'tb-zoom-level';
+  zoomLevel.dataset.testid = 'zoom-level';
+  zoomLevel.setAttribute('aria-label', 'Zoom level');
+
+  const grid = button('grid-toggle', 'Grid', 'Show or hide the 6" / 1 ft grid', cb.onToggleGrid);
+
+  const cursorLabel = document.createElement('span');
+  cursorLabel.className = 'tb-label';
+  cursorLabel.textContent = 'Cursor';
+  const cursor = document.createElement('output');
+  cursor.className = 'tb-cursor';
+  cursor.dataset.testid = 'cursor-readout';
+  cursor.setAttribute('aria-label', 'Pointer position (east, south) from the NW bedroom corner');
+  cursor.textContent = CURSOR_EMPTY;
+
+  const spacer = document.createElement('div');
+  spacer.className = 'tb-spacer';
+
+  element.append(
+    group('Zoom', zoomOut, zoomLevel, zoomIn, zoomFit),
+    group('Display', grid),
+    spacer,
+    group('Cursor position', cursorLabel, cursor),
+  );
+
+  return {
+    element,
+    update(view) {
+      zoomLevel.textContent = `${view.zoomPercent}%`;
+      grid.setAttribute('aria-pressed', String(view.grid));
+    },
+    setCursor(text, x, y) {
+      cursor.textContent = text ?? CURSOR_EMPTY;
+      if (text === null || x === undefined || y === undefined) {
+        delete cursor.dataset.x;
+        delete cursor.dataset.y;
+      } else {
+        cursor.dataset.x = String(x);
+        cursor.dataset.y = String(y);
+      }
+    },
+  };
+}
