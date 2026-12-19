@@ -35,3 +35,7 @@ lerna-debug.log*
 
 # missions CLI lock
 docs/mission-1/.lock
+
+# playwright
+test-results/
+playwright-report/
