@@ -382,3 +382,16 @@ These are recorded in `library/measurements.md`.
     `toilet-front-clearance` issue.
   - Overlapping objects report side clearance as 0'0".
   - A handle drag shorter than 4px is ignored, so test drags must be at least about 4".
+
+### Persistence (FEAT-010)
+- **Full API guide:** `library/persistence.md`. In the app, wire the store as
+  `createConfigStore({storage: window.localStorage, now: systemClock, newId: randomConfigId, plan})`. Every method
+  returns a typed `StoreResult`. The error kinds are `corrupt`, `invalid`, `quota`, `storage`, `not-found` and
+  `invalid-name`. Nothing throws.
+- **Corrupt draft:** `saveDraft` returns `corrupt` until it is called with `{replaceCorrupt: true}`. That call first
+  copies the bad text to `bathroom-planner:draft:corrupt`.
+  - UI: show a toast on load and start from Starter.
+  - The first autosave after the user's first edit passes `replaceCorrupt`.
+- **Corrupt index:** all writes fail with `corrupt`. Show a toast. Individual configs still load.
+- **The draft** is shaped like `SavedConfig` and uses the active config's id and name, which lets reload restore the
+  active config name.

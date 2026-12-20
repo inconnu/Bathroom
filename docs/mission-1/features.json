@@ -164,7 +164,7 @@
     "description": "store/schema.ts (SavedConfig schemaVersion 1, validateConfig incl. rules check rejecting stack-wall overlap/out-of-room, migrate) and store/localStore.ts (StorageLike-injected CRUD for bathroom-planner:draft, :configs index, :config:<id>; quota/parse errors surfaced not swallowed). Unit tests with in-memory storage.",
     "skillName": "model-logic",
     "milestone": 3,
-    "status": "pending",
+    "status": "completed",
     "fulfills": [
       "VAL-STORE-005",
       "VAL-CROSS-002"
@@ -173,7 +173,7 @@
     "expectedBehavior": "Round-trip save/load is lossless; invalid/corrupt data reported and never overwrites good data.",
     "workerSessionIds": [],
     "createdAt": "2026-12-19T23:31:50Z",
-    "updatedAt": "2026-12-19T23:31:50Z",
+    "updatedAt": "2026-12-20T00:37:50Z",
     "cancelReason": null
   },
   {
