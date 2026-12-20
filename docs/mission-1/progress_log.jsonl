@@ -97,3 +97,5 @@
 {"ts":"2026-12-20T00:52:42Z","event":"mission_validation_completed","detail":{"milestone":3,"type":"scrutiny","sequence":1,"overallStatus":"pass"}}
 {"ts":"2026-12-20T00:54:37Z","event":"mission_validation_completed","detail":{"milestone":3,"type":"user-testing","sequence":1,"overallStatus":"pass"}}
 {"ts":"2026-12-20T00:54:53Z","event":"milestone_sealed","detail":{"milestone":3,"reason":""}}
+{"ts":"2026-12-20T00:54:54Z","event":"mission_worker_started","detail":{"featureId":"FEAT-013"}}
+{"ts":"2026-12-20T01:02:58Z","event":"mission_worker_completed","detail":{"featureId":"FEAT-013","handoffFile":"/Users/craigkelley/Projects/Bathroom/docs/mission-1/handoffs/FEAT-013-20261220T010258Z.json"}}

@@ -418,3 +418,22 @@ These are recorded in `library/measurements.md`.
     replace-layout and becomes the active plan.
   - Any failure shows an "Import failed: …" toast and changes nothing. Files over 1 MB are refused.
 - **Shared loading:** loading goes through the `showConfig` helper in `app.ts`.
+
+### Furniture and keep-clear zones (FEAT-013)
+- **Catalog:** the furniture kinds `king-bed`, `closet-module`, `couch` and `mirror` are allowed in either bedroom.
+  - The bed defaults to the SW bedroom. The others default to the NW bedroom.
+  - The closet module snaps to the NW bedroom's `ext-e` wall at rot 90.
+- **Containment:** handled by the same clamp and history functions, through `allowedRooms`. The palette's bathroom
+  fixtures are listed in `FIXTURE_KINDS`.
+- **Zones:** `keepClearZones(plan, phase, {approachSides})` builds them. Zone ids:
+  - `keep-clear-win-nw-north`
+  - `keep-clear-barn-<n|s>-slide`
+  - `keep-clear-barn-<n|s>-approach-<side>`
+- **Decisions made by the orchestrator, 2026-12-20:**
+  - **Zones are soft.** They raise flagged issues and never block placement, as the validation contract and the
+    rules section say. mission.md's wording was corrected to match.
+  - **Barn-door approach zones are bedroom-side only** (`BARN_APPROACH_SIDES = ['bedroom']`). Furniture lives only
+    in the bedrooms. Turning on the bathroom-side zones would flag the Starter layout's counter and toilet and
+    contradict the sealed M2 behavior.
+- **Temporary furniture drawing:** furniture currently renders as plain rectangles. FEAT-014 adds the proper plan
+  symbols, the palette and the hatched zones.

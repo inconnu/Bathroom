@@ -1,0 +1,13 @@
+{
+  "featureId": "FEAT-013",
+  "status": "completed",
+  "startedAt": "",
+  "completedAt": "2026-12-20T01:02:58Z",
+  "repoChanged": true,
+  "commitId": "167139b",
+  "repoPath": "/Users/craigkelley/Projects/Bathroom",
+  "summary": "Catalog extended with FURNITURE_KINDS (king-bed 76x80 SW-first, closet-module 36x24 snapping to NW east wall ext-e at rot 90, couch 72x34, mirror 30x2; all allowed in either bedroom, default room first) alongside FIXTURE_KINDS (bathroom-only). Containment reuses clampMove/clampResize/clampRotate/placeNew via allowedRooms. floorplan.ts adds keepClearZones(plan, phase, {approachSides}) with WINDOW_KEEP_CLEAR_DEPTH 36 (x52-84,y0-36), barn slide paths along the full track x12-88 at BARN_PANEL_CLEARANCE 4 (ESTIMATE, in ESTIMATES) on the bedroom face, and 36in approaches in front of each opening; validate() emits soft blocks-window / blocks-barn-door issues (one per kind per object, with zoneIds). Bathroom-side approaches are implemented but OFF by default (BARN_APPROACH_SIDES=['bedroom']) because they flag the Starter counter/toilet and break the sealed issue-free Starter behaviour. No schema bump; v1 configs with furniture validate. Minimal render/issue-text fallbacks; palette still fixtures-only for FEAT-014. typecheck, lint, 457 unit and 57 e2e tests pass.",
+  "needsOrchestrator": false,
+  "orchestratorNote": null,
+  "workerSessionId": null
+}

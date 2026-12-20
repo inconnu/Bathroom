@@ -219,7 +219,7 @@
     "description": "Extend catalog with furniture (king-bed 76x80 SW default, closet-module 36x24 snapToWall, couch 72x34, mirror 30x2) with allowedRooms; generalize clampMove containment per kind; add keep-clear zones (36in in front of NW north window, barn-door slide paths + openings) producing blocks-window / blocks-barn-door issues. Unit tests.",
     "skillName": "model-logic",
     "milestone": 4,
-    "status": "pending",
+    "status": "completed",
     "fulfills": [
       "VAL-FURN-003"
     ],
@@ -227,7 +227,7 @@
     "expectedBehavior": "Furniture obeys room containment; keep-clear issues computed.",
     "workerSessionIds": [],
     "createdAt": "2026-12-19T23:31:50Z",
-    "updatedAt": "2026-12-19T23:31:50Z",
+    "updatedAt": "2026-12-20T01:02:58Z",
     "cancelReason": null
   },
   {

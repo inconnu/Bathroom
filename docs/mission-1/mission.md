@@ -62,8 +62,8 @@ Sources: `docs/project_design.md`, `docs/sources/*.pdf` (Pillar To Post measurem
 ### Milestone 4 (stretch): Bedroom furnishings
 - Add a king bed (76"×80") to either bedroom, normally the SW bedroom.
 - Add closet cabinetry modules, a couch or loveseat, and a full-length mirror to the NW bedroom.
-- The same move, resize, rotate and delete tools apply. A keep-clear zone in front of the north window blocks
-  placement there.
+- The same move, resize, rotate and delete tools apply. A keep-clear zone in front of the north window
+  flags any object placed there. The object can still be placed.
 - The barn-door slide paths are drawn as keep-clear zones too.
 
 ### Milestone 5 (stretch): 3D walk-through
