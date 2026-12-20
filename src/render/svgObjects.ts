@@ -10,6 +10,7 @@
 
 import type { FixtureKind, FixtureSpec, Phase } from '../model/floorplan.ts';
 import { fixtureRect } from '../model/floorplan.ts';
+import { objectRect, type PlacedObject } from '../model/layout.ts';
 import { h, num, type SvgNode } from './svgNode.ts';
 
 /**
@@ -30,7 +31,7 @@ export const SYMBOL = Object.freeze({
   sinkMaxRxOfDepth: 0.45,
 });
 
-const KIND_LABELS: Readonly<Record<FixtureKind, string>> = Object.freeze({
+export const KIND_LABELS: Readonly<Record<FixtureKind, string>> = Object.freeze({
   bathtub: 'Bathtub',
   toilet: 'Toilet',
   counter: 'Vanity counter',
@@ -108,5 +109,73 @@ export function renderFixtures(fixtures: readonly FixtureSpec[], phase: Phase): 
     'g',
     { class: 'plan-fixtures', 'data-testid': 'plan-fixtures' },
     fixtures.map((f) => renderFixture(f, phase)),
+  );
+}
+
+// ---------------------------------------------------------------------------------------------------------------
+// Editable placed objects (M2)
+// ---------------------------------------------------------------------------------------------------------------
+
+/** Marks elements that must not start a viewport pan (mirrors `NO_PAN_ATTR` in ui/viewportInput.ts). */
+const NO_PAN = 'data-no-pan';
+
+export interface ObjectRenderState {
+  /** Id of the selected object, if any. */
+  readonly selectedId?: string | null;
+}
+
+function placement(cx: number, cy: number, rot: number): string {
+  return `translate(${num(cx)} ${num(cy)})${rot === 0 ? '' : ` rotate(${rot})`}`;
+}
+
+/**
+ * One editable object as an `obj-<id>` group: focusable, excluded from panning, carrying its geometry (inches,
+ * degrees) and selection in `data-*` hooks. Besides the symbol it holds a transparent hit area over the whole
+ * footprint and an outline shown when selected or focused. Resize handles (FEAT-008) are appended for the selected
+ * object by `renderPlacedObjects`.
+ */
+export function renderPlacedObject(obj: PlacedObject, state: ObjectRenderState = {}): SvgNode {
+  const r = objectRect(obj);
+  const selected = state.selectedId === obj.id;
+  const label = KIND_LABELS[obj.kind];
+  const x0 = -obj.w / 2;
+  const y0 = -obj.d / 2;
+  return h(
+    'g',
+    {
+      'data-testid': `obj-${obj.id}`,
+      class: `fixture obj fixture--${obj.kind}${selected ? ' is-selected' : ''}`,
+      [NO_PAN]: 'true',
+      'data-id': obj.id,
+      'data-kind': obj.kind,
+      'data-cx': num(obj.cx),
+      'data-cy': num(obj.cy),
+      'data-w': num(obj.w),
+      'data-d': num(obj.d),
+      'data-rot': obj.rot,
+      'data-x': num(r.x),
+      'data-y': num(r.y),
+      'data-selected': String(selected),
+      tabindex: 0,
+      role: 'button',
+      'aria-pressed': String(selected),
+      'aria-label': `${label} (${obj.id})`,
+      transform: placement(obj.cx, obj.cy, obj.rot),
+    },
+    [
+      h('title', {}, [], label),
+      h('rect', { class: 'obj-hit', x: x0, y: y0, width: obj.w, height: obj.d }),
+      ...renderFixtureSymbol(obj.kind, obj.w, obj.d),
+      h('rect', { class: 'obj-outline', x: x0, y: y0, width: obj.w, height: obj.d }),
+    ],
+  );
+}
+
+/** The editable objects layer (`plan-objects`), in layout order (which is also the Tab order). */
+export function renderPlacedObjects(objects: readonly PlacedObject[], state: ObjectRenderState = {}): SvgNode {
+  return h(
+    'g',
+    { class: 'plan-objects', 'data-testid': 'plan-objects' },
+    objects.map((o) => renderPlacedObject(o, state)),
   );
 }

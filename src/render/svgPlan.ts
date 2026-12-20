@@ -26,7 +26,8 @@ import {
 } from '../model/floorplan.ts';
 import { rectBottom, rectRight, regionOutline, type Point, type Rect } from '../model/geometry.ts';
 import { formatFtIn, INCHES_PER_FOOT } from '../model/units.ts';
-import { renderFixtures } from './svgObjects.ts';
+import type { PlacedObject } from '../model/layout.ts';
+import { renderFixtures, renderPlacedObjects } from './svgObjects.ts';
 import { h, num, type SvgNode } from './svgNode.ts';
 import {
   ANNOTATION_PX,
@@ -45,6 +46,13 @@ export interface PlanRenderOptions {
    * preset (M2 passes the editable layout's objects instead).
    */
   readonly fixtures?: readonly FixtureSpec[];
+  /**
+   * Editable placed objects (the After layout), drawn as `obj-<id>` above the walls. Pass `fixtures: []` with them
+   * so the Starter fixtures are not drawn twice.
+   */
+  readonly objects?: readonly PlacedObject[];
+  /** Id of the selected placed object. */
+  readonly selectedId?: string | null;
 }
 
 /** Grid spacings: 1 ft major lines and 6" minor lines (unit definitions, not measurements). */
@@ -98,6 +106,9 @@ export function renderPlan(plan: FloorPlan, phase: Phase, view: ViewState, optio
   layers.push(renderFixtures(options.fixtures ?? fixturesFor(phase, plan), phase));
   layers.push(h('g', { class: 'plan-walls' }, walls.map((w) => renderWall(w, phase))));
   layers.push(h('g', { class: 'plan-openings' }, openings.map((o) => renderOpening(o, plan, walls, ctx))));
+  if (options.objects !== undefined) {
+    layers.push(renderPlacedObjects(options.objects, { selectedId: options.selectedId ?? null }));
+  }
   layers.push(h('g', { class: 'plan-dims' }, rooms.flatMap((r) => renderRoomDims(r, ctx))));
   layers.push(renderNorthArrow(plan.bounds, ctx));
 
@@ -115,6 +126,9 @@ export function renderPlan(plan: FloorPlan, phase: Phase, view: ViewState, optio
       'data-tx': num(view.tx),
       'data-ty': num(view.ty),
       'data-grid': options.grid ? 'on' : 'off',
+      // Chrome makes the overflowing root a keyboard-focusable scroller; keep it out of the Tab order so Tab goes
+      // straight to the placed objects.
+      tabindex: -1,
     },
     [h('g', { 'data-testid': 'plan-content', class: 'plan-content', transform: viewTransform(view) }, layers)],
   );

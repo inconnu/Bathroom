@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { buildFloorPlan, fixtureRect, fixturesFor, type Phase } from '../../src/model/floorplan.ts';
 import { findAll, type SvgNode } from '../../src/render/svgNode.ts';
-import { renderFixture, renderFixtureSymbol } from '../../src/render/svgObjects.ts';
+import { objectRect, starterLayout, type PlacedObject } from '../../src/model/layout.ts';
+import { renderFixture, renderFixtureSymbol, renderPlacedObject, renderPlacedObjects } from '../../src/render/svgObjects.ts';
 import { renderPlan } from '../../src/render/svgPlan.ts';
 import type { ViewState } from '../../src/render/viewport.ts';
 
@@ -61,5 +62,57 @@ describe('renderPlan fixtures layer', () => {
 
   it('is pure: same input, same tree', () => {
     expect(renderPlan(plan, 'before', view, { grid: true })).toEqual(renderPlan(plan, 'before', view, { grid: true }));
+  });
+});
+
+describe('editable placed objects', () => {
+  const tub: PlacedObject = { id: 'bathtub-1', kind: 'bathtub', cx: 40, cy: 200, w: 60, d: 30, rot: 90 };
+
+  it('renders obj-<id> with geometry hooks in inches, no-pan and focusable', () => {
+    const node = renderPlacedObject(tub);
+    const r = objectRect(tub);
+    expect(node.attrs).toMatchObject({
+      'data-testid': 'obj-bathtub-1',
+      'data-id': 'bathtub-1',
+      'data-kind': 'bathtub',
+      'data-cx': 40,
+      'data-cy': 200,
+      'data-w': 60,
+      'data-d': 30,
+      'data-rot': 90,
+      'data-x': r.x,
+      'data-y': r.y,
+      'data-selected': 'false',
+      'data-no-pan': 'true',
+      tabindex: 0,
+      transform: 'translate(40 200) rotate(90)',
+    });
+    expect(r).toEqual({ x: 25, y: 170, w: 30, h: 60 });
+  });
+
+  it('marks only the selected object', () => {
+    const layer = renderPlacedObjects([tub, { ...tub, id: 'bathtub-2', rot: 0 }], { selectedId: 'bathtub-2' });
+    const sel = findAll(layer, (n) => n.attrs['data-selected'] === 'true').map((n) => n.attrs['data-testid']);
+    expect(sel).toEqual(['obj-bathtub-2']);
+    expect(findAll(layer, (n) => n.attrs['data-selected'] === 'false')).toHaveLength(1);
+  });
+
+  it('renderPlan draws placed objects (and no duplicate starter fixtures) when given', () => {
+    const layout = starterLayout(plan);
+    const root = renderPlan(plan, 'after', view, {
+      grid: false,
+      fixtures: [],
+      objects: layout.objects,
+      selectedId: 'starter-toilet',
+    });
+    expect(fixtureIds(root)).toEqual([]);
+    const objs = findAll(root, (n) => String(n.attrs['data-testid'] ?? '').startsWith('obj-'));
+    expect(objs.map((n) => n.attrs['data-testid'])).toEqual(layout.objects.map((o) => `obj-${o.id}`));
+    expect(objs.find((n) => n.attrs['data-selected'] === 'true')?.attrs['data-testid']).toBe('obj-starter-toilet');
+  });
+
+  it('draws no placed objects unless asked', () => {
+    const root = renderPlan(plan, 'before', view, { grid: false });
+    expect(findAll(root, (n) => String(n.attrs['data-testid'] ?? '').startsWith('obj-'))).toEqual([]);
   });
 });

@@ -1,10 +1,16 @@
 /**
  * Bootstraps the app and owns the app state. Every state change goes through `setState`, which re-renders the plan
- * from `(plan, phase, view, grid)`; the DOM is never patched ad hoc.
+ * from `(plan, phase, view, grid, history.present, selection)`; the DOM is never patched ad hoc.
+ *
+ * The editable layout lives in `history` (history.ts) and every edit goes through `execute`. Only the After phase
+ * is editable: Before draws its read-only `fixture-*` symbols and ignores every edit.
  */
 
 import { buildFloorPlan, ESTIMATES, type FloorPlan, type Phase } from '../model/floorplan.ts';
+import type { ObjectKind } from '../model/catalog.ts';
 import type { Point } from '../model/geometry.ts';
+import { createHistory, execute, type EditRequest, type History } from '../model/history.ts';
+import { findObject, starterLayout, type PlacedObject } from '../model/layout.ts';
 import { formatFtIn, roundToQuarter } from '../model/units.ts';
 import { renderInto, SVG_NS } from '../render/svgNode.ts';
 import { renderPlan } from '../render/svgPlan.ts';
@@ -19,6 +25,9 @@ import {
 } from '../render/viewport.ts';
 import { mountAppShell } from '../shell.ts';
 import { createInfoPanel } from './info.ts';
+import { createPalette } from './palette.ts';
+import { attachObjectInput } from './pointer.ts';
+import { createPropsPanel } from './props.ts';
 import { createToolbar } from './toolbar.ts';
 import { attachViewportInput } from './viewportInput.ts';
 
@@ -26,11 +35,21 @@ export interface AppState {
   readonly phase: Phase;
   readonly view: ViewState;
   readonly grid: boolean;
+  /** The editable After layout and its undo/redo stacks; `history.present` is what After shows. */
+  readonly history: History;
+  /** Id of the selected object in `history.present` (always null in Before). */
+  readonly selection: string | null;
 }
 
 export interface App {
   getState(): AppState;
   setState(patch: Partial<AppState>): void;
+}
+
+/** The selected object, if the selection names one that exists. */
+export function selectedObject(state: AppState): PlacedObject | null {
+  if (state.phase !== 'after' || state.selection === null) return null;
+  return findObject(state.history.present, state.selection) ?? null;
 }
 
 /** Formats a model point for the cursor readout, e.g. `0'0", 12'4"` (east, south). */
@@ -42,7 +61,15 @@ export function mountApp(root: HTMLElement): App {
   const plan: FloorPlan = buildFloorPlan();
   const shell = mountAppShell(root);
 
-  let state: AppState = { phase: 'after', view: DEFAULT_VIEW, grid: true };
+  let state: AppState = {
+    phase: 'after',
+    view: DEFAULT_VIEW,
+    grid: true,
+    history: createHistory(starterLayout(plan)),
+    selection: null,
+  };
+  // Set when the selection was just chosen by the user, so the next render moves keyboard focus to it.
+  let focusSelection = false;
   // Until the user zooms or pans, resizing the window keeps the whole floor framed.
   let autoFit = true;
 
@@ -51,7 +78,47 @@ export function mountApp(root: HTMLElement): App {
   const svg = document.createElementNS(SVG_NS, 'svg');
   planArea.append(svg);
   shell.main.append(planArea);
-  shell.main.append(createInfoPanel(ESTIMATES));
+
+  const editable = (): boolean => state.phase === 'after';
+
+  /** Runs one edit through the history; selects the affected object if it still exists. */
+  const edit = (request: EditRequest, focus: boolean): void => {
+    if (!editable()) return;
+    const result = execute(state.history, request, plan);
+    if (result.status === 'rejected' || result.status === 'noop') return;
+    const id = result.obj?.id ?? null;
+    const selection = id !== null && findObject(result.history.present, id) !== undefined ? id : null;
+    focusSelection = focus && selection !== null;
+    setState({ history: result.history, selection });
+  };
+
+  const select = (id: string | null, focus: boolean): void => {
+    if (!editable()) return;
+    const selection = id !== null && findObject(state.history.present, id) !== undefined ? id : null;
+    focusSelection = focus && selection !== null;
+    if (selection === state.selection && !focusSelection) return;
+    setState({ selection });
+  };
+
+  const palette = createPalette((kind: ObjectKind) => edit({ type: 'add', kind }, false));
+  const props = createPropsPanel({
+    onRotate: () => {
+      if (state.selection !== null) edit({ type: 'rotate', id: state.selection }, false);
+    },
+    onDelete: () => {
+      if (state.selection !== null) edit({ type: 'delete', id: state.selection }, false);
+    },
+  });
+  const editPanel = document.createElement('aside');
+  editPanel.className = 'side-panel edit-panel';
+  editPanel.dataset.testid = 'edit-panel';
+  editPanel.setAttribute('aria-label', 'Edit fixtures');
+  editPanel.append(palette.element, props.element);
+
+  const sideColumn = document.createElement('div');
+  sideColumn.className = 'side-column';
+  sideColumn.append(editPanel, createInfoPanel(ESTIMATES));
+  shell.main.append(sideColumn);
 
   const screenSize = (): ScreenSize => {
     const r = svg.getBoundingClientRect();
@@ -59,12 +126,35 @@ export function mountApp(root: HTMLElement): App {
   };
 
   const render = (): void => {
-    renderInto(svg, renderPlan(plan, state.phase, state.view, { grid: state.grid }));
+    const after = state.phase === 'after';
+    const active = document.activeElement;
+    const hadObjectFocus = active instanceof SVGElement && svg.contains(active) && active.closest('.obj') !== null;
+    renderInto(
+      svg,
+      renderPlan(
+        plan,
+        state.phase,
+        state.view,
+        after
+          ? { grid: state.grid, fixtures: [], objects: state.history.present.objects, selectedId: state.selection }
+          : { grid: state.grid },
+      ),
+    );
     toolbar.update({ phase: state.phase, zoomPercent: zoomPercent(state.view), grid: state.grid });
+    palette.update({ editable: after });
+    props.update({ editable: after, selected: selectedObject(state) });
+    // Re-rendering replaces the object elements; keep keyboard focus on the selection across renders.
+    if ((hadObjectFocus || focusSelection) && after && state.selection !== null) {
+      const el = svg.querySelector<SVGElement>(`[data-testid="obj-${CSS.escape(state.selection)}"]`);
+      el?.focus({ preventScroll: true });
+    }
+    focusSelection = false;
   };
 
   const setState = (patch: Partial<AppState>): void => {
     state = { ...state, ...patch };
+    // The selection only exists in the editable After phase and must name an existing object.
+    if (state.selection !== null && selectedObject(state) === null) state = { ...state, selection: null };
     render();
   };
 
@@ -96,6 +186,18 @@ export function mountApp(root: HTMLElement): App {
     onCursor: (p) => {
       if (p === null) toolbar.setCursor(null);
       else toolbar.setCursor(formatCursor(p), roundToQuarter(p.x), roundToQuarter(p.y));
+    },
+  });
+
+  attachObjectInput(svg, {
+    isEditable: editable,
+    getSelection: () => state.selection,
+    select,
+    rotateSelected: () => {
+      if (state.selection !== null) edit({ type: 'rotate', id: state.selection }, false);
+    },
+    deleteSelected: () => {
+      if (state.selection !== null) edit({ type: 'delete', id: state.selection }, false);
     },
   });
 

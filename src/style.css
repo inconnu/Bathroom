@@ -362,3 +362,113 @@ body {
     padding: 0.5rem;
   }
 }
+
+/* Right-hand side column: the edit panel above the info panel. */
+.side-column {
+  display: flex;
+  flex: 0 0 17rem;
+  flex-direction: column;
+  min-height: 0;
+  overflow-y: auto;
+  background: #fff;
+  border-left: 1px solid #d9e2ec;
+}
+
+.side-column > .side-panel {
+  flex: none;
+  overflow: visible;
+  border-left: none;
+}
+
+.edit-panel {
+  border-bottom: 1px solid #d9e2ec;
+}
+
+.panel-section + .panel-section {
+  margin-top: 0.75rem;
+}
+
+.panel-hint,
+.props-name {
+  margin: 0.4rem 0;
+  color: #627d98;
+}
+
+.palette-buttons,
+.props-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+
+.tb-button:disabled {
+  color: #9aa5b1;
+  background: #f5f7fa;
+  border-color: #d9e2ec;
+  cursor: not-allowed;
+}
+
+.props-grid {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0.3rem 0.5rem;
+  align-items: center;
+  margin-top: 0.5rem;
+}
+
+.props-input {
+  min-width: 0;
+  padding: 0.2rem 0.35rem;
+  font: inherit;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  border: 1px solid #bcccdc;
+  border-radius: 3px;
+}
+
+.props-input:read-only {
+  background: #f5f7fa;
+}
+
+.props-input:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 1px;
+}
+
+/* Editable placed objects. */
+.obj {
+  cursor: pointer;
+  outline: none;
+}
+
+.obj .obj-hit {
+  fill: transparent;
+  stroke: none;
+}
+
+.obj .obj-outline {
+  fill: none;
+  stroke: none;
+  pointer-events: none;
+}
+
+.obj.is-selected .fixture-body {
+  fill: #e3f0fc;
+}
+
+.obj.is-selected .obj-outline {
+  stroke: var(--focus);
+  stroke-width: 2px;
+  stroke-dasharray: 5 3;
+}
+
+.obj:focus-visible .obj-outline {
+  stroke: var(--focus);
+  stroke-width: 3px;
+  stroke-dasharray: none;
+}
+
+@media (max-width: 900px) {
+  .side-column {
+    flex-basis: 13rem;
+  }
+}

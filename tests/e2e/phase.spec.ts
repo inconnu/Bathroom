@@ -64,6 +64,7 @@ test.describe('Before/After phases and info panel', () => {
     await expect(page.getByTestId('fixture-before-toilet')).toHaveAttribute('data-kind', 'toilet');
     await expect(page.getByTestId('fixture-before-vanity')).toHaveAttribute('data-kind', 'counter');
     for (const id of STARTER_FIXTURES) await expect(page.getByTestId(`fixture-${id}`)).toHaveCount(0);
+    await expect(page.locator('[data-testid^="obj-"]')).toHaveCount(0);
     await expect(page.getByTestId('opening-barn-n')).toHaveCount(0);
     await expect(page.getByTestId('opening-barn-s')).toHaveCount(0);
     await expect(page.locator('.barn-track')).toHaveCount(0);
@@ -79,7 +80,11 @@ test.describe('Before/After phases and info panel', () => {
     for (const id of BEFORE_ONLY_WALLS) await expect(page.getByTestId(`wall-${id}`)).toHaveCount(0);
     for (const id of BEFORE_ONLY_ROOMS) await expect(page.getByTestId(`room-${id}`)).toHaveCount(0);
     for (const id of BEFORE_FIXTURES) await expect(page.getByTestId(`fixture-${id}`)).toHaveCount(0);
-    for (const id of STARTER_FIXTURES) await expect(page.getByTestId(`fixture-${id}`)).toBeVisible();
+    // The Starter fixtures are editable layout objects in After (drawn once, as obj-<id>).
+    for (const id of STARTER_FIXTURES) {
+      await expect(page.getByTestId(`obj-${id}`)).toBeVisible();
+      await expect(page.getByTestId(`fixture-${id}`)).toHaveCount(0);
+    }
     await expect(page.getByTestId('wall-stack')).toBeVisible();
 
     await expect(page.getByTestId('dim-bathroom-depth')).toHaveText(`10'4"`);
