@@ -200,7 +200,7 @@
     "description": "Export (download <name>.bathroom-plan.json) and import (input-import, validate+migrate, new id, error toast on bad files) plus e2e coverage of the cross-area flows VAL-CROSS-001 and VAL-CROSS-002 end to end.",
     "skillName": "ui-feature",
     "milestone": 3,
-    "status": "pending",
+    "status": "completed",
     "fulfills": [
       "VAL-STORE-004",
       "VAL-STORE-005",
@@ -211,7 +211,7 @@
     "expectedBehavior": "Export/import round-trips; crafted bad files rejected; cross flows pass.",
     "workerSessionIds": [],
     "createdAt": "2026-12-19T23:31:50Z",
-    "updatedAt": "2026-12-19T23:31:50Z",
+    "updatedAt": "2026-12-20T00:49:43Z",
     "cancelReason": null
   },
   {

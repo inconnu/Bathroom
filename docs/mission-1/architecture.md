@@ -408,3 +408,13 @@ These are recorded in `library/measurements.md`.
 - **Draft autosave** is debounced 500 ms and also flushes on pagehide. The draft id is the active plan's id, or the
   reserved id `unsaved`.
 - **New app state fields:** `active`, `configs` and `configsError`.
+
+### Export/import (FEAT-012)
+- **Details:** `library/persistence.md`, "Export / import".
+- **Export** (`btn-export`) downloads a file built by `exportFile()` in `src/store/draft.ts` through a Blob URL.
+  - The file is named after the active plan, else the typed name, else "Unsaved plan".
+- **Import** uses `input-import`, a hidden file input inside the "Import…" label.
+  - The store validates and migrates the file and gives it a new id. The plan is then loaded as an undoable
+    replace-layout and becomes the active plan.
+  - Any failure shows an "Import failed: …" toast and changes nothing. Files over 1 MB are refused.
+- **Shared loading:** loading goes through the `showConfig` helper in `app.ts`.

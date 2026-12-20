@@ -1,0 +1,13 @@
+{
+  "featureId": "FEAT-012",
+  "status": "completed",
+  "startedAt": "",
+  "completedAt": "2026-12-20T00:49:43Z",
+  "repoChanged": true,
+  "commitId": "b48d8c3",
+  "repoPath": "/Users/craigkelley/Projects/Bathroom",
+  "summary": "Added Export (btn-export downloads <name>.bathroom-plan.json via Blob object URL, built by new pure exportFile() in src/store/draft.ts using validateConfig/serializeConfig/exportFileName) and Import (input-import file input behind an 'Import…' label in the configs panel; store.importConfig validates+migrates and assigns a new id, then the plan is loaded as an undoable replace-layout, switched to After and made active; any failure shows an 'Import failed: ...' error toast and changes nothing; files >1 MB refused). Refactored app.ts load into a shared showConfig helper. New tests/e2e/exchange.spec.ts (18 tests) covers VAL-STORE-004 (export file contents, import into a fresh context recreates an equal layout under a new id), VAL-STORE-005 (9 crafted bad files incl. malformed JSON, wrong schema, stack overlap, outside bathroom; non-JSON/oversized; corrupt configs index, corrupt/invalid individual config, invalid draft - each error toast, storage and layout unchanged, app loads), VAL-CROSS-001 (contract steps literally, with screenshots and a localStorage dump attached) and VAL-CROSS-002 (stack wall intact after adds, drag, numeric input, undo/redo, rejected crafted import, reload). 4 new unit tests for exportFile incl. a store import round-trip. typecheck, lint, npm test (410) and test:e2e (57) pass; screenshot at library/screenshots/FEAT-012.png; notes added to library/persistence.md and user-testing.md.",
+  "needsOrchestrator": false,
+  "orchestratorNote": null,
+  "workerSessionId": null
+}
