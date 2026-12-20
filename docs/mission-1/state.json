@@ -4,12 +4,13 @@
   "status": "running",
   "revision": 2,
   "createdAt": "2026-12-19T23:20:45Z",
-  "updatedAt": "2026-12-20T04:11:33Z",
+  "updatedAt": "2026-12-20T04:22:41Z",
   "currentMilestone": null,
   "sealedMilestones": [
     1,
     2,
-    3
+    3,
+    4
   ],
   "pauseReason": null
 }

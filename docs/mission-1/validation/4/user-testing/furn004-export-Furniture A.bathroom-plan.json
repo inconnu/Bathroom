@@ -1,0 +1,75 @@
+{
+  "schemaVersion": 1,
+  "id": "51138b54-a1aa-4a2f-836c-80f2525ac5ce",
+  "name": "Furniture A",
+  "createdAt": "2026-12-20T04:22:01.681Z",
+  "updatedAt": "2026-12-20T04:22:01.681Z",
+  "layout": {
+    "schemaVersion": 1,
+    "objects": [
+      {
+        "id": "starter-tub",
+        "kind": "bathtub",
+        "cx": 15,
+        "cy": 214,
+        "w": 60,
+        "d": 30,
+        "rot": 90
+      },
+      {
+        "id": "starter-toilet",
+        "kind": "toilet",
+        "cx": 46,
+        "cy": 198,
+        "w": 18,
+        "d": 28,
+        "rot": 0
+      },
+      {
+        "id": "starter-counter",
+        "kind": "counter",
+        "cx": 84,
+        "cy": 214,
+        "w": 108,
+        "d": 22,
+        "rot": 90
+      },
+      {
+        "id": "king-bed-1",
+        "kind": "king-bed",
+        "cx": 79,
+        "cy": 370,
+        "w": 76,
+        "d": 80,
+        "rot": 0
+      },
+      {
+        "id": "closet-module-1",
+        "kind": "closet-module",
+        "cx": 125,
+        "cy": 74,
+        "w": 48,
+        "d": 24,
+        "rot": 90
+      },
+      {
+        "id": "couch-1",
+        "kind": "couch",
+        "cx": 69,
+        "cy": 74,
+        "w": 72,
+        "d": 34,
+        "rot": 90
+      },
+      {
+        "id": "mirror-1",
+        "kind": "mirror",
+        "cx": 66,
+        "cy": 54,
+        "w": 30,
+        "d": 2,
+        "rot": 0
+      }
+    ]
+  }
+}

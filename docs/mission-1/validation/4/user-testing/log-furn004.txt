@@ -1,0 +1,39 @@
+added [["closet-module",125,74,36,24,90],["couch",69,74,72,34,0],["king-bed",69,360,76,80,0],["mirror",66,54,30,2,0]]
+undo enabled true
+undo add mirror -> [ 'king-bed', 'closet-module', 'couch' ]
+redo -> [ 'king-bed', 'closet-module', 'couch', 'mirror' ]
+bed moved {"id":"king-bed-1","kind":"king-bed","cx":79,"cy":360,"w":76,"d":80,"rot":0,"sel":"true","issue":null}
+undo move {"id":"king-bed-1","kind":"king-bed","cx":69,"cy":360,"w":76,"d":80,"rot":0,"sel":"true","issue":null}
+redo move {"id":"king-bed-1","kind":"king-bed","cx":79,"cy":360,"w":76,"d":80,"rot":0,"sel":"true","issue":null}
+couch rot 90
+undo rot 0
+redo rot 90
+closet w 48
+undo resize 36
+redo resize 48
+couch deleted false
+undo delete true
+state S1 [["closet-module",125,74,48,24,90],["couch",69,74,72,34,90],["king-bed",79,360,76,80,0],["mirror",66,54,30,2,0]]
+LS bathroom-planner:config:51138b54-a1aa-4a2f-836c-80f2525ac5ce furniture entries: 4
+LS bathroom-planner:draft furniture entries: 4
+LS bathroom-planner:configs furniture entries: 0
+config items [
+  'config-item-51138b54-a1aa-4a2f-836c-80f2525ac5ce Furniture A active=true'
+]
+after deletes [ 'closet-module', 'couch' ]
+after load matches S1 true [ 'king-bed', 'closet-module', 'couch', 'mirror' ]
+undo enabled after load true
+undo load -> [ 'closet-module', 'couch' ]
+redo load -> true
+draft has bed true
+after reload matches S2 true phase after
+export file Furniture A.bathroom-plan.json furniture kinds [
+  '"kind": "king-bed"',
+  '"kind": "closet-module"',
+  '"kind": "couch"',
+  '"kind": "mirror"'
+]
+fresh ctx furniture before import 0
+fresh ctx after import matches S2 true [ 'king-bed', 'closet-module', 'couch', 'mirror' ] toast Imported “Furniture A” from furn004-export-Furniture A.bathroom-plan.json.
+fresh ctx after reload matches true
+errors [] []

@@ -1,0 +1,18 @@
+mirror approach barn-n {"id":"mirror-1","kind":"mirror","cx":68,"cy":135,"w":30,"d":2,"rot":0,"sel":"true","issue":"true"} [
+  'issue-blocks-barn-door-mirror-1 | Mirror (mirror-1) blocks a barn door (slide path or doorway)'
+] [{"mode":"issues","zones":["keep-clear-barn-n-approach-n intruded=true"]}]
+mirror slide barn-n (x30,y145) {"id":"mirror-1","kind":"mirror","cx":30,"cy":145,"w":30,"d":2,"rot":0,"sel":"true","issue":"true"} [
+  'issue-blocks-barn-door-mirror-1 | Mirror (mirror-1) blocks a barn door (slide path or doorway)'
+] [{"mode":"issues","zones":["keep-clear-barn-n-slide intruded=true"]}]
+mirror clear {"id":"mirror-1","kind":"mirror","cx":30,"cy":100,"w":30,"d":2,"rot":0,"sel":"true","issue":null} [] []
+bed mid-drag layer [{"mode":"drag","zones":["keep-clear-win-nw-north intruded=false","keep-clear-barn-n-slide intruded=false","keep-clear-barn-n-approach-n intruded=false","keep-clear-barn-s-slide intruded=false","keep-clear-barn-s-approach-s intruded=true"]}]
+bed after drop {"id":"king-bed-1","kind":"king-bed","cx":69,"cy":330,"w":76,"d":80,"rot":0,"sel":"true","issue":"true"} [
+  'issue-blocks-barn-door-king-bed-1 | King bed (king-bed-1) blocks a barn door (slide path or doorway)'
+] [{"mode":"issues","zones":["keep-clear-barn-s-approach-s intruded=true"]}]
+mirror moved to cy300 (SW?) {"id":"mirror-1","kind":"mirror","cx":30,"cy":300,"w":30,"d":2,"rot":0,"sel":"true","issue":"true"}
+mirror SW slide {"id":"mirror-1","kind":"mirror","cx":25,"cy":281,"w":30,"d":2,"rot":0,"sel":"true","issue":"true"} [
+  'issue-blocks-barn-door-mirror-1 | Mirror (mirror-1) blocks a barn door (slide path or doorway)',
+  'issue-blocks-barn-door-king-bed-1 | King bed (king-bed-1) blocks a barn door (slide path or doorway)'
+] [{"mode":"issues","zones":["keep-clear-barn-s-slide intruded=true","keep-clear-barn-s-approach-s intruded=true"]}]
+resize mid-drag mode ["drag 5"]
+errors []
