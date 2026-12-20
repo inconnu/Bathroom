@@ -49,3 +49,14 @@
   is no longer in the index restores the layout as unsaved (name box pre-filled with the old name).
 - Start-up errors (corrupt draft, corrupt index, storage unavailable) are combined into one error toast. If
   `localStorage` cannot be accessed at all, an in-memory store is used for the session.
+
+## Export / import (FEAT-012)
+
+- `exportFile(layout, active, typedName, now, plan?)` in `src/store/draft.ts` (pure): names the file after the active
+  plan, else the typed name, else `Unsaved plan`; id is the active id or `unsaved`; runs `validateConfig` first, so a
+  bad file is never written. `btn-export` downloads it via a Blob object URL (no network) and shows an info toast.
+- `input-import` (visually hidden file input inside the "Import…" label in the configs panel) reads the file, calls
+  `store.importConfig` (validate + migrate + new id), then **loads** the imported plan: an undoable `replace-layout`
+  that switches to After and makes it the active plan. Any failure is an error toast `Import failed: ...` and changes
+  nothing (no storage write, no layout change). Files over 1 MB (`MAX_IMPORT_BYTES`) are refused before reading.
+  Importing the same file twice creates two plans with the same name and different ids.

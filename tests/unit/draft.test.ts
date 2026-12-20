@@ -7,10 +7,12 @@ import {
   activeFromDraft,
   copyName,
   draftConfig,
+  exportFile,
   planSave,
   planSaveAs,
 } from '../../src/store/draft.ts';
-import { CONFIG_NAME_MAX_LENGTH, validateConfig } from '../../src/store/schema.ts';
+import { createConfigStore, type StorageLike } from '../../src/store/localStore.ts';
+import { CONFIG_NAME_MAX_LENGTH, parseConfigJson, validateConfig } from '../../src/store/schema.ts';
 
 const plan = buildFloorPlan();
 const layout = starterLayout(plan);
@@ -94,5 +96,47 @@ describe('planSaveAs', () => {
     const n = copyName('y'.repeat(CONFIG_NAME_MAX_LENGTH));
     expect(n.length).toBeLessThanOrEqual(CONFIG_NAME_MAX_LENGTH);
     expect(n.endsWith(' (copy)')).toBe(true);
+  });
+});
+
+describe('exportFile', () => {
+  it('names the file after the active plan and writes a valid, versioned config', () => {
+    const r = exportFile(layout, A, 'ignored', T, plan);
+    if (!r.ok) throw new Error(r.message);
+    expect(r.value.fileName).toBe('Plan A.bathroom-plan.json');
+    const parsed = JSON.parse(r.value.text) as Record<string, unknown>;
+    expect(parsed).toMatchObject({ schemaVersion: 1, id: 'abc', name: 'Plan A', layout });
+    expect(parseConfigJson(r.value.text, plan)).toEqual({ ok: true, value: r.value.config });
+  });
+
+  it('uses the typed name, then the unsaved name, when nothing is active', () => {
+    const typed = exportFile(layout, null, '  Tub / window  ', T, plan);
+    expect(typed.ok && typed.value.fileName).toBe('Tub _ window.bathroom-plan.json');
+    expect(typed.ok && typed.value.config.id).toBe(UNSAVED_DRAFT_ID);
+    const blank = exportFile(layout, null, '   ', T, plan);
+    expect(blank.ok && blank.value.config.name).toBe(UNSAVED_DRAFT_NAME);
+  });
+
+  it('refuses to export a layout that would not pass validation', () => {
+    const bad = { ...layout, objects: [{ id: 't', kind: 'toilet' as const, cx: 24, cy: 182, w: 18, d: 28, rot: 0 as const }] };
+    const r = exportFile(bad, A, '', T, plan);
+    expect(r.ok).toBe(false);
+    expect(!r.ok && r.message).toMatch(/^Export failed: .*sewer-stack wall/);
+  });
+
+  it('round-trips through import into an empty store under a new id', () => {
+    const r = exportFile(layout, A, '', T, plan);
+    if (!r.ok) throw new Error(r.message);
+    const map = new Map<string, string>();
+    const storage: StorageLike = {
+      getItem: (k) => map.get(k) ?? null,
+      setItem: (k, v) => void map.set(k, v),
+      removeItem: (k) => void map.delete(k),
+    };
+    const store = createConfigStore({ storage, now: () => T, newId: () => 'fresh-id', plan });
+    const imported = store.importConfig(r.value.text);
+    if (!imported.ok) throw new Error(imported.error.message);
+    expect(imported.value).toMatchObject({ id: 'fresh-id', name: 'Plan A', layout });
+    expect(store.listConfigs()).toEqual({ ok: true, value: [{ id: 'fresh-id', name: 'Plan A', updatedAt: T }] });
   });
 });

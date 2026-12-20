@@ -10,7 +10,8 @@
  * Named configurations (configs.ts panel, store/localStore.ts) save the After layout; loading one runs a
  * `replace-layout` edit, so a load is undoable like any other edit (undo restores the layout but keeps the loaded
  * plan active). Every change of the layout or the active config schedules a debounced (500 ms) autosave of the
- * working draft; on start-up the draft (layout and active plan name) is restored.
+ * working draft; on start-up the draft (layout and active plan name) is restored. Export downloads the working layout
+ * as `<name>.bathroom-plan.json`; Import validates and migrates a file, stores it under a new id and loads it.
  */
 
 import { buildFloorPlan, ESTIMATES, type FloorPlan, type Phase } from '../model/floorplan.ts';
@@ -52,7 +53,7 @@ import {
   type ViewState,
 } from '../render/viewport.ts';
 import { mountAppShell } from '../shell.ts';
-import { activeFromDraft, draftConfig, planSave, planSaveAs, type ActiveConfig } from '../store/draft.ts';
+import { activeFromDraft, draftConfig, exportFile, planSave, planSaveAs, type ActiveConfig } from '../store/draft.ts';
 import {
   createConfigStore,
   randomConfigId,
@@ -60,6 +61,7 @@ import {
   type ConfigSummary,
   type StorageLike,
 } from '../store/localStore.ts';
+import type { SavedConfig } from '../store/schema.ts';
 import { createConfigsPanel } from './configs.ts';
 import { createDebouncer } from './debounce.ts';
 import { createInfoPanel } from './info.ts';
@@ -89,6 +91,9 @@ export interface AppState {
 
 /** Autosave delay after the last change, in ms. */
 export const AUTOSAVE_DELAY_MS = 500;
+
+/** Largest file accepted by Import, in bytes (a plan with dozens of objects is a few kB). */
+export const MAX_IMPORT_BYTES = 1_000_000;
 
 /** Key-value storage that lives only for this page, used when `localStorage` is unavailable. */
 function memoryStorage(): StorageLike {
@@ -302,6 +307,42 @@ export function mountApp(root: HTMLElement): App {
     toast.show(`${verb} “${r.value.name}”.`);
   };
 
+  /**
+   * Makes a stored config the working layout and active plan. Loading is an undoable `replace-layout` edit of the
+   * After layout (it switches to After to show it). Returns false (after an error toast) if the layout was refused.
+   */
+  const showConfig = (config: SavedConfig, patch: Partial<AppState> = {}): boolean => {
+    const result = execute(state.history, { type: 'replace-layout', layout: config.layout, label: `Load ${config.name}` }, plan);
+    if (result.status === 'rejected') {
+      toast.show(`Could not load “${config.name}”: ${result.reason ?? 'invalid layout'}.`, 'error');
+      if (Object.keys(patch).length > 0) setState(patch);
+      return false;
+    }
+    dragHandle = null;
+    setState({
+      ...patch,
+      phase: 'after',
+      history: result.history,
+      selection: null,
+      active: { id: config.id, name: config.name },
+    });
+    return true;
+  };
+
+  /** Downloads `text` as a file, without any network request (a Blob object URL on a temporary link). */
+  const download = (fileName: string, text: string): void => {
+    const url = URL.createObjectURL(new Blob([text], { type: 'application/json' }));
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = fileName;
+    a.hidden = true;
+    document.body.append(a);
+    a.click();
+    a.remove();
+    // Some browsers read the URL after click() returns; release it a moment later.
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  };
+
   const configsPanel = createConfigsPanel({
     onSave: (typed) => {
       const p = planSave(typed, state.active);
@@ -344,20 +385,7 @@ export function mountApp(root: HTMLElement): App {
         setState(refreshConfigs());
         return;
       }
-      // Loading is an undoable edit of the After layout (it switches to After to show it).
-      const result = execute(state.history, { type: 'replace-layout', layout: r.value.layout, label: `Load ${r.value.name}` }, plan);
-      if (result.status === 'rejected') {
-        toast.show(`Could not load “${r.value.name}”: ${result.reason ?? 'invalid layout'}.`, 'error');
-        return;
-      }
-      dragHandle = null;
-      setState({
-        phase: 'after',
-        history: result.history,
-        selection: null,
-        active: { id: r.value.id, name: r.value.name },
-      });
-      toast.show(`Loaded “${r.value.name}”.`);
+      if (showConfig(r.value)) toast.show(`Loaded “${r.value.name}”.`);
     },
     onDelete: (id) => {
       const entry = state.configs.find((c) => c.id === id);
@@ -368,6 +396,33 @@ export function mountApp(root: HTMLElement): App {
       }
       setState({ active: state.active?.id === id ? null : state.active, ...refreshConfigs() });
       toast.show(`Deleted “${entry?.name ?? 'plan'}”. The layout is still on the plan, unsaved.`);
+    },
+    onExport: (typed) => {
+      const r = exportFile(state.history.present, state.active, typed, systemClock(), plan);
+      if (!r.ok) {
+        toast.show(r.message, 'error');
+        return;
+      }
+      download(r.value.fileName, r.value.text);
+      toast.show(`Exported “${r.value.config.name}” as ${r.value.fileName}.`);
+    },
+    onImport: (file) => {
+      if (file.size > MAX_IMPORT_BYTES) {
+        toast.show(`Import failed: ${file.name} is too large to be a bathroom plan.`, 'error');
+        return;
+      }
+      file.text().then(
+        (text) => {
+          // Validated and migrated by the store, which stores it under a new id; nothing changes on failure.
+          const r = store.importConfig(text);
+          if (!r.ok) {
+            toast.show(r.error.message, 'error');
+            return;
+          }
+          if (showConfig(r.value, refreshConfigs())) toast.show(`Imported “${r.value.name}” from ${file.name}.`);
+        },
+        () => toast.show(`Import failed: could not read ${file.name}.`, 'error'),
+      );
     },
   });
 

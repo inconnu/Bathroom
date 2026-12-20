@@ -6,6 +6,9 @@
  * The name box is the user's: it is only overwritten when the active config changes (load, save, rename, delete),
  * so typing survives re-renders. Delete asks for confirmation in-panel (`confirm-delete` with
  * `btn-confirm-delete` / `btn-cancel-delete`) instead of a native dialog.
+ *
+ * Export (`btn-export`) downloads the working layout as `<name>.bathroom-plan.json`; Import (`input-import`, a file
+ * input behind an "Import…" label styled as a button) hands the chosen file to `onImport`.
  */
 
 import type { ActiveConfig } from '../store/draft.ts';
@@ -18,6 +21,10 @@ export interface ConfigsCallbacks {
   readonly onRename: (typedName: string) => void;
   readonly onLoad: (id: string) => void;
   readonly onDelete: (id: string) => void;
+  /** Export the working layout (the typed name is used when no plan is active). */
+  readonly onExport: (typedName: string) => void;
+  /** A file was chosen in `input-import`. */
+  readonly onImport: (file: File) => void;
 }
 
 export interface ConfigsView {
@@ -99,6 +106,29 @@ export function createConfigsPanel(cb: ConfigsCallbacks): ConfigsPanel {
   actions.className = 'props-actions configs-actions';
   actions.append(save, saveAs, rename, del);
 
+  // Sharing between browsers: export a JSON file, import one.
+  const exportBtn = button('btn-export', 'Export', 'Download the After layout as a .bathroom-plan.json file', () =>
+    cb.onExport(name.value),
+  );
+  const importLabel = document.createElement('label');
+  importLabel.className = 'tb-button configs-import';
+  importLabel.title = 'Import a plan from a .bathroom-plan.json file';
+  const importInput = document.createElement('input');
+  importInput.type = 'file';
+  importInput.className = 'visually-hidden';
+  importInput.dataset.testid = 'input-import';
+  importInput.accept = '.json,application/json';
+  importInput.addEventListener('change', () => {
+    const file = importInput.files?.[0];
+    // Clear the input so choosing the same file again fires another change.
+    importInput.value = '';
+    if (file !== undefined) cb.onImport(file);
+  });
+  importLabel.append(importInput, document.createTextNode('Import…'));
+  const share = document.createElement('div');
+  share.className = 'props-actions configs-share';
+  share.append(exportBtn, importLabel);
+
   // In-panel delete confirmation.
   const confirm = document.createElement('div');
   confirm.className = 'configs-confirm';
@@ -147,7 +177,7 @@ export function createConfigsPanel(cb: ConfigsCallbacks): ConfigsPanel {
   list.dataset.testid = 'config-list';
   list.setAttribute('aria-label', 'Saved plans');
 
-  section.append(title, label, name, actions, confirm, status, list);
+  section.append(title, label, name, actions, confirm, share, status, list);
 
   let shownActive = '';
   let shownList = '';

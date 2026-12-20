@@ -1,13 +1,23 @@
 /**
- * Pure helpers for the autosaved working draft and the Save / Save As decisions of the configurations panel.
+ * Pure helpers for the autosaved working draft, the Save / Save As decisions of the configurations panel and the
+ * export file.
  *
  * The draft (`bathroom-planner:draft`) is `SavedConfig`-shaped. Its `id` and `name` are those of the active named
  * config, so a reload restores the active config name; when no named config is active the draft uses the reserved
  * id `UNSAVED_DRAFT_ID` (never produced by `randomConfigId`, which returns UUIDs). No DOM access here.
  */
+import type { FloorPlan } from '../model/floorplan.ts';
 import type { Layout } from '../model/layout.ts';
 import type { ConfigSummary } from './localStore.ts';
-import { CONFIG_NAME_MAX_LENGTH, makeConfig, normalizeConfigName, type SavedConfig } from './schema.ts';
+import {
+  CONFIG_NAME_MAX_LENGTH,
+  exportFileName,
+  makeConfig,
+  normalizeConfigName,
+  serializeConfig,
+  validateConfig,
+  type SavedConfig,
+} from './schema.ts';
 
 /** Draft id meaning "no named config is active". */
 export const UNSAVED_DRAFT_ID = 'unsaved';
@@ -77,4 +87,32 @@ export function planSaveAs(typedName: string, active: ActiveConfig | null): Save
   if (active !== null && (name === null || name === active.name)) return { kind: 'create', name: copyName(active.name) };
   if (name === null) return { kind: 'error', message: NAME_REQUIRED };
   return { kind: 'create', name };
+}
+
+/** An export file: its download name and JSON text. */
+export interface ExportFile {
+  readonly fileName: string;
+  readonly text: string;
+  readonly config: SavedConfig;
+}
+
+/**
+ * The export file for the working layout: a `SavedConfig` named after the active plan (or, with none active, the
+ * typed name, else `UNSAVED_DRAFT_NAME`), written with `serializeConfig` to `<name>.bathroom-plan.json`. Fails (with
+ * a user-facing message) only if the layout does not pass `validateConfig`, so a bad file is never written.
+ */
+export function exportFile(
+  layout: Layout,
+  active: ActiveConfig | null,
+  typedName: string,
+  now: string,
+  plan?: FloorPlan,
+): { readonly ok: true; readonly value: ExportFile } | { readonly ok: false; readonly message: string } {
+  const name = active?.name ?? normalizeConfigName(typedName) ?? UNSAVED_DRAFT_NAME;
+  const checked = validateConfig(makeConfig(layout, { id: active?.id ?? UNSAVED_DRAFT_ID, name, createdAt: now }), plan);
+  if (!checked.ok) return { ok: false, message: `Export failed: ${checked.error.message}` };
+  return {
+    ok: true,
+    value: { fileName: exportFileName(checked.value.name), text: serializeConfig(checked.value), config: checked.value },
+  };
 }

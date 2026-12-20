@@ -49,3 +49,11 @@ To find a handle's model position, take the centre of `handle-<dir>`'s bounding 
   `btn-save` creates a new plan; `btn-rename` is the way to rename.
 - Delete needs a second click on `btn-confirm-delete` (no native dialog).
 - `toast` hides itself after 4 s (errors 8 s); read it right after the action.
+
+## Export / import (M3, FEAT-012)
+- `btn-export` triggers a browser download (`page.waitForEvent('download')`); the name is
+  `<active plan name>.bathroom-plan.json` (typed name / `Unsaved plan` when no plan is active).
+- Import with `page.getByTestId('input-import').setInputFiles(path | {name, mimeType, buffer})`. A good import adds a
+  list item with a new id, makes it active and loads it (undoable). Bad files show an error toast starting
+  `Import failed:`; a corrupt `bathroom-planner:configs` index also blocks imports (error toast).
+- A "cleared browser" is a fresh `browser.newContext()`.
