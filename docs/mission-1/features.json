@@ -128,7 +128,7 @@
     "description": "Pointer/keyboard editing in ui/pointer.ts: drag-move with 1in and wall snapping, arrow nudge 1in / Shift 6in, resize handles (8) and numeric prop inputs accepting ft-in, all clamped via rules.clampMove; stack wall non-selectable/no handles. e2e tests including attempts to overlap stack wall and leave the bathroom.",
     "skillName": "ui-feature",
     "milestone": 2,
-    "status": "pending",
+    "status": "completed",
     "fulfills": [
       "VAL-FIX-002",
       "VAL-FIX-003",
@@ -139,7 +139,7 @@
     "expectedBehavior": "Move/resize behave per contract; impossible states never occur.",
     "workerSessionIds": [],
     "createdAt": "2026-12-19T23:31:50Z",
-    "updatedAt": "2026-12-19T23:31:50Z",
+    "updatedAt": "2026-12-20T00:21:15Z",
     "cancelReason": null
   },
   {

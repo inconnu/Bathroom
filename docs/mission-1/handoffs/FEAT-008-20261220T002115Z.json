@@ -1,0 +1,13 @@
+{
+  "featureId": "FEAT-008",
+  "status": "completed",
+  "startedAt": "",
+  "completedAt": "2026-12-20T00:21:15Z",
+  "repoChanged": true,
+  "commitId": "3ad7bc8",
+  "repoPath": "/Users/craigkelley/Projects/Bathroom",
+  "summary": "Implemented pointer/keyboard editing. New src/model/drag.ts (unit-tested) builds proposals: moveProposal (snapObject: 1in grid + 3in wall snap), resizeProposal per handle (moved sides on the grid, never past catalog min, w/d mapped through rotation), numericResizeProposal (typed W/D grow about center, or away from a blocking wall/stack wall so the typed size is reached when possible), nudgeDelta (1in, Shift 6in). ui/pointer.ts drives object drags and handle drags through history beginDrag/updateDrag/commitDrag (one drag = one undo step, 4px click slop before anything moves); Escape or pointercancel calls cancelDrag; arrow keys go through execute(move). svgObjects.renderResizeHandles draws 8 handle-<dir> rects (plan-frame compass names, data-handle/data-id/data-no-pan) at constant 10px (ANNOTATION_PX.resizeHandle), layered on top of the plan, only for the selected obj; the group testid is resize-handles (not obj-*). props inputs prop-w/d/cx/cy are now editable: ft-in or inches, commit on Enter/blur, Escape reverts, invalid or clamped values are shown corrected; typed text is discarded if the selection changes. All clamping comes from rules.ts via history. Stack wall is not selectable and gets no handles. tests/e2e/editing.spec.ts covers VAL-FIX-002/003/005/006 plus Escape-cancel; typecheck, lint, 340 unit and 25 e2e tests pass. Screenshot at docs/mission-1/library/screenshots/FEAT-008.png.",
+  "needsOrchestrator": false,
+  "orchestratorNote": null,
+  "workerSessionId": null
+}

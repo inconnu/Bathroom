@@ -356,3 +356,15 @@ These are recorded in `library/measurements.md`.
 - **Re-rendering** replaces the object elements. `app.ts` puts focus back on the selected object after each render.
   The plan `<svg>` has `tabindex="-1"`.
 - **Layout:** the side panels sit inside a `.side-column`, with `edit-panel` (palette and props) above `info-panel`.
+
+### Move/resize (FEAT-008)
+- **New module:** `src/model/drag.ts` computes the drag, handle and resize intent.
+- **Resize handles** sit in a `resize-handles` group. That name is deliberately not `obj-*`, so that
+  `[data-testid^="obj-"]` matches only placed objects.
+  - Handle names are compass directions in the plan frame. On a rot-90 object, `handle-e` changes `d`.
+  - Handles carry `data-handle`, `data-id` and `data-no-pan`.
+- **`ObjectInputHost`** (in `pointer.ts`) provides `toModel`, `beginDrag(id, handle|null)`, `dragTo`, `endDrag`,
+  `cancelDrag` and `nudgeSelected`. `app.ts`'s `edit()` returns a boolean.
+- **Nudges** are not wall-snapped. A drag starts only after the pointer moves 4px. Escape cancels a drag.
+- **The props panel** is wired. Typed values commit on Enter or blur and revert on Escape. Text typed for one object
+  is discarded if the selection changes.
