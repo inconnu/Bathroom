@@ -794,6 +794,10 @@ body {
   cursor: grab;
 }
 
+.three-canvas[data-camera-mode='walk'] {
+  cursor: crosshair;
+}
+
 .three-status {
   position: absolute;
   top: 50%;

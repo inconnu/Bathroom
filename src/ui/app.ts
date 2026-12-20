@@ -58,7 +58,8 @@ import {
 } from '../render/viewport.ts';
 import { mountAppShell } from '../shell.ts';
 import { buildSceneModel, type SceneModel } from '../three/sceneModel.ts';
-import type { ThreeView } from '../three/view.ts';
+import { walkObstacles, walkStart } from '../three/walk.ts';
+import type { ThreeView, WalkWorld } from '../three/view.ts';
 import { activeFromDraft, draftConfig, exportFile, planSave, planSaveAs, type ActiveConfig } from '../store/draft.ts';
 import {
   createConfigStore,
@@ -473,6 +474,24 @@ export function mountApp(root: HTMLElement): App {
   let threeLoading = false;
   // The (phase, layout) the 3D meshes were built from, so unrelated renders don't rebuild the scene.
   let threeShown: { phase: Phase; layout: unknown } | null = null;
+  // First-person walk mode in the 3D view (FEAT-016). Always reset to orbit when the 3D view is torn down.
+  let walking = false;
+
+  /** Walls to collide with (current phase, doors and barn doors open) and the start pose, for walk mode. */
+  const walkWorld = (): WalkWorld => {
+    const obstacles = walkObstacles(plan, state.phase, state.history.present);
+    return { obstacles, start: walkStart(plan, state.phase, obstacles) };
+  };
+
+  const toggleWalk = (): void => {
+    if (threeView === null) return;
+    const next = !walking;
+    if (threeView.setCameraMode(next ? 'walk' : 'orbit')) {
+      walking = next;
+      if (walking) threeView.canvas.focus({ preventScroll: true });
+      render();
+    }
+  };
 
   const showThreeStatus = (text: string | null, kind: 'loading' | 'error' = 'loading'): void => {
     threeStatus.hidden = text === null;
@@ -496,6 +515,7 @@ export function mountApp(root: HTMLElement): App {
         threeView = null;
       }
       threeShown = null;
+      walking = false;
       return;
     }
     if (threeView !== null) {
@@ -510,10 +530,18 @@ export function mountApp(root: HTMLElement): App {
       (m) => {
         threeLoading = false;
         if (state.mode !== '3d' || threeView !== null) return;
-        const r = m.mountThreeView(threeArea, sceneModel());
+        const r = m.mountThreeView(threeArea, sceneModel(), {
+          walkWorld,
+          onCameraMode: (mode) => {
+            walking = mode === 'walk';
+            render();
+          },
+        });
         if (r.ok) {
           threeView = r.view;
           showThreeStatus(null);
+          // Enables the walk toggle now that the view exists.
+          render();
         } else {
           showThreeStatus(r.reason, 'error');
         }
@@ -556,6 +584,8 @@ export function mountApp(root: HTMLElement): App {
     toolbar.update({
       phase: state.phase,
       mode: state.mode,
+      walk: state.mode === '3d' && walking,
+      canWalk: state.mode === '3d' && threeView !== null,
       zoomPercent: zoomPercent(state.view),
       grid: state.grid,
       canUndo: canEdit && canUndo(state.history),
@@ -610,6 +640,7 @@ export function mountApp(root: HTMLElement): App {
       autoFit = true;
       fit();
     },
+    onWalk: toggleWalk,
     onToggleGrid: () => setState({ grid: !state.grid }),
     onUndo: () => stepHistory('undo'),
     onRedo: () => stepHistory('redo'),

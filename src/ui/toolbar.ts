@@ -11,6 +11,8 @@ export type ViewMode = '2d' | '3d';
 export interface ToolbarCallbacks {
   readonly onPhase: (phase: Phase) => void;
   readonly onMode: (mode: ViewMode) => void;
+  /** Toggles first-person walk mode in the 3D view. */
+  readonly onWalk: () => void;
   readonly onZoomIn: () => void;
   readonly onZoomOut: () => void;
   readonly onZoomFit: () => void;
@@ -22,6 +24,10 @@ export interface ToolbarCallbacks {
 export interface ToolbarView {
   readonly phase: Phase;
   readonly mode: ViewMode;
+  /** The 3D view is in first-person walk mode. */
+  readonly walk: boolean;
+  /** Walk mode can be toggled (the 3D view is up and running). */
+  readonly canWalk: boolean;
   readonly zoomPercent: number;
   readonly grid: boolean;
   /** Whether undo / redo have anything to do (both false in Before, which is read-only). */
@@ -72,6 +78,13 @@ export function createToolbar(cb: ToolbarCallbacks): Toolbar {
   const mode2d = button('mode-2d', '2D', 'Show the editable 2D plan', () => cb.onMode('2d'));
   const mode3d = button('mode-3d', '3D', 'Show a 3D view of the plan (view only)', () => cb.onMode('3d'));
 
+  const walk = button(
+    'walk-toggle',
+    'Walk',
+    'Walk through the 3D view in first person (W A S D to move, mouse to look, Escape to stop)',
+    cb.onWalk,
+  );
+
   const zoomOut = button('zoom-out', '−', 'Zoom out', cb.onZoomOut);
   const zoomIn = button('zoom-in', '+', 'Zoom in', cb.onZoomIn);
   const zoomFit = button('zoom-fit', 'Fit', 'Zoom to fit the whole floor', cb.onZoomFit);
@@ -99,7 +112,7 @@ export function createToolbar(cb: ToolbarCallbacks): Toolbar {
 
   element.append(
     group('Layout phase', phaseBefore, phaseAfter),
-    group('View', mode2d, mode3d),
+    group('View', mode2d, mode3d, walk),
     group('Edit history', undo, redo),
     group('Zoom', zoomOut, zoomLevel, zoomIn, zoomFit),
     group('Display', grid),
@@ -114,6 +127,8 @@ export function createToolbar(cb: ToolbarCallbacks): Toolbar {
       phaseAfter.setAttribute('aria-pressed', String(view.phase === 'after'));
       mode2d.setAttribute('aria-pressed', String(view.mode === '2d'));
       mode3d.setAttribute('aria-pressed', String(view.mode === '3d'));
+      walk.setAttribute('aria-pressed', String(view.walk));
+      walk.disabled = !view.canWalk;
       zoomLevel.textContent = `${view.zoomPercent}%`;
       grid.setAttribute('aria-pressed', String(view.grid));
       // Zoom and grid act on the 2D plan only.

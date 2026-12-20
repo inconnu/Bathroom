@@ -9,7 +9,12 @@
  *
  * The canvas carries `data-testid="three-canvas"` and, for tests, `data-mesh-count` (meshes in the scene),
  * `data-wall-mesh-count`, `data-object-mesh-count`, `data-phase`, `data-camera-mode` and `data-camera` (camera
- * position as `x,y,height` plan inches, updated on every frame drawn).
+ * position as `x,y,height` plan inches, updated on every frame drawn) and `data-camera-yaw` (view heading in degrees,
+ * counter-clockwise from north).
+ *
+ * Camera modes: `orbit` (default) and `walk` (FEAT-016, first person). `setCameraMode` swaps the `ViewControls`;
+ * walk mode asks the app for the collision rects and start pose through `MountOptions.walkWorld`, and reports leaving
+ * walk mode on its own (Escape, pointer lock released) through `MountOptions.onCameraMode`.
  */
 
 import {
@@ -23,8 +28,23 @@ import {
   Scene,
   WebGLRenderer,
 } from 'three';
-import { createOrbitControls, type CameraMode, type ViewControls } from './controls.ts';
+import type { Rect } from '../model/geometry.ts';
+import { createOrbitControls, createWalkControls, type CameraMode, type ViewControls, type WalkControls } from './controls.ts';
 import { boxTransform, orbitHome, SCENE_COLORS, toScene, type SceneModel } from './sceneModel.ts';
+import type { WalkPose } from './walk.ts';
+
+/** What walk mode needs from the app for the scene on show: the walls to collide with and where to start. */
+export interface WalkWorld {
+  readonly obstacles: readonly Rect[];
+  readonly start: WalkPose;
+}
+
+export interface MountOptions {
+  /** The walk-mode world for the current `(plan, phase, layout)`; asked on entering walk mode and on `setModel`. */
+  readonly walkWorld?: () => WalkWorld;
+  /** Called when the view changes camera mode by itself (walk mode exited with Escape or a lost pointer lock). */
+  readonly onCameraMode?: (mode: CameraMode) => void;
+}
 
 export interface ThreeView {
   readonly canvas: HTMLCanvasElement;
@@ -33,8 +53,8 @@ export interface ThreeView {
   /** The active camera mode. */
   readonly cameraMode: CameraMode;
   /**
-   * Switches the camera mode. Hook for FEAT-016: only `orbit` exists yet, so `walk` returns false and changes
-   * nothing.
+   * Switches the camera mode. `walk` starts first person at `walkWorld().start`; `orbit` returns to the default orbit
+   * framing. Returns false (and changes nothing) when walk mode is unavailable (no `walkWorld`) or the view is disposed.
    */
   setCameraMode(mode: CameraMode): boolean;
   dispose(): void;
@@ -57,6 +77,10 @@ export function webgl2Available(): boolean {
 
 const NO_WEBGL = 'This browser could not start WebGL, so the 3D view is unavailable. The 2D plan still works.';
 
+const ORBIT_LABEL = '3D view of the floor plan (view only). Drag to orbit, scroll to zoom.';
+const WALK_LABEL =
+  '3D walk mode. W A S D or the arrow keys walk, Shift runs, drag or click and move the mouse to look, Escape returns to orbit.';
+
 /** Vertical field of view, degrees. */
 const FOV = 50;
 
@@ -64,7 +88,7 @@ const FOV = 50;
  * Mounts a 3D view of `model` into `container` (which must be positioned; the canvas fills it). Returns
  * `{ok: false}` with a user-facing reason, and leaves nothing behind, when WebGL is unavailable.
  */
-export function mountThreeView(container: HTMLElement, model: SceneModel): MountResult {
+export function mountThreeView(container: HTMLElement, model: SceneModel, options: MountOptions = {}): MountResult {
   if (!webgl2Available()) return { ok: false, reason: NO_WEBGL };
   let renderer: WebGLRenderer;
   try {
@@ -78,7 +102,7 @@ export function mountThreeView(container: HTMLElement, model: SceneModel): Mount
   canvas.dataset.testid = 'three-canvas';
   canvas.tabIndex = 0;
   canvas.setAttribute('role', 'img');
-  canvas.setAttribute('aria-label', '3D view of the floor plan (view only). Drag to orbit, scroll to zoom.');
+  canvas.setAttribute('aria-label', ORBIT_LABEL);
   container.append(canvas);
 
   const scene = new Scene();
@@ -115,6 +139,8 @@ export function mountThreeView(container: HTMLElement, model: SceneModel): Mount
     // Test/validator hook: the camera position in plan terms (x east, y south, height), inches.
     const p = camera.position;
     canvas.dataset.camera = [p.x, p.z, p.y].map((v) => Math.round(v)).join(',');
+    const yaw = controls.mode === 'walk' ? (controls as WalkControls).pose.yaw : camera.rotation.y;
+    canvas.dataset.cameraYaw = String(Math.round((yaw * 180) / Math.PI));
   };
   const requestRender = (): void => {
     if (frame === 0 && !disposed) frame = requestAnimationFrame(tick);
@@ -130,6 +156,36 @@ export function mountThreeView(container: HTMLElement, model: SceneModel): Mount
   }
 
   let controls: ViewControls = createOrbitControls(camera, canvas, home, requestRender);
+
+  const switchTo = (mode: CameraMode): boolean => {
+    if (disposed) return false;
+    if (mode === controls.mode) return true;
+    let next: ViewControls;
+    if (mode === 'walk') {
+      if (options.walkWorld === undefined) return false;
+      const world = options.walkWorld();
+      next = createWalkControls(camera, canvas, {
+        start: world.start,
+        obstacles: world.obstacles,
+        onChange: requestRender,
+        onExit: () => {
+          // Leave walk mode after the current event has been handled (the exit comes from a controls listener).
+          queueMicrotask(() => {
+            if (!disposed && controls.mode === 'walk' && switchTo('orbit')) options.onCameraMode?.('orbit');
+          });
+        },
+      });
+    } else {
+      camera.position.set(...home.position);
+      next = createOrbitControls(camera, canvas, home, requestRender);
+    }
+    controls.dispose();
+    controls = next;
+    canvas.dataset.cameraMode = mode;
+    canvas.setAttribute('aria-label', mode === 'walk' ? WALK_LABEL : ORBIT_LABEL);
+    requestRender();
+    return true;
+  };
 
   const resize = (): void => {
     const w = Math.max(1, container.clientWidth);
@@ -162,6 +218,9 @@ export function mountThreeView(container: HTMLElement, model: SceneModel): Mount
     canvas.dataset.wallMeshCount = String(next.wallMeshCount);
     canvas.dataset.objectMeshCount = String(next.objectMeshCount);
     canvas.dataset.phase = next.phase;
+    if (controls.mode === 'walk' && options.walkWorld !== undefined) {
+      (controls as WalkControls).setObstacles(options.walkWorld().obstacles);
+    }
     requestRender();
   };
 
@@ -177,11 +236,7 @@ export function mountThreeView(container: HTMLElement, model: SceneModel): Mount
       get cameraMode() {
         return controls.mode;
       },
-      setCameraMode(mode) {
-        if (mode === controls.mode) return true;
-        // FEAT-016: create the walk controls here, dispose the orbit ones and swap `controls`.
-        return false;
-      },
+      setCameraMode: switchTo,
       dispose() {
         if (disposed) return;
         disposed = true;
