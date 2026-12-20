@@ -271,7 +271,7 @@
     "description": "First-person walk mode (walk-toggle): PointerLock + WASD, 64in eye height, 9in-radius collision against current-phase wall rects (unit-tested helper), barn-door openings passable; exit back to orbit. e2e tests with scripted movement.",
     "skillName": "three-view",
     "milestone": 5,
-    "status": "pending",
+    "status": "completed",
     "fulfills": [
       "VAL-3D-002"
     ],
@@ -279,7 +279,7 @@
     "expectedBehavior": "User can walk through the remodeled floor without passing through walls.",
     "workerSessionIds": [],
     "createdAt": "2026-12-19T23:31:50Z",
-    "updatedAt": "2026-12-19T23:31:50Z",
+    "updatedAt": "2026-12-20T04:38:15Z",
     "cancelReason": null
   }
 ]

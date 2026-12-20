@@ -109,3 +109,6 @@
 {"ts":"2026-12-20T04:22:41Z","event":"milestone_sealed","detail":{"milestone":4,"reason":""}}
 {"ts":"2026-12-20T04:22:42Z","event":"mission_worker_started","detail":{"featureId":"FEAT-015"}}
 {"ts":"2026-12-20T04:30:48Z","event":"mission_worker_completed","detail":{"featureId":"FEAT-015","handoffFile":"/Users/craigkelley/Projects/Bathroom/docs/mission-1/handoffs/FEAT-015-20261220T043048Z.json"}}
+{"ts":"2026-12-20T04:31:14Z","event":"mission_worker_started","detail":{"featureId":"FEAT-016"}}
+{"ts":"2026-12-20T04:38:15Z","event":"mission_worker_completed","detail":{"featureId":"FEAT-016","handoffFile":"/Users/craigkelley/Projects/Bathroom/docs/mission-1/handoffs/FEAT-016-20261220T043815Z.json"}}
+{"ts":"2026-12-20T04:38:15Z","event":"milestone_ready_for_validation","detail":{"milestone":5}}

@@ -467,3 +467,19 @@ These are recorded in `library/measurements.md`.
   (`chunkSizeWarningLimit` is 700).
 - **Decision (orchestrator, accepted):** in 3D the stack wall is red in both phases, because it is the one wall that
   can never move. In 2D it is red only in After. The contract (VAL-3D-001) just says "the stack wall in red".
+
+### Walk mode (FEAT-016)
+- **Details:** `library/walk-mode.md`.
+- **`src/three/walk.ts`** is pure; it doesn't import Three.js.
+  - It sets `EYE_HEIGHT` to 64 and `WALK_RADIUS` to 9.
+  - The obstacles are the current phase's walls, split around door and barn-door openings. Windows and the stair stay
+    solid.
+  - The walker starts in the SW bedroom at (68, 359.5), facing north.
+- **Controls:** `walk-toggle` sits in the View group.
+  - WASD or the arrow keys move, and Shift runs.
+  - Looking uses pointer lock when available and falls back to dragging.
+  - Escape returns to orbit.
+- **Canvas attributes:** while walking, `data-camera` reads `x,y,64`, and `data-camera-yaw` gives degrees CCW from
+  north.
+- **Decision (orchestrator, accepted):** placed objects don't block the walker. The gap between the Starter toilet
+  and counter is exactly the walker's 18" diameter. `walkObstacles(..., {objects: true})` exists but isn't used.
