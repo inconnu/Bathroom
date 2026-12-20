@@ -448,3 +448,22 @@ These are recorded in `library/measurements.md`.
   - Otherwise it has `data-mode="issues"` and shows only the blocked zones. With nothing blocked, the layer is not
     drawn.
   - `keepClearToShow()` and `PlanRenderOptions.keepClear` are in `svgPlan.ts`.
+
+### 3D view (FEAT-015)
+- **`src/three/sceneModel.ts`** builds the scene geometry. It is pure and doesn't import Three.js.
+  - `data-mesh-count` = 1 floor + wall pieces + objects. A wall with n openings becomes n+1 pieces, plus a lintel for
+    each opening and a sill for each window.
+  - Opening heights come from the ESTIMATE constants `OPENING_DOOR_HEAD` (80), `OPENING_WINDOW_SILL` (30) and
+    `OPENING_WINDOW_HEAD` (80). The info panel now lists 45 estimates.
+- **`src/three/view.ts`** is lazy-loaded the first time `mode-3d` is clicked. Without WebGL2 it shows a
+  `three-status` message.
+  - Its `setCameraMode` hook, together with the `ViewControls.animating`/`update(dt)` frame loop, is where FEAT-016's
+    walk mode plugs in.
+- **`src/three/controls.ts`** wraps `OrbitControls` behind the `ViewControls` interface.
+- **Toolbar:** the "View" group holds `mode-2d` and `mode-3d`. Nothing can be edited in 3D.
+- **Canvas attributes:** `three-canvas` carries `data-mesh-count`, `data-wall-mesh-count`, `data-object-mesh-count`,
+  `data-phase`, `data-camera-mode` and `data-camera`.
+- **Chunk sizes:** the initial chunk is about 85 kB with no Three.js. The lazy view chunk is about 554 kB
+  (`chunkSizeWarningLimit` is 700).
+- **Decision (orchestrator, accepted):** in 3D the stack wall is red in both phases, because it is the one wall that
+  can never move. In 2D it is red only in After. The contract (VAL-3D-001) just says "the stack wall in red".

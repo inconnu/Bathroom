@@ -254,7 +254,7 @@
     "description": "Lazy-loaded Three.js scene builder (src/three/scene.ts) from (plan, phase, layout): 120in walls with door/window openings, red stack wall, object boxes with catalog heights; mode-2d/mode-3d toggle, three-canvas with data-mesh-count, orbit controls, proper disposal. Tests.",
     "skillName": "three-view",
     "milestone": 5,
-    "status": "pending",
+    "status": "completed",
     "fulfills": [
       "VAL-3D-001",
       "VAL-3D-003"
@@ -263,7 +263,7 @@
     "expectedBehavior": "3D view mirrors the plan; Three.js code-split out of the initial bundle.",
     "workerSessionIds": [],
     "createdAt": "2026-12-19T23:31:50Z",
-    "updatedAt": "2026-12-19T23:31:50Z",
+    "updatedAt": "2026-12-20T04:30:48Z",
     "cancelReason": null
   },
   {
