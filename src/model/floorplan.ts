@@ -126,6 +126,27 @@ export const BARN_PANEL_WIDTH = 38;
 export const BARN_TRACK_X0 = 12;
 /** Barn-door track end x (east end). ESTIMATE. */
 export const BARN_TRACK_X1 = 88;
+/** Barn-door panel plus hardware depth off the bedroom-side wall face (slide-path zone depth). ESTIMATE. */
+export const BARN_PANEL_CLEARANCE = 4;
+
+// ---------------------------------------------------------------------------------------------------------------
+// Keep-clear zones (After). Objects may be placed in them, but each overlap is flagged as a soft issue.
+// ---------------------------------------------------------------------------------------------------------------
+
+/** Depth of the keep-clear zone in front of a protected window. mission.md / validation contract (36"). */
+export const WINDOW_KEEP_CLEAR_DEPTH = 36;
+/** Depth of the clear approach in front of each barn-door opening. Judgment (same 36" as the mission.md window zone). */
+export const BARN_APPROACH_DEPTH = 36;
+
+/** Which side of a barn-door wall gets an approach zone: the panel (bedroom) side and/or the bathroom side. */
+export type BarnApproachSide = 'bedroom' | 'bathroom';
+/**
+ * Approach sides that produce keep-clear zones by default. Judgment: bedroom side only, because a bathroom-side zone
+ * would flag the Starter layout itself (the counter runs the full green wall 8" from each opening, as markup.png
+ * intends, and the toilet sits at the existing plumbing). Pass `approachSides` to `keepClearZones` to add the
+ * bathroom side. See library/measurements.md.
+ */
+export const BARN_APPROACH_SIDES: readonly BarnApproachSide[] = Object.freeze(['bedroom']);
 
 // ---------------------------------------------------------------------------------------------------------------
 // Fixtures
@@ -283,6 +304,8 @@ export const STACK_WALL_ID = 'stack';
 export const GREEN_WALL_ID = 'hall-west';
 export const BARN_N_ID = 'barn-n';
 export const BARN_S_ID = 'barn-s';
+/** Windows nothing may block (each gets a keep-clear zone). mission.md ("Nothing may block the north window"). */
+export const KEEP_CLEAR_WINDOW_IDS: readonly string[] = Object.freeze(['win-nw-north']);
 
 // ---------------------------------------------------------------------------------------------------------------
 // Estimated constants (listed in the UI info panel as "estimated — verify in field")
@@ -321,6 +344,7 @@ export const ESTIMATES: readonly EstimateEntry[] = Object.freeze(
     { name: 'BARN_PANEL_WIDTH', label: 'Barn door panel width', inches: BARN_PANEL_WIDTH },
     { name: 'BARN_TRACK_X0', label: 'Barn door track west end (x)', inches: BARN_TRACK_X0 },
     { name: 'BARN_TRACK_X1', label: 'Barn door track east end (x)', inches: BARN_TRACK_X1 },
+    { name: 'BARN_PANEL_CLEARANCE', label: 'Barn door panel standoff from wall', inches: BARN_PANEL_CLEARANCE },
     { name: 'TUB_LENGTH', label: 'Existing tub length', inches: TUB_LENGTH },
     { name: 'TUB_WIDTH', label: 'Existing tub width', inches: TUB_WIDTH },
     { name: 'TOILET_WIDTH', label: 'Existing toilet width', inches: TOILET_WIDTH },
@@ -581,4 +605,96 @@ function runRect(openings: readonly Opening[], walls: readonly Wall[]): Rect {
 /** Axis-aligned rect of a fixture. */
 export function fixtureRect(f: FixtureSpec): Rect {
   return rotateFootprint(f);
+}
+
+// ---------------------------------------------------------------------------------------------------------------
+// Keep-clear zones
+// ---------------------------------------------------------------------------------------------------------------
+
+export type KeepClearKind = 'window' | 'barn-door';
+
+/** `window`: in front of a window; `slide-path`: where a barn-door panel travels; `approach`: in front of an opening. */
+export type KeepClearPart = 'window' | 'slide-path' | 'approach';
+
+export interface KeepClearZone {
+  /** `keep-clear-<openingId>` (window), `keep-clear-<openingId>-slide`, `keep-clear-<openingId>-approach-<side>`. */
+  readonly id: string;
+  readonly kind: KeepClearKind;
+  readonly part: KeepClearPart;
+  readonly openingId: string;
+  /** Side of the host wall the zone lies on. */
+  readonly side: Direction;
+  readonly rect: Rect;
+}
+
+/** A band `depth` deep beside a wall face, spanning [s0, s1] along the wall's long axis, on `side` of the wall. */
+function bandBeside(wall: Wall, s0: number, s1: number, side: Direction, depth: number): Rect {
+  const r = wall.rect;
+  switch (side) {
+    case 'n':
+      return rectFromBounds(s0, r.y - depth, s1, r.y);
+    case 's':
+      return rectFromBounds(s0, r.y + r.h, s1, r.y + r.h + depth);
+    case 'w':
+      return rectFromBounds(r.x - depth, s0, r.x, s1);
+    case 'e':
+      return rectFromBounds(r.x + r.w, s0, r.x + r.w + depth, s1);
+  }
+}
+
+/** The side of an exterior wall that faces into the building. */
+function inwardSide(wall: Wall): Direction {
+  const c = { x: wall.rect.x + wall.rect.w / 2, y: wall.rect.y + wall.rect.h / 2 };
+  if (isHorizontal(wall)) return c.y < INTERIOR_DEPTH / 2 ? 's' : 'n';
+  return c.x < INTERIOR_WIDTH / 2 ? 'e' : 'w';
+}
+
+const OPPOSITE_SIDE: Readonly<Record<Direction, Direction>> = { n: 's', s: 'n', e: 'w', w: 'e' };
+
+export interface KeepClearOptions {
+  /** Sides of each barn-door wall that get an approach zone. Default `BARN_APPROACH_SIDES`. */
+  readonly approachSides?: readonly BarnApproachSide[];
+}
+
+/**
+ * The keep-clear zones of a phase: a `WINDOW_KEEP_CLEAR_DEPTH` band inside each protected window
+ * (`KEEP_CLEAR_WINDOW_IDS`), and for each barn door its panel slide path (the full track span, `BARN_PANEL_CLEARANCE`
+ * deep on the bedroom-side face) plus a `BARN_APPROACH_DEPTH` approach in front of the opening on each side in
+ * `approachSides`. Barn doors exist only in After, so Before has only the window zone.
+ */
+export function keepClearZones(
+  plan: FloorPlan = buildFloorPlan(),
+  phase: Phase = 'after',
+  options: KeepClearOptions = {},
+): KeepClearZone[] {
+  const approachSides = options.approachSides ?? BARN_APPROACH_SIDES;
+  const walls = wallsFor(phase, plan);
+  const zones: KeepClearZone[] = [];
+  for (const o of openingsFor(phase, plan)) {
+    const wall = walls.find((w) => w.id === o.wallId);
+    if (wall === undefined) continue;
+    const s0 = o.along;
+    const s1 = o.along + o.width;
+    if (o.kind === 'window' && KEEP_CLEAR_WINDOW_IDS.includes(o.id)) {
+      const side = inwardSide(wall);
+      zones.push({
+        id: `keep-clear-${o.id}`, kind: 'window', part: 'window', openingId: o.id, side,
+        rect: bandBeside(wall, s0, s1, side, WINDOW_KEEP_CLEAR_DEPTH),
+      });
+    } else if (o.kind === 'barn-door' && o.slide !== undefined) {
+      const { side, trackStart, trackEnd } = o.slide;
+      zones.push({
+        id: `keep-clear-${o.id}-slide`, kind: 'barn-door', part: 'slide-path', openingId: o.id, side,
+        rect: bandBeside(wall, trackStart, trackEnd, side, BARN_PANEL_CLEARANCE),
+      });
+      const sides = approachSides.map((a) => (a === 'bedroom' ? side : OPPOSITE_SIDE[side]));
+      for (const s of [...new Set(sides)]) {
+        zones.push({
+          id: `keep-clear-${o.id}-approach-${s}`, kind: 'barn-door', part: 'approach', openingId: o.id, side: s,
+          rect: bandBeside(wall, s0, s1, s, BARN_APPROACH_DEPTH),
+        });
+      }
+    }
+  }
+  return zones;
 }

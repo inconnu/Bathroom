@@ -74,3 +74,14 @@ describe('historyShortcut', () => {
     expect(historyShortcut(k('x', { metaKey: true }))).toBeNull();
   });
 });
+
+describe('keep-clear issue descriptions', () => {
+  it('describes blocks-window and blocks-barn-door, with issue-<kind>-<id> test ids', () => {
+    const w = { kind: 'blocks-window', objectId: 'couch-1', zoneIds: ['keep-clear-win-nw-north'] } as const;
+    const b = { kind: 'blocks-barn-door', objectId: 'king-bed-1', zoneIds: ['keep-clear-barn-s-slide'] } as const;
+    expect(describeIssue(w)).toBe(`couch-1 blocks the north window (keep 3'0" clear in front)`);
+    expect(describeIssue(b)).toBe('king-bed-1 blocks a barn door (slide path or doorway)');
+    expect(issueTestId(w)).toBe('issue-blocks-window-couch-1');
+    expect(issueTestId(b)).toBe('issue-blocks-barn-door-king-bed-1');
+  });
+});

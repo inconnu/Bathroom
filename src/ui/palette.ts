@@ -3,7 +3,7 @@
  * only when the layout is editable (the After phase) and the callback reports which kind to add.
  */
 
-import { CATALOG, OBJECT_KINDS, type ObjectKind } from '../model/catalog.ts';
+import { CATALOG, FIXTURE_KINDS, type ObjectKind } from '../model/catalog.ts';
 import { formatFtIn } from '../model/units.ts';
 
 export interface Palette {
@@ -33,7 +33,7 @@ export function createPalette(onAdd: (kind: ObjectKind) => void): Palette {
 
   const buttons = document.createElement('div');
   buttons.className = 'palette-buttons';
-  const all = OBJECT_KINDS.map((kind) => {
+  const all = FIXTURE_KINDS.map((kind) => {
     const e = CATALOG[kind];
     const b = document.createElement('button');
     b.type = 'button';

@@ -8,7 +8,8 @@
  * editable placed objects.
  */
 
-import type { FixtureKind, FixtureSpec, Phase } from '../model/floorplan.ts';
+import { CATALOG, type ObjectKind } from '../model/catalog.ts';
+import type { FixtureSpec, Phase } from '../model/floorplan.ts';
 import { fixtureRect } from '../model/floorplan.ts';
 import { RESIZE_HANDLES, type ResizeHandle } from '../model/drag.ts';
 import { rectBottom, rectRight } from '../model/geometry.ts';
@@ -33,18 +34,17 @@ export const SYMBOL = Object.freeze({
   sinkMaxRxOfDepth: 0.45,
 });
 
-export const KIND_LABELS: Readonly<Record<FixtureKind, string>> = Object.freeze({
-  bathtub: 'Bathtub',
-  toilet: 'Toilet',
-  counter: 'Vanity counter',
-});
+/** Display label per object kind (the catalog's labels). */
+export const KIND_LABELS: Readonly<Record<ObjectKind, string>> = Object.freeze(
+  Object.fromEntries(Object.values(CATALOG).map((e) => [e.kind, e.label])) as Record<ObjectKind, string>,
+);
 
 function rect(cls: string, x: number, y: number, w: number, hgt: number, rx?: number): SvgNode {
   return h('rect', { class: cls, x, y, width: w, height: hgt, rx });
 }
 
 /** The symbol's shapes in the local frame of a `w` × `d` footprint. */
-export function renderFixtureSymbol(kind: FixtureKind, w: number, d: number): SvgNode[] {
+export function renderFixtureSymbol(kind: ObjectKind, w: number, d: number): SvgNode[] {
   const x0 = -w / 2;
   const y0 = -d / 2;
   switch (kind) {
@@ -79,6 +79,9 @@ export function renderFixtureSymbol(kind: FixtureKind, w: number, d: number): Sv
         h('ellipse', { class: 'fixture-detail', cx: 0, cy: 0, rx, ry: d * SYMBOL.sinkRy }),
       ];
     }
+    default:
+      // Furniture (M4): a plain footprint until FEAT-014 adds dedicated symbols.
+      return [rect('fixture-body', x0, y0, w, d)];
   }
 }
 

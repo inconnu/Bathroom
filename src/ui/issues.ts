@@ -6,6 +6,7 @@
  */
 
 import { CATALOG } from '../model/catalog.ts';
+import { WINDOW_KEEP_CLEAR_DEPTH } from '../model/floorplan.ts';
 import type { PlacedObject } from '../model/layout.ts';
 import type { Issue } from '../model/rules.ts';
 import { formatFtIn } from '../model/units.ts';
@@ -25,6 +26,10 @@ export function describeIssue(issue: Issue, nameOf: (id: string) => string = (id
       return `${name}: ${formatFtIn(issue.distance)} from center to the side (needs ${formatFtIn(issue.required)})`;
     case 'toilet-front-clearance':
       return `${name}: ${formatFtIn(issue.distance)} clear in front (needs ${formatFtIn(issue.required)})`;
+    case 'blocks-window':
+      return `${name} blocks the north window (keep ${formatFtIn(WINDOW_KEEP_CLEAR_DEPTH)} clear in front)`;
+    case 'blocks-barn-door':
+      return `${name} blocks a barn door (slide path or doorway)`;
   }
 }
 

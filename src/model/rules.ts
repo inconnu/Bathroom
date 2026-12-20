@@ -7,10 +7,22 @@
  * A violating proposal is clamped to the nearest valid state; if none exists it is rejected and the object keeps its
  * current state.
  *
- * Soft issues (reported by `validate`, never blocked): overlap, toilet side clearance, toilet front clearance.
+ * Soft issues (reported by `validate`, never blocked): overlap, toilet side clearance, toilet front clearance, and
+ * (M4) intrusion into a keep-clear zone: `blocks-window` (in front of the NW north window) and `blocks-barn-door` (a
+ * barn-door panel's slide path or the approach in front of an opening, on either side). Keep-clear zones come from
+ * `keepClearZones` in floorplan.ts.
  */
 import { CATALOG, type ObjectKind } from './catalog.ts';
-import { roomFor, stackWall, type Direction, type FloorPlan, type Room } from './floorplan.ts';
+import {
+  keepClearZones,
+  roomFor,
+  stackWall,
+  type Direction,
+  type FloorPlan,
+  type KeepClearKind,
+  type KeepClearZone,
+  type Room,
+} from './floorplan.ts';
 import {
   EPSILON,
   rectBottom,
@@ -300,6 +312,18 @@ export type Issue =
       /** Clear distance in front of the front edge. */
       readonly distance: number;
       readonly required: number;
+    }
+  | {
+      readonly kind: 'blocks-window';
+      readonly objectId: string;
+      /** Ids of the keep-clear zones the object intrudes on. */
+      readonly zoneIds: readonly string[];
+    }
+  | {
+      readonly kind: 'blocks-barn-door';
+      readonly objectId: string;
+      /** Ids of the keep-clear zones the object intrudes on (slide path and/or approaches). */
+      readonly zoneIds: readonly string[];
     };
 
 export type IssueKind = Issue['kind'];
@@ -384,8 +408,27 @@ function toiletIssues(toilet: PlacedObject, layout: Layout, plan: FloorPlan): Is
   return issues;
 }
 
-/** Soft issues for a layout, in layout order (overlap first, then clearances, per object). */
+const KEEP_CLEAR_ISSUE: Readonly<Record<KeepClearKind, 'blocks-window' | 'blocks-barn-door'>> = {
+  window: 'blocks-window',
+  'barn-door': 'blocks-barn-door',
+};
+
+/**
+ * Keep-clear issues for one footprint: at most one `blocks-window` and one `blocks-barn-door`, each listing the zones
+ * the footprint overlaps. Touching a zone's edge is not an intrusion.
+ */
+export function keepClearIssues(objectId: string, rect: Rect, zones: readonly KeepClearZone[]): Issue[] {
+  const issues: Issue[] = [];
+  for (const kind of ['window', 'barn-door'] as const) {
+    const zoneIds = zones.filter((z) => z.kind === kind && rectsOverlap(z.rect, rect)).map((z) => z.id);
+    if (zoneIds.length > 0) issues.push({ kind: KEEP_CLEAR_ISSUE[kind], objectId, zoneIds });
+  }
+  return issues;
+}
+
+/** Soft issues for a layout, in layout order (per object: overlap, clearances, then keep-clear zones). */
 export function validate(layout: Layout, plan: FloorPlan): Issue[] {
+  const zones = keepClearZones(plan, 'after');
   const rects = new Map(layout.objects.map((o) => [o.id, objectRect(o)] as const));
   const issues: Issue[] = [];
   for (const o of layout.objects) {
@@ -396,6 +439,7 @@ export function validate(layout: Layout, plan: FloorPlan): Issue[] {
       .map((other) => other.id);
     if (withIds.length > 0) issues.push({ kind: 'overlap', objectId: o.id, withIds });
     issues.push(...toiletIssues(o, layout, plan));
+    issues.push(...keepClearIssues(o.id, r, zones));
   }
   return issues;
 }

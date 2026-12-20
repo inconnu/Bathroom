@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { OBJECT_KINDS, type ObjectKind } from '../../src/model/catalog.ts';
+import { CATALOG, OBJECT_KINDS, type ObjectKind } from '../../src/model/catalog.ts';
 import { buildFloorPlan, roomFor, stackWall } from '../../src/model/floorplan.ts';
 import { rectsOverlap, regionContainsRect, type Rotation } from '../../src/model/geometry.ts';
 import {
@@ -38,10 +38,12 @@ const okObj = (r: ClampResult): PlacedObject => {
   if (r.obj === null) throw new Error(`no object (${r.status})`);
   return r.obj;
 };
+/** Hard constraints: off the stack wall and inside one of the kind's allowed rooms (the bathroom for fixtures). */
 const assertHard = (o: PlacedObject): void => {
   const r = objectRect(o);
   expect(rectsOverlap(r, stack)).toBe(false);
-  expect(regionContainsRect(bathroom, r)).toBe(true);
+  const rooms = CATALOG[o.kind].allowedRooms.map((id) => roomFor(id, 'after', plan));
+  expect(rooms.some((room) => room !== undefined && regionContainsRect(room, r)), `${o.id} in ${CATALOG[o.kind].allowedRooms.join('|')}`).toBe(true);
 };
 
 describe('isPlacementValid', () => {
@@ -126,7 +128,7 @@ describe('stack-wall invariant (randomised)', () => {
     seed = (seed * 1103515245 + 12345) % 2 ** 31;
     return seed / 2 ** 31;
   };
-  it('no clampMove / clampResize / clampRotate result ever overlaps the stack wall or leaves the bathroom', () => {
+  it('no clampMove / clampResize / clampRotate result ever overlaps the stack wall or leaves its allowed rooms', () => {
     const rots: Rotation[] = [0, 90, 180, 270];
     let checked = 0;
     for (let i = 0; i < 1500; i += 1) {

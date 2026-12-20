@@ -1,16 +1,22 @@
 import { describe, expect, it } from 'vitest';
 import {
   CATALOG,
+  FIXTURE_KINDS,
+  FURNITURE_KINDS,
   OBJECT_KINDS,
   catalogEntry,
   clampSize,
+  isFixtureKind,
+  isFurnitureKind,
   isObjectKind,
 } from '../../src/model/catalog.ts';
 import { GREEN_WALL_ID } from '../../src/model/floorplan.ts';
 
 describe('catalog', () => {
-  it('has the three bathroom fixtures', () => {
-    expect([...OBJECT_KINDS].sort()).toEqual(['bathtub', 'counter', 'toilet']);
+  it('has the three bathroom fixtures and the four furniture kinds', () => {
+    expect([...FIXTURE_KINDS].sort()).toEqual(['bathtub', 'counter', 'toilet']);
+    expect([...FURNITURE_KINDS].sort()).toEqual(['closet-module', 'couch', 'king-bed', 'mirror']);
+    expect([...OBJECT_KINDS].sort()).toEqual(['bathtub', 'closet-module', 'couch', 'counter', 'king-bed', 'mirror', 'toilet']);
     for (const k of OBJECT_KINDS) expect(catalogEntry(k).kind).toBe(k);
   });
 
@@ -55,5 +61,49 @@ describe('catalog', () => {
     expect(isObjectKind('stack')).toBe(false);
     expect(isObjectKind(3)).toBe(false);
     expect(isObjectKind(undefined)).toBe(false);
+  });
+
+  it('king bed is 76x80 and goes in the SW bedroom by default (NW allowed)', () => {
+    const b = CATALOG['king-bed'];
+    expect([b.defaultW, b.defaultD]).toEqual([76, 80]);
+    expect(b.allowedRooms).toEqual(['sw-bedroom', 'nw-bedroom']);
+    expect(b.snapToWall).toBeUndefined();
+  });
+
+  it('closet module is 36 wide x 24 deep, NW bedroom first, and snaps to the NW east wall facing west', () => {
+    const c = CATALOG['closet-module'];
+    expect([c.defaultW, c.defaultD]).toEqual([36, 24]);
+    expect(c.allowedRooms[0]).toBe('nw-bedroom');
+    expect(c.snapToWall).toBe('ext-e');
+    expect(c.snapRot).toBe(90);
+  });
+
+  it('couch is 72x34 and mirror is 30x2, both NW bedroom first', () => {
+    expect([CATALOG.couch.defaultW, CATALOG.couch.defaultD]).toEqual([72, 34]);
+    expect([CATALOG.mirror.defaultW, CATALOG.mirror.defaultD]).toEqual([30, 2]);
+    expect(CATALOG.couch.allowedRooms[0]).toBe('nw-bedroom');
+    expect(CATALOG.mirror.allowedRooms[0]).toBe('nw-bedroom');
+  });
+
+  it('fixtures are bathroom-only and furniture is bedroom-only', () => {
+    for (const k of FIXTURE_KINDS) expect(CATALOG[k].allowedRooms).toEqual(['bathroom']);
+    for (const k of FURNITURE_KINDS) {
+      expect([...CATALOG[k].allowedRooms].sort()).toEqual(['nw-bedroom', 'sw-bedroom']);
+    }
+  });
+
+  it('isFixtureKind / isFurnitureKind partition the kinds', () => {
+    for (const k of OBJECT_KINDS) expect(isFixtureKind(k)).not.toBe(isFurnitureKind(k));
+    expect(isFurnitureKind('king-bed')).toBe(true);
+    expect(isFurnitureKind('toilet')).toBe(false);
+    expect(isFixtureKind('mirror')).toBe(false);
+    expect(isFixtureKind(null)).toBe(false);
+    expect(isFurnitureKind(7)).toBe(false);
+    expect(isObjectKind('couch')).toBe(true);
+  });
+
+  it('clampSize applies furniture ranges', () => {
+    expect(clampSize('mirror', 5, 0.1)).toEqual({ w: 16, d: 1 });
+    expect(clampSize('king-bed', 200, 200)).toEqual({ w: 84, d: 88 });
   });
 });
