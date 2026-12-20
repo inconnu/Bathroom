@@ -1,0 +1,12 @@
+{
+ "diffEarly": [
+  "bathroom-planner:draft"
+ ],
+ "toast": {
+  "hidden": false,
+  "kind": "error",
+  "text": "Import failed: Not valid JSON: Expected double-quoted property name in JSON at position 20 (line 1 column 21)"
+ },
+ "changed": [],
+ "errors": []
+}

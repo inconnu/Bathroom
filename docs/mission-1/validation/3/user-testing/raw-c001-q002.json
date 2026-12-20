@@ -1,0 +1,371 @@
+{
+ "steps": {
+  "addedCounter": {
+   "id": "counter-1",
+   "kind": "counter",
+   "cx": 84,
+   "cy": 214,
+   "w": 60,
+   "d": 22,
+   "rot": 90,
+   "issue": null
+  },
+  "counter": {
+   "id": "counter-1",
+   "kind": "counter",
+   "cx": 84,
+   "cy": 228,
+   "w": 96,
+   "d": 22,
+   "rot": 90,
+   "issue": null
+  },
+  "counterFootprint": {
+   "x0": 73,
+   "x1": 95,
+   "y0": 180,
+   "y1": 276
+  },
+  "counterFlushGreen": true,
+  "counterLen96": true,
+  "toiletBefore": {
+   "id": "starter-toilet",
+   "kind": "toilet",
+   "cx": 46,
+   "cy": 198,
+   "w": 18,
+   "d": 28,
+   "rot": 0,
+   "issue": null
+  },
+  "toiletAfter": {
+   "id": "starter-toilet",
+   "kind": "toilet",
+   "cx": 46,
+   "cy": 204,
+   "w": 18,
+   "d": 28,
+   "rot": 0,
+   "issue": null
+  },
+  "saveToast": {
+   "hidden": false,
+   "kind": "info",
+   "text": "Saved “Option A”."
+  },
+  "optA": [
+   {
+    "id": "counter-1",
+    "kind": "counter",
+    "cx": 84,
+    "cy": 228,
+    "w": 96,
+    "d": 22,
+    "rot": 90,
+    "issue": null
+   },
+   {
+    "id": "starter-toilet",
+    "kind": "toilet",
+    "cx": 46,
+    "cy": 204,
+    "w": 18,
+    "d": 28,
+    "rot": 0,
+    "issue": null
+   },
+   {
+    "id": "starter-tub",
+    "kind": "bathtub",
+    "cx": 15,
+    "cy": 214,
+    "w": 60,
+    "d": 30,
+    "rot": 90,
+    "issue": null
+   }
+  ],
+  "lsA": {
+   "bathroom-planner:config:cccd231e-d21c-4bcc-87e6-7f27a293743f": "{\"schemaVersion\":1,\"id\":\"cccd231e-d21c-4bcc-87e6-7f27a293743f\",\"name\":\"Option A\",\"createdAt\":\"2026-12-20T00:52:55.699Z\",\"updatedAt\":\"2026-12-20T00:52:55.699Z\",\"layout\":{\"schemaVersion\":1,\"objects\":[{\"id\":\"starter-tub\",\"kind\":\"bathtub\",\"cx\":15,\"cy\":214,\"w\":60,\"d\":30,\"rot\":90},{\"id\":\"starter-toilet\",\"kind\":\"toilet\",\"cx\":46,\"cy\":204,\"w\":18,\"d\":28,\"rot\":0},{\"id\":\"counter-1\",\"kind\":\"counter\",\"cx\":84,\"cy\":228,\"w\":96,\"d\":22,\"rot\":90}]}}",
+   "bathroom-planner:draft": "{\"schemaVersion\":1,\"id\":\"cccd231e-d21c-4bcc-87e6-7f27a293743f\",\"name\":\"Option A\",\"createdAt\":\"2026-12-20T00:52:56.213Z\",\"updatedAt\":\"2026-12-20T00:52:56.213Z\",\"layout\":{\"schemaVersion\":1,\"objects\":[{\"id\":\"starter-tub\",\"kind\":\"bathtub\",\"cx\":15,\"cy\":214,\"w\":60,\"d\":30,\"rot\":90},{\"id\":\"starter-toilet\",\"kind\":\"toilet\",\"cx\":46,\"cy\":204,\"w\":18,\"d\":28,\"rot\":0},{\"id\":\"counter-1\",\"kind\":\"counter\",\"cx\":84,\"cy\":228,\"w\":96,\"d\":22,\"rot\":90}]}}",
+   "bathroom-planner:configs": "[{\"id\":\"cccd231e-d21c-4bcc-87e6-7f27a293743f\",\"name\":\"Option A\",\"updatedAt\":\"2026-12-20T00:52:55.699Z\"}]"
+  },
+  "phaseB": "before",
+  "phaseA": "after",
+  "step3LayoutSame": true,
+  "step3ConfigSame": true,
+  "saveAsToast": {
+   "hidden": false,
+   "kind": "info",
+   "text": "Saved new plan “Option B”."
+  },
+  "items4": [
+   {
+    "id": "cccd231e-d21c-4bcc-87e6-7f27a293743f",
+    "name": "Option A",
+    "active": "false"
+   },
+   {
+    "id": "0c7a8b83-fe55-406e-9601-d1b35d43eacc",
+    "name": "Option B",
+    "active": "true"
+   }
+  ],
+  "tubRotated": {
+   "id": "starter-tub",
+   "kind": "bathtub",
+   "cx": 30,
+   "cy": 214,
+   "w": 60,
+   "d": 30,
+   "rot": 180,
+   "issue": "true"
+  },
+  "optAConfigUnchanged": true,
+  "loadedA": [
+   {
+    "id": "counter-1",
+    "kind": "counter",
+    "cx": 84,
+    "cy": 228,
+    "w": 96,
+    "d": 22,
+    "rot": 90,
+    "issue": null
+   },
+   {
+    "id": "starter-toilet",
+    "kind": "toilet",
+    "cx": 46,
+    "cy": 204,
+    "w": 18,
+    "d": 28,
+    "rot": 0,
+    "issue": null
+   },
+   {
+    "id": "starter-tub",
+    "kind": "bathtub",
+    "cx": 15,
+    "cy": 214,
+    "w": 60,
+    "d": 30,
+    "rot": 90,
+    "issue": null
+   }
+  ],
+  "tubAfterLoad": {
+   "id": "starter-tub",
+   "kind": "bathtub",
+   "cx": 15,
+   "cy": 214,
+   "w": 60,
+   "d": 30,
+   "rot": 90,
+   "issue": null
+  },
+  "loadEqualsA": true,
+  "items5": [
+   {
+    "id": "cccd231e-d21c-4bcc-87e6-7f27a293743f",
+    "name": "Option A",
+    "active": "true"
+   },
+   {
+    "id": "0c7a8b83-fe55-406e-9601-d1b35d43eacc",
+    "name": "Option B",
+    "active": "false"
+   }
+  ],
+  "reloaded": [
+   {
+    "id": "counter-1",
+    "kind": "counter",
+    "cx": 84,
+    "cy": 228,
+    "w": 96,
+    "d": 22,
+    "rot": 90,
+    "issue": null
+   },
+   {
+    "id": "starter-toilet",
+    "kind": "toilet",
+    "cx": 46,
+    "cy": 204,
+    "w": 18,
+    "d": 28,
+    "rot": 0,
+    "issue": null
+   },
+   {
+    "id": "starter-tub",
+    "kind": "bathtub",
+    "cx": 15,
+    "cy": 214,
+    "w": 60,
+    "d": 30,
+    "rot": 90,
+    "issue": null
+   }
+  ],
+  "reloadEqualsA": true,
+  "items6": [
+   {
+    "id": "cccd231e-d21c-4bcc-87e6-7f27a293743f",
+    "name": "Option A",
+    "active": "true"
+   },
+   {
+    "id": "0c7a8b83-fe55-406e-9601-d1b35d43eacc",
+    "name": "Option B",
+    "active": "false"
+   }
+  ],
+  "name6": "Option A",
+  "lsFinal": {
+   "bathroom-planner:draft": "{\"schemaVersion\":1,\"id\":\"cccd231e-d21c-4bcc-87e6-7f27a293743f\",\"name\":\"Option A\",\"createdAt\":\"2026-12-20T00:52:57.800Z\",\"updatedAt\":\"2026-12-20T00:52:57.800Z\",\"layout\":{\"schemaVersion\":1,\"objects\":[{\"id\":\"starter-tub\",\"kind\":\"bathtub\",\"cx\":15,\"cy\":214,\"w\":60,\"d\":30,\"rot\":90},{\"id\":\"starter-toilet\",\"kind\":\"toilet\",\"cx\":46,\"cy\":204,\"w\":18,\"d\":28,\"rot\":0},{\"id\":\"counter-1\",\"kind\":\"counter\",\"cx\":84,\"cy\":228,\"w\":96,\"d\":22,\"rot\":90}]}}",
+   "bathroom-planner:config:cccd231e-d21c-4bcc-87e6-7f27a293743f": "{\"schemaVersion\":1,\"id\":\"cccd231e-d21c-4bcc-87e6-7f27a293743f\",\"name\":\"Option A\",\"createdAt\":\"2026-12-20T00:52:55.699Z\",\"updatedAt\":\"2026-12-20T00:52:55.699Z\",\"layout\":{\"schemaVersion\":1,\"objects\":[{\"id\":\"starter-tub\",\"kind\":\"bathtub\",\"cx\":15,\"cy\":214,\"w\":60,\"d\":30,\"rot\":90},{\"id\":\"starter-toilet\",\"kind\":\"toilet\",\"cx\":46,\"cy\":204,\"w\":18,\"d\":28,\"rot\":0},{\"id\":\"counter-1\",\"kind\":\"counter\",\"cx\":84,\"cy\":228,\"w\":96,\"d\":22,\"rot\":90}]}}",
+   "bathroom-planner:config:0c7a8b83-fe55-406e-9601-d1b35d43eacc": "{\"schemaVersion\":1,\"id\":\"0c7a8b83-fe55-406e-9601-d1b35d43eacc\",\"name\":\"Option B\",\"createdAt\":\"2026-12-20T00:52:56.948Z\",\"updatedAt\":\"2026-12-20T00:52:56.948Z\",\"layout\":{\"schemaVersion\":1,\"objects\":[{\"id\":\"starter-tub\",\"kind\":\"bathtub\",\"cx\":15,\"cy\":214,\"w\":60,\"d\":30,\"rot\":90},{\"id\":\"starter-toilet\",\"kind\":\"toilet\",\"cx\":46,\"cy\":204,\"w\":18,\"d\":28,\"rot\":0},{\"id\":\"counter-1\",\"kind\":\"counter\",\"cx\":84,\"cy\":228,\"w\":96,\"d\":22,\"rot\":90}]}}",
+   "bathroom-planner:configs": "[{\"id\":\"cccd231e-d21c-4bcc-87e6-7f27a293743f\",\"name\":\"Option A\",\"updatedAt\":\"2026-12-20T00:52:55.699Z\"},{\"id\":\"0c7a8b83-fe55-406e-9601-d1b35d43eacc\",\"name\":\"Option B\",\"updatedAt\":\"2026-12-20T00:52:56.948Z\"}]"
+  }
+ },
+ "qual": {
+  "added_bathtub": {
+   "id": "bathtub-1",
+   "kind": "bathtub",
+   "cx": 42,
+   "cy": 260,
+   "w": 60,
+   "d": 30,
+   "rot": 0,
+   "issue": null
+  },
+  "edited_bathtub": {
+   "id": "bathtub-1",
+   "kind": "bathtub",
+   "cx": 44,
+   "cy": 246,
+   "w": 60,
+   "d": 32,
+   "rot": 90,
+   "issue": "true"
+  },
+  "added_toilet": {
+   "id": "toilet-1",
+   "kind": "toilet",
+   "cx": 60,
+   "cy": 176,
+   "w": 18,
+   "d": 28,
+   "rot": 0,
+   "issue": "true"
+  },
+  "edited_toilet": {
+   "id": "toilet-1",
+   "kind": "toilet",
+   "cx": 63,
+   "cy": 173,
+   "w": 18,
+   "d": 30,
+   "rot": 90,
+   "issue": "true"
+  },
+  "added_counter": {
+   "id": "counter-2",
+   "kind": "counter",
+   "cx": 84,
+   "cy": 214,
+   "w": 60,
+   "d": 22,
+   "rot": 90,
+   "issue": "true"
+  },
+  "edited_counter": {
+   "id": "counter-2",
+   "kind": "counter",
+   "cx": 64,
+   "cy": 211,
+   "w": 60,
+   "d": 24,
+   "rot": 180,
+   "issue": "true"
+  },
+  "finalObjs": [
+   {
+    "id": "bathtub-1",
+    "kind": "bathtub",
+    "cx": 44,
+    "cy": 246,
+    "w": 60,
+    "d": 32,
+    "rot": 90,
+    "issue": "true"
+   },
+   {
+    "id": "counter-1",
+    "kind": "counter",
+    "cx": 84,
+    "cy": 228,
+    "w": 96,
+    "d": 22,
+    "rot": 90,
+    "issue": "true"
+   },
+   {
+    "id": "counter-2",
+    "kind": "counter",
+    "cx": 64,
+    "cy": 211,
+    "w": 60,
+    "d": 24,
+    "rot": 180,
+    "issue": "true"
+   },
+   {
+    "id": "starter-toilet",
+    "kind": "toilet",
+    "cx": 46,
+    "cy": 204,
+    "w": 18,
+    "d": 28,
+    "rot": 0,
+    "issue": "true"
+   },
+   {
+    "id": "starter-tub",
+    "kind": "bathtub",
+    "cx": 15,
+    "cy": 214,
+    "w": 60,
+    "d": 30,
+    "rot": 90,
+    "issue": "true"
+   },
+   {
+    "id": "toilet-1",
+    "kind": "toilet",
+    "cx": 63,
+    "cy": 173,
+    "w": 18,
+    "d": 30,
+    "rot": 90,
+    "issue": "true"
+   }
+  ],
+  "exportName": "QUAL session.bathroom-plan.json",
+  "consoleErrorsWarnings": [],
+  "allRequests": [
+   "GET http://localhost:5318/",
+   "GET http://localhost:5318/assets/index-CpBwAPGZ.js",
+   "GET http://localhost:5318/assets/index-DdfqZF5B.css",
+   "GET http://localhost:5318/",
+   "GET http://localhost:5318/assets/index-CpBwAPGZ.js",
+   "GET http://localhost:5318/assets/index-DdfqZF5B.css",
+   "GET http://localhost:5318/",
+   "GET http://localhost:5318/assets/index-CpBwAPGZ.js",
+   "GET http://localhost:5318/assets/index-DdfqZF5B.css"
+  ],
+  "nonLocal": []
+ }
+}

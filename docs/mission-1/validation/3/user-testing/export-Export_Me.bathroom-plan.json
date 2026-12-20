@@ -1,0 +1,39 @@
+{
+  "schemaVersion": 1,
+  "id": "b19beeab-5fbc-41be-b1cd-36f12cc42f37",
+  "name": "Export Me",
+  "createdAt": "2026-12-20T00:52:08.733Z",
+  "updatedAt": "2026-12-20T00:52:08.733Z",
+  "layout": {
+    "schemaVersion": 1,
+    "objects": [
+      {
+        "id": "starter-tub",
+        "kind": "bathtub",
+        "cx": 15,
+        "cy": 220,
+        "w": 60,
+        "d": 30,
+        "rot": 90
+      },
+      {
+        "id": "starter-toilet",
+        "kind": "toilet",
+        "cx": 46,
+        "cy": 204,
+        "w": 18,
+        "d": 28,
+        "rot": 0
+      },
+      {
+        "id": "starter-counter",
+        "kind": "counter",
+        "cx": 84,
+        "cy": 214,
+        "w": 108,
+        "d": 22,
+        "rot": 90
+      }
+    ]
+  }
+}

@@ -1,0 +1,56 @@
+{
+  "overallStatus": "pass",
+  "assertionResults": [
+    {
+      "id": "VAL-STORE-001",
+      "status": "passed",
+      "evidence": "docs/mission-1/validation/3/user-testing/raw-s1.json, s001-saved.png, s001-edited.png, s001-loaded.png. I typed 'Plan One' and clicked btn-save. That added config-item-<uuid> (data-name='Plan One') and wrote both bathroom-planner:config:<uuid> and the bathroom-planner:configs index entry (localStorage dump in raw-s1.json). I then rotated the tub and deleted the counter. Clicking the item restored the saved layout attribute-for-attribute (cx/cy/w/d/rot for all 3 objects) in phase After."
+    },
+    {
+      "id": "VAL-STORE-002",
+      "status": "passed",
+      "evidence": "docs/mission-1/validation/3/user-testing/raw-s1.json, s002-renamed.png, s002-confirm.png, s002-deleted.png. btn-save-as with an empty name created a second plan, 'Plan One (copy)', with a new id. The first plan's stored JSON was byte-identical before and after. btn-rename changed both the list's data-name and the config key plus index to 'Renamed Copy'. btn-delete-config showed confirm-delete and the list did not change until I clicked btn-confirm-delete. After that the item and its config:<id> key were gone, 'Plan One' was intact and the name box was cleared."
+    },
+    {
+      "id": "VAL-STORE-003",
+      "status": "passed",
+      "evidence": "docs/mission-1/validation/3/user-testing/raw-s1.json (s3), s003-after-reload.png. With 'Plan One' active I set the toilet's prop-cx to 30, waited 1.1 s and reloaded. The pre- and post-reload obj-* attribute snapshots were identical. 'Plan One' was still data-active=true, the name box read 'Plan One', and the draft key had that id and name."
+    },
+    {
+      "id": "VAL-STORE-004",
+      "status": "passed",
+      "evidence": "docs/mission-1/validation/3/user-testing/raw-s2.json, export-Export_Me.bathroom-plan.json, s004-exported.png, s004-imported.png. btn-export downloaded 'Export Me.bathroom-plan.json', which has the keys schemaVersion(1), id, name, createdAt, updatedAt and layout. I imported it through input-import in a fresh browser context with empty storage. The layout was identical to the source, under a new id (39fd64de... vs b19beeab...), and the plan became active."
+    },
+    {
+      "id": "VAL-STORE-005",
+      "status": "passed",
+      "evidence": "docs/mission-1/validation/3/user-testing/raw-s2.json, raw-s2b-malformed-recheck.json, s005-*.png. Six bad imports each showed an error toast beginning 'Import failed:' and left localStorage, the layout and the list unchanged: malformed JSON, schemaVersion 99, missing layout, a JSON array, a toilet overlapping the stack wall ('overlaps the sewer-stack wall') and a toilet outside the bathroom ('is outside the bathroom'). A corrupt draft gave an error toast, the app loaded the Starter layout and the bad value stayed untouched. After the first edit the bad value was copied to draft:corrupt and the saved configs were kept. A corrupt configs index gave an error toast and was kept as-is; Save and Import were then blocked with an error toast and wrote nothing. A corrupt single config gave an error toast when loaded, the layout did not change and the value was kept. The app loaded every time with zero console errors. I did not run npm test; that half of the assertion belongs to scrutiny."
+    },
+    {
+      "id": "VAL-QUAL-002",
+      "status": "passed",
+      "evidence": "docs/mission-1/validation/3/user-testing/raw-c001-q002.json (qual), q002-final.png. One full session with 3 page loads: phase toggles; adding, rotating, resizing (prop-d), dragging and arrow-nudging the bathtub, toilet and counter; undo/redo; save; reload; loading two plans; export; zoom and grid. It produced 0 console errors or warnings and 0 page errors. Every request was GET to http://localhost:5318/ (index.html, the JS asset or the CSS asset); nonLocal = []. Every other session (s1, s2, x002) also showed only localhost:5318 requests and no errors."
+    },
+    {
+      "id": "VAL-CROSS-001",
+      "status": "passed",
+      "evidence": "docs/mission-1/validation/3/user-testing/raw-c001-q002.json (steps), c001-1..6 screenshots. (1) I deleted starter-counter and added counter-1 with rot 90, w=96 and cx=84, giving a footprint of x 73–95, flush to the green wall at x=95. (2) I moved the toilet from cy 198 to 204 and saved it as 'Option A'. (3) After going Before and back to After, the layout and stored config were unchanged. (4) Save As 'Option B', then I rotated the tub (rot 180); the Option A config was unchanged. (5) Loading Option A brought the tub back to rot 90 and restored the layout exactly. (6) After a reload, the layout was identical to Option A, Option A was active and the name box read 'Option A'."
+    },
+    {
+      "id": "VAL-CROSS-002",
+      "status": "passed",
+      "evidence": "docs/mission-1/validation/3/user-testing/raw-x002.json, x002-1..8 screenshots. I made 22 checkpoints: adding 3 fixtures; dragging the toilet and tub toward the stack wall; typing cx=24 and cy=182 for the toilet; typing tub d=80; every undo back to Starter; every redo; importing crafted-stack-overlap.bathroom-plan.json; reloading. At each one, wall-stack was present with the same geometry (x0 y180 w48 h4), data-immutable=\"true\", and no object footprint intersected x 0–48 / y 180–184. The crafted import was rejected with the toast 'Import failed: Plan rejected: \"toilet-9\" overlaps the sewer-stack wall.' and the layout did not change. The stack wall was also present in Before."
+    }
+  ],
+  "friction": [
+    "My first malformed-import check said localStorage had changed. The cause was the 500 ms draft autosave from the good import just before it, which had not finished. Re-run after waiting 1.2 s, the bad import changed nothing (raw-s2b-malformed-recheck.json). Validators should wait more than 500 ms after an edit before taking a storage snapshot.",
+    "Typing a toilet position that overlaps the stack wall (cx 24, cy 182) does not refuse the edit or show a toast. The toilet is quietly moved to the nearest legal spot (cy 166, in the 28-inch gap north of the stack wall). This matches library/user-testing.md, but a user might not expect it.",
+    "Rotating the starter tub from 90 to 180 also moves its centre (cx 15 to 30) because of clamping. This is expected and already documented.",
+    "The wall-stack element carries the extra class wall--stack-highlight in After but not in Before. Geometry and data-immutable are the same in both phases.",
+    "A Blob-URL export download does not appear as a network request in Playwright; only localhost:5318 GETs were seen.",
+    "Scripts are in validation/3/user-testing/scripts/. Clicking a disabled btn-undo makes Playwright wait out its timeout, so undo-all loops should check isEnabled first."
+  ],
+  "milestone": 3,
+  "type": "user-testing",
+  "sequence": 1
+}
