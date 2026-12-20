@@ -10,6 +10,8 @@
 
 import type { FixtureKind, FixtureSpec, Phase } from '../model/floorplan.ts';
 import { fixtureRect } from '../model/floorplan.ts';
+import { RESIZE_HANDLES, type ResizeHandle } from '../model/drag.ts';
+import { rectBottom, rectRight } from '../model/geometry.ts';
 import { objectRect, type PlacedObject } from '../model/layout.ts';
 import { h, num, type SvgNode } from './svgNode.ts';
 
@@ -131,8 +133,8 @@ function placement(cx: number, cy: number, rot: number): string {
 /**
  * One editable object as an `obj-<id>` group: focusable, excluded from panning, carrying its geometry (inches,
  * degrees) and selection in `data-*` hooks. Besides the symbol it holds a transparent hit area over the whole
- * footprint and an outline shown when selected or focused. Resize handles (FEAT-008) are appended for the selected
- * object by `renderPlacedObjects`.
+ * footprint and an outline shown when selected or focused. The selected object's resize handles are drawn
+ * separately, on top of the plan, by `renderResizeHandles`.
  */
 export function renderPlacedObject(obj: PlacedObject, state: ObjectRenderState = {}): SvgNode {
   const r = objectRect(obj);
@@ -177,5 +179,51 @@ export function renderPlacedObjects(objects: readonly PlacedObject[], state: Obj
     'g',
     { class: 'plan-objects', 'data-testid': 'plan-objects' },
     objects.map((o) => renderPlacedObject(o, state)),
+  );
+}
+
+const HANDLE_LABELS: Readonly<Record<ResizeHandle, string>> = {
+  n: 'north side',
+  s: 'south side',
+  e: 'east side',
+  w: 'west side',
+  ne: 'north-east corner',
+  nw: 'north-west corner',
+  se: 'south-east corner',
+  sw: 'south-west corner',
+};
+
+/**
+ * The eight resize handles (`handle-<n|s|e|w|ne|nw|se|sw>`) of the selected object, as squares of side `size`
+ * (inches; the caller converts a constant on-screen size) centered on the sides and corners of its drawn footprint.
+ * They are named by compass direction in the plan frame, whatever the object's rotation. Each carries the object id
+ * and its handle name, and is excluded from panning.
+ */
+export function renderResizeHandles(obj: PlacedObject, size: number): SvgNode {
+  const r = objectRect(obj);
+  const xs = { w: r.x, c: r.x + r.w / 2, e: rectRight(r) };
+  const ys = { n: r.y, c: r.y + r.h / 2, s: rectBottom(r) };
+  return h(
+    'g',
+    { class: 'resize-handles', 'data-testid': 'resize-handles', 'data-id': obj.id, [NO_PAN]: 'true' },
+    RESIZE_HANDLES.map((handle) => {
+      const x = handle.includes('e') ? xs.e : handle.includes('w') ? xs.w : xs.c;
+      const y = handle.includes('n') ? ys.n : handle.includes('s') ? ys.s : ys.c;
+      return h(
+        'rect',
+        {
+          class: `resize-handle resize-handle--${handle}`,
+          'data-testid': `handle-${handle}`,
+          'data-handle': handle,
+          'data-id': obj.id,
+          [NO_PAN]: 'true',
+          x: num(x - size / 2),
+          y: num(y - size / 2),
+          width: num(size),
+          height: num(size),
+        },
+        [h('title', {}, [], `Resize from the ${HANDLE_LABELS[handle]}`)],
+      );
+    }),
   );
 }

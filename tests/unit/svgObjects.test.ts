@@ -2,9 +2,15 @@ import { describe, expect, it } from 'vitest';
 import { buildFloorPlan, fixtureRect, fixturesFor, type Phase } from '../../src/model/floorplan.ts';
 import { findAll, type SvgNode } from '../../src/render/svgNode.ts';
 import { objectRect, starterLayout, type PlacedObject } from '../../src/model/layout.ts';
-import { renderFixture, renderFixtureSymbol, renderPlacedObject, renderPlacedObjects } from '../../src/render/svgObjects.ts';
+import {
+  renderFixture,
+  renderFixtureSymbol,
+  renderPlacedObject,
+  renderPlacedObjects,
+  renderResizeHandles,
+} from '../../src/render/svgObjects.ts';
 import { renderPlan } from '../../src/render/svgPlan.ts';
-import type { ViewState } from '../../src/render/viewport.ts';
+import { ANNOTATION_PX, type ViewState } from '../../src/render/viewport.ts';
 
 const plan = buildFloorPlan();
 const view: ViewState = { scale: 1.5, tx: 20, ty: 30 };
@@ -114,5 +120,43 @@ describe('editable placed objects', () => {
   it('draws no placed objects unless asked', () => {
     const root = renderPlan(plan, 'before', view, { grid: false });
     expect(findAll(root, (n) => String(n.attrs['data-testid'] ?? '').startsWith('obj-'))).toEqual([]);
+  });
+});
+
+describe('resize handles', () => {
+  const tub: PlacedObject = { id: 'bathtub-1', kind: 'bathtub', cx: 40, cy: 230, w: 60, d: 30, rot: 90 };
+  const ids = (root: SvgNode): string[] =>
+    findAll(root, (n) => String(n.attrs['data-testid'] ?? '').startsWith('handle-')).map((n) =>
+      String(n.attrs['data-testid']),
+    );
+
+  it('draws eight handles on the drawn (rotated) footprint, in the plan frame', () => {
+    const g = renderResizeHandles(tub, 2);
+    expect(ids(g).sort()).toEqual(
+      ['handle-e', 'handle-n', 'handle-ne', 'handle-nw', 'handle-s', 'handle-se', 'handle-sw', 'handle-w'].sort(),
+    );
+    const r = objectRect(tub); // x 25-55, y 200-260
+    const at = (name: string): { x: number; y: number } => {
+      const n = findAll(g, (m) => m.attrs['data-testid'] === `handle-${name}`)[0];
+      const a = (n?.attrs ?? {}) as Record<string, number>;
+      return { x: (a.x ?? NaN) + 1, y: (a.y ?? NaN) + 1 };
+    };
+    expect(at('nw')).toEqual({ x: r.x, y: r.y });
+    expect(at('e')).toEqual({ x: r.x + r.w, y: r.y + r.h / 2 });
+    expect(at('s')).toEqual({ x: r.x + r.w / 2, y: r.y + r.h });
+    for (const n of findAll(g, (m) => m.attrs['data-handle'] !== undefined)) {
+      expect(n.attrs['data-id']).toBe('bathtub-1');
+      expect(n.attrs['data-no-pan']).toBe('true');
+    }
+  });
+
+  it('renderPlan draws handles only for the selected object, at a constant on-screen size', () => {
+    const objects = starterLayout(plan).objects;
+    expect(ids(renderPlan(plan, 'after', view, { grid: false, fixtures: [], objects, selectedId: null }))).toEqual([]);
+    const svg = renderPlan(plan, 'after', view, { grid: false, fixtures: [], objects, selectedId: 'starter-toilet' });
+    expect(ids(svg)).toHaveLength(8);
+    const h = findAll(svg, (n) => n.attrs['data-testid'] === 'handle-n')[0];
+    expect(Number(h?.attrs.width) * view.scale).toBeCloseTo(ANNOTATION_PX.resizeHandle, 2);
+    expect(findAll(svg, (n) => n.attrs['data-id'] === 'stack')).toEqual([]);
   });
 });

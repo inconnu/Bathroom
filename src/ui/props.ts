@@ -2,8 +2,10 @@
  * The selection panel: the selected object's kind, Rotate and Delete actions and its properties (W, D and the
  * center X/Y) as ft-in text inputs. It holds no state; `update` reflects the app state.
  *
- * The property inputs are read-only until a caller supplies `onProp` (numeric editing is FEAT-008); each input
- * also carries its value in inches as `data-inches`.
+ * The property inputs are read-only until a caller supplies `onProp`. Typed text (ft-in or inches) is committed on
+ * Enter or blur (`change`); Escape reverts it. An input the user is typing in keeps its text across re-renders until
+ * committed; after that it always shows the model value (so a clamped or rejected value is visibly corrected). Each
+ * input also carries its value in inches as `data-inches`.
  */
 
 import { CATALOG } from '../model/catalog.ts';
@@ -75,6 +77,10 @@ export function createPropsPanel(cb: PropsCallbacks): PropsPanel {
   const grid = document.createElement('div');
   grid.className = 'props-grid';
   const inputs = {} as Record<PropKey, HTMLInputElement>;
+  // Inputs holding typed, not yet committed text.
+  const dirty = new Set<PropKey>();
+  // Id of the object whose values the inputs show.
+  let shownId: string | null = null;
   for (const key of PROP_KEYS) {
     const id = `prop-input-${key}`;
     const label = document.createElement('label');
@@ -91,7 +97,19 @@ export function createPropsPanel(cb: PropsCallbacks): PropsPanel {
     input.spellcheck = false;
     if (cb.onProp !== undefined) {
       const commit = cb.onProp;
-      input.addEventListener('change', () => commit(key, input.value));
+      input.addEventListener('input', () => dirty.add(key));
+      input.addEventListener('change', () => {
+        // Text typed for an object that is no longer selected was discarded by `update`.
+        if (!dirty.has(key)) return;
+        dirty.delete(key);
+        commit(key, input.value);
+      });
+      input.addEventListener('keydown', (e) => {
+        if (e.key !== 'Escape' || !dirty.has(key)) return;
+        e.preventDefault();
+        dirty.delete(key);
+        input.value = input.dataset.inches === undefined ? '' : formatFtIn(Number(input.dataset.inches));
+      });
     }
     inputs[key] = input;
     grid.append(label, input);
@@ -112,16 +130,23 @@ export function createPropsPanel(cb: PropsCallbacks): PropsPanel {
         name.textContent = `${CATALOG[selected.kind].label} (${selected.id})`;
         section.dataset.selected = selected.id;
       }
+      // Typed text belongs to the object it was typed for; a selection change discards it.
+      if ((selected?.id ?? null) !== shownId) dirty.clear();
+      shownId = active && selected !== null ? selected.id : null;
       for (const key of PROP_KEYS) {
         const input = inputs[key];
         input.disabled = !active;
         input.readOnly = cb.onProp === undefined;
         if (!active || selected === null) {
+          dirty.delete(key);
           input.value = '';
           delete input.dataset.inches;
-        } else if (document.activeElement !== input || input.readOnly) {
-          input.value = formatFtIn(selected[key]);
+        } else {
           input.dataset.inches = String(selected[key]);
+          if (!dirty.has(key) || document.activeElement !== input) {
+            dirty.delete(key);
+            input.value = formatFtIn(selected[key]);
+          }
         }
       }
     },

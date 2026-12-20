@@ -436,7 +436,7 @@ body {
 
 /* Editable placed objects. */
 .obj {
-  cursor: pointer;
+  cursor: move;
   outline: none;
 }
 
@@ -465,6 +465,40 @@ body {
   stroke: var(--focus);
   stroke-width: 3px;
   stroke-dasharray: none;
+}
+
+/* Resize handles on the selected object. */
+.resize-handles {
+  pointer-events: none;
+}
+
+.resize-handle {
+  fill: #fff;
+  stroke: var(--focus);
+  stroke-width: 1.5px;
+  vector-effect: non-scaling-stroke;
+  pointer-events: all;
+  touch-action: none;
+}
+
+.resize-handle--n,
+.resize-handle--s {
+  cursor: ns-resize;
+}
+
+.resize-handle--e,
+.resize-handle--w {
+  cursor: ew-resize;
+}
+
+.resize-handle--ne,
+.resize-handle--sw {
+  cursor: nesw-resize;
+}
+
+.resize-handle--nw,
+.resize-handle--se {
+  cursor: nwse-resize;
 }
 
 @media (max-width: 900px) {

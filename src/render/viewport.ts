@@ -53,6 +53,8 @@ export const ANNOTATION_PX = Object.freeze({
   barnTrackOffset: 7,
   /** Width of the light halo behind plan text. */
   textHalo: 3,
+  /** Side of a resize handle on the selected object. */
+  resizeHandle: 10,
 });
 
 export const DEFAULT_VIEW: ViewState = Object.freeze({ scale: BASE_SCALE, tx: FIT_PADDING_PX, ty: FIT_PADDING_PX });

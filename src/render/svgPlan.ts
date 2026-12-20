@@ -27,7 +27,7 @@ import {
 import { rectBottom, rectRight, regionOutline, type Point, type Rect } from '../model/geometry.ts';
 import { formatFtIn, INCHES_PER_FOOT } from '../model/units.ts';
 import type { PlacedObject } from '../model/layout.ts';
-import { renderFixtures, renderPlacedObjects } from './svgObjects.ts';
+import { renderFixtures, renderPlacedObjects, renderResizeHandles } from './svgObjects.ts';
 import { h, num, type SvgNode } from './svgNode.ts';
 import {
   ANNOTATION_PX,
@@ -111,6 +111,9 @@ export function renderPlan(plan: FloorPlan, phase: Phase, view: ViewState, optio
   }
   layers.push(h('g', { class: 'plan-dims' }, rooms.flatMap((r) => renderRoomDims(r, ctx))));
   layers.push(renderNorthArrow(plan.bounds, ctx));
+  // Resize handles go on top of everything so dimension labels never cover them.
+  const selected = options.objects?.find((o) => o.id === options.selectedId);
+  if (selected !== undefined) layers.push(renderResizeHandles(selected, ctx.px(ANNOTATION_PX.resizeHandle)));
 
   return h(
     'svg',

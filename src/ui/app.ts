@@ -9,9 +9,24 @@
 import { buildFloorPlan, ESTIMATES, type FloorPlan, type Phase } from '../model/floorplan.ts';
 import type { ObjectKind } from '../model/catalog.ts';
 import type { Point } from '../model/geometry.ts';
-import { createHistory, execute, type EditRequest, type History } from '../model/history.ts';
+import {
+  moveProposal,
+  numericResizeProposal,
+  resizeProposal,
+  type ResizeHandle,
+} from '../model/drag.ts';
+import {
+  beginDrag,
+  cancelDrag,
+  commitDrag,
+  createHistory,
+  execute,
+  updateDrag,
+  type EditRequest,
+  type History,
+} from '../model/history.ts';
 import { findObject, starterLayout, type PlacedObject } from '../model/layout.ts';
-import { formatFtIn, roundToQuarter } from '../model/units.ts';
+import { formatFtIn, parseFtIn, roundToQuarter } from '../model/units.ts';
 import { renderInto, SVG_NS } from '../render/svgNode.ts';
 import { renderPlan } from '../render/svgPlan.ts';
 import {
@@ -20,6 +35,7 @@ import {
   zoomIn,
   zoomOut,
   zoomPercent,
+  toModel,
   type ScreenSize,
   type ViewState,
 } from '../render/viewport.ts';
@@ -27,7 +43,7 @@ import { mountAppShell } from '../shell.ts';
 import { createInfoPanel } from './info.ts';
 import { createPalette } from './palette.ts';
 import { attachObjectInput } from './pointer.ts';
-import { createPropsPanel } from './props.ts';
+import { createPropsPanel, type PropKey } from './props.ts';
 import { createToolbar } from './toolbar.ts';
 import { attachViewportInput } from './viewportInput.ts';
 
@@ -81,15 +97,45 @@ export function mountApp(root: HTMLElement): App {
 
   const editable = (): boolean => state.phase === 'after';
 
-  /** Runs one edit through the history; selects the affected object if it still exists. */
-  const edit = (request: EditRequest, focus: boolean): void => {
-    if (!editable()) return;
+  /**
+   * Runs one edit through the history; selects the affected object if it still exists. Returns false (and changes
+   * nothing) when the edit was rejected or changed nothing.
+   */
+  const edit = (request: EditRequest, focus: boolean): boolean => {
+    if (!editable()) return false;
     const result = execute(state.history, request, plan);
-    if (result.status === 'rejected' || result.status === 'noop') return;
+    if (result.status === 'rejected' || result.status === 'noop') return false;
     const id = result.obj?.id ?? null;
     const selection = id !== null && findObject(result.history.present, id) !== undefined ? id : null;
     focusSelection = focus && selection !== null;
     setState({ history: result.history, selection });
+    return true;
+  };
+
+  // The handle of the pending resize drag (null for a move drag).
+  let dragHandle: ResizeHandle | null = null;
+
+  /** Commits typed W/D/X/Y text: W and D resize, X and Y move. Unparseable text is reverted. */
+  const editProp = (key: PropKey, text: string): void => {
+    const obj = selectedObject(state);
+    const v = parseFtIn(text);
+    let changed = false;
+    if (obj !== null && v !== null) {
+      if (key === 'w' || key === 'd') {
+        const p = numericResizeProposal(
+          obj,
+          key === 'w' ? v : obj.w,
+          key === 'd' ? v : obj.d,
+          plan,
+          state.history.present,
+        );
+        changed = edit({ type: 'resize', id: obj.id, w: p.w, d: p.d, cx: p.cx, cy: p.cy }, false);
+      } else {
+        changed = edit({ type: 'move', id: obj.id, cx: key === 'cx' ? v : obj.cx, cy: key === 'cy' ? v : obj.cy }, false);
+      }
+    }
+    // A rejected, clamped-to-nothing or unparseable value: show the model value again.
+    if (!changed) render();
   };
 
   const select = (id: string | null, focus: boolean): void => {
@@ -108,6 +154,7 @@ export function mountApp(root: HTMLElement): App {
     onDelete: () => {
       if (state.selection !== null) edit({ type: 'delete', id: state.selection }, false);
     },
+    onProp: editProp,
   });
   const editPanel = document.createElement('aside');
   editPanel.className = 'side-panel edit-panel';
@@ -198,6 +245,44 @@ export function mountApp(root: HTMLElement): App {
     },
     deleteSelected: () => {
       if (state.selection !== null) edit({ type: 'delete', id: state.selection }, false);
+    },
+    toModel: (clientX, clientY) => {
+      const r = svg.getBoundingClientRect();
+      return toModel(state.view, { x: clientX - r.left, y: clientY - r.top });
+    },
+    beginDrag: (id, handle) => {
+      if (!editable()) return false;
+      const history = beginDrag(state.history, id, handle === null ? 'move' : 'resize');
+      if (history.drag === null) return false;
+      dragHandle = handle;
+      setState({ history });
+      return true;
+    },
+    dragTo: (dx, dy) => {
+      const drag = state.history.drag;
+      if (drag === null) return;
+      const p =
+        dragHandle === null ? moveProposal(drag.start, dx, dy, plan) : resizeProposal(drag.start, dragHandle, dx, dy);
+      const u = updateDrag(state.history, { cx: p.cx, cy: p.cy, w: p.w, d: p.d }, plan);
+      const next = u.history.drag;
+      if (u.status === 'rejected' || u.status === 'noop' || next === null) return;
+      // Skip re-rendering when the clamped state didn't change (keeps dragging smooth).
+      const c = drag.current;
+      const n = next.current;
+      if (c.cx === n.cx && c.cy === n.cy && c.w === n.w && c.d === n.d) return;
+      setState({ history: u.history });
+    },
+    endDrag: () => {
+      dragHandle = null;
+      if (state.history.drag !== null) setState({ history: commitDrag(state.history) });
+    },
+    cancelDrag: () => {
+      dragHandle = null;
+      if (state.history.drag !== null) setState({ history: cancelDrag(state.history) });
+    },
+    nudgeSelected: (dx, dy) => {
+      const obj = selectedObject(state);
+      if (obj !== null) edit({ type: 'move', id: obj.id, cx: obj.cx + dx, cy: obj.cy + dy }, false);
     },
   });
 

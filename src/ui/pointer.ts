@@ -3,10 +3,19 @@
  * dragging) or Escape to deselect, R to rotate and Delete/Backspace to delete the selection. The host decides
  * whether anything is editable (only the After phase is), so in Before every handler here is a no-op.
  *
- * Drag-move, arrow nudges and resize handles (FEAT-008) hook in at `onObjectPointerDown` and `onKeyDown`.
+ * Editing gestures:
+ *  - dragging an object moves it; dragging one of the selected object's `handle-*` squares resizes it. Each drag is
+ *    one undo step. The host turns the model-space delta into a snapped proposal and clamps it via the history.
+ *  - Escape during a drag cancels it (the object returns to where it was); pointercancel does the same.
+ *  - arrow keys nudge the selection by 1" (Shift: 6").
+ *
+ * Screen positions become inches only through the host's `toModel` (which uses render/viewport.ts).
  */
 
-/** Pointer travel (screen px) below which a press on empty space counts as a click that clears the selection. */
+import type { Point } from '../model/geometry.ts';
+import { isResizeHandle, nudgeDelta, type ResizeHandle } from '../model/drag.ts';
+
+/** Pointer travel (screen px) below which a press counts as a click: it clears the selection or moves nothing. */
 export const CLICK_SLOP_PX = 4;
 
 export interface ObjectInputHost {
@@ -17,6 +26,18 @@ export interface ObjectInputHost {
   select(id: string | null, focus: boolean): void;
   rotateSelected(): void;
   deleteSelected(): void;
+  /** Model point (inches) under a client (viewport) position. */
+  toModel(clientX: number, clientY: number): Point;
+  /** Starts a move drag (`handle` null) or a resize drag of object `id`. Returns false if no drag started. */
+  beginDrag(id: string, handle: ResizeHandle | null): boolean;
+  /** Updates the pending drag with the pointer's travel since the drag began, in inches. */
+  dragTo(dx: number, dy: number): void;
+  /** Ends the pending drag, recording it as one undo step (nothing if the object didn't change). */
+  endDrag(): void;
+  /** Abandons the pending drag, restoring the object. */
+  cancelDrag(): void;
+  /** Moves the selection by `(dx, dy)` inches as one edit. */
+  nudgeSelected(dx: number, dy: number): void;
 }
 
 /** The object id a DOM event target belongs to, if it is inside an `obj-<id>` group. */
@@ -28,17 +49,63 @@ export function objectIdOf(target: EventTarget | null): string | null {
   return id === null || id === '' ? null : id;
 }
 
+/** The resize handle a DOM event target is (or is inside), with its object id. */
+export function handleOf(target: EventTarget | null): { id: string; handle: ResizeHandle } | null {
+  if (!(target instanceof Element)) return null;
+  const el = target.closest('[data-handle]');
+  if (el === null) return null;
+  const handle = el.getAttribute('data-handle');
+  const id = el.getAttribute('data-id');
+  if (!isResizeHandle(handle) || id === null || id === '') return null;
+  return { id, handle };
+}
+
 function isTypingTarget(t: EventTarget | null): boolean {
   return t instanceof HTMLElement && (t.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT'].includes(t.tagName));
 }
 
+interface Gesture {
+  readonly pointerId: number;
+  /** Client position of the press. */
+  readonly startClient: Point;
+  /** Model position of the press. */
+  readonly startModel: Point;
+  /** Set once the pointer travels past CLICK_SLOP_PX; until then the drag proposes nothing. */
+  moving: boolean;
+}
+
 export function attachObjectInput(svg: SVGSVGElement, host: ObjectInputHost): () => void {
   let press: { id: number; x: number; y: number } | null = null;
-  // Set by a press on an object; the following compatibility mousedown must not move focus.
+  let gesture: Gesture | null = null;
+  // Set by a press on an object or handle; the following compatibility mousedown must not move focus.
   let objectPressed = false;
+
+  const releaseCapture = (pointerId: number): void => {
+    if (svg.hasPointerCapture(pointerId)) svg.releasePointerCapture(pointerId);
+  };
+
+  const startGesture = (e: PointerEvent, id: string, handle: ResizeHandle | null): void => {
+    if (!host.beginDrag(id, handle)) return;
+    gesture = {
+      pointerId: e.pointerId,
+      startClient: { x: e.clientX, y: e.clientY },
+      startModel: host.toModel(e.clientX, e.clientY),
+      moving: false,
+    };
+    // Keep receiving moves when the pointer leaves the plan; the root <svg> survives re-renders.
+    svg.setPointerCapture(e.pointerId);
+  };
 
   const onPointerDown = (e: PointerEvent): void => {
     if (e.button !== 0 || !host.isEditable()) return;
+    if (gesture !== null) return;
+    const hit = handleOf(e.target);
+    if (hit !== null) {
+      press = null;
+      objectPressed = true;
+      startGesture(e, hit.id, hit.handle);
+      return;
+    }
     const id = objectIdOf(e.target);
     if (id === null) {
       press = { id: e.pointerId, x: e.clientX, y: e.clientY };
@@ -46,21 +113,50 @@ export function attachObjectInput(svg: SVGSVGElement, host: ObjectInputHost): ()
     }
     press = null;
     objectPressed = true;
-    // FEAT-008: start a move drag here (history.beginDrag) after selecting.
     host.select(id, true);
+    startGesture(e, id, null);
+  };
+
+  const onPointerMove = (e: PointerEvent): void => {
+    const g = gesture;
+    if (g === null || g.pointerId !== e.pointerId) return;
+    if (!g.moving && Math.hypot(e.clientX - g.startClient.x, e.clientY - g.startClient.y) <= CLICK_SLOP_PX) return;
+    g.moving = true;
+    const p = host.toModel(e.clientX, e.clientY);
+    host.dragTo(p.x - g.startModel.x, p.y - g.startModel.y);
   };
 
   const onPointerUp = (e: PointerEvent): void => {
+    const g = gesture;
+    if (g !== null && g.pointerId === e.pointerId) {
+      gesture = null;
+      releaseCapture(e.pointerId);
+      host.endDrag();
+      return;
+    }
     const p = press;
     press = null;
     if (p === null || p.id !== e.pointerId || !host.isEditable()) return;
     if (Math.hypot(e.clientX - p.x, e.clientY - p.y) <= CLICK_SLOP_PX) host.select(null, false);
   };
 
+  const onPointerCancel = (e: PointerEvent): void => {
+    const g = gesture;
+    if (g !== null && g.pointerId === e.pointerId) {
+      gesture = null;
+      releaseCapture(e.pointerId);
+      host.cancelDrag();
+      return;
+    }
+    press = null;
+  };
+
   // The press re-renders the plan, which replaces the pressed element (so the mousedown may target an ancestor);
   // stop the browser's own mousedown focus handling so it doesn't blur the freshly focused replacement.
   const onMouseDown = (e: MouseEvent): void => {
-    if (objectPressed || (host.isEditable() && objectIdOf(e.target) !== null)) e.preventDefault();
+    if (objectPressed || (host.isEditable() && (objectIdOf(e.target) !== null || handleOf(e.target) !== null))) {
+      e.preventDefault();
+    }
     objectPressed = false;
   };
 
@@ -73,7 +169,24 @@ export function attachObjectInput(svg: SVGSVGElement, host: ObjectInputHost): ()
 
   const onKeyDown = (e: KeyboardEvent): void => {
     if (e.defaultPrevented || isTypingTarget(e.target) || e.ctrlKey || e.metaKey || e.altKey) return;
+    // Escape during a drag cancels the drag (and keeps the selection).
+    if (e.key === 'Escape' && gesture !== null) {
+      e.preventDefault();
+      const g = gesture;
+      gesture = null;
+      releaseCapture(g.pointerId);
+      host.cancelDrag();
+      return;
+    }
     if (!host.isEditable() || host.getSelection() === null) return;
+    // No other edits while a drag is in progress.
+    if (gesture !== null) return;
+    const nudge = nudgeDelta(e.key, e.shiftKey);
+    if (nudge !== null) {
+      e.preventDefault();
+      host.nudgeSelected(nudge.dx, nudge.dy);
+      return;
+    }
     switch (e.key) {
       case 'r':
       case 'R':
@@ -88,21 +201,22 @@ export function attachObjectInput(svg: SVGSVGElement, host: ObjectInputHost): ()
       case 'Escape':
         host.select(null, false);
         break;
-      // FEAT-008: arrow-key nudges (1", Shift = 6").
     }
   };
 
   svg.addEventListener('pointerdown', onPointerDown);
+  svg.addEventListener('pointermove', onPointerMove);
   svg.addEventListener('pointerup', onPointerUp);
-  svg.addEventListener('pointercancel', onPointerUp);
+  svg.addEventListener('pointercancel', onPointerCancel);
   svg.addEventListener('mousedown', onMouseDown);
   svg.addEventListener('focusin', onFocusIn);
   window.addEventListener('keydown', onKeyDown);
 
   return () => {
     svg.removeEventListener('pointerdown', onPointerDown);
+    svg.removeEventListener('pointermove', onPointerMove);
     svg.removeEventListener('pointerup', onPointerUp);
-    svg.removeEventListener('pointercancel', onPointerUp);
+    svg.removeEventListener('pointercancel', onPointerCancel);
     svg.removeEventListener('mousedown', onMouseDown);
     svg.removeEventListener('focusin', onFocusIn);
     window.removeEventListener('keydown', onKeyDown);
