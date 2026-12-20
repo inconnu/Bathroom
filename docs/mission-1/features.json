@@ -147,7 +147,7 @@
     "description": "Undo/redo UI (btn-undo/btn-redo, Cmd/Ctrl+Z, Shift+Cmd/Ctrl+Z) wired to history; issues-panel listing issue-<kind>-<id> and data-issue highlight on offending objects, updating live. e2e tests.",
     "skillName": "ui-feature",
     "milestone": 2,
-    "status": "pending",
+    "status": "completed",
     "fulfills": [
       "VAL-HIST-001",
       "VAL-FIX-007"
@@ -156,7 +156,7 @@
     "expectedBehavior": "Every edit is undoable/redoable from the UI; soft issues visible and clear when fixed.",
     "workerSessionIds": [],
     "createdAt": "2026-12-19T23:31:50Z",
-    "updatedAt": "2026-12-19T23:31:50Z",
+    "updatedAt": "2026-12-20T00:26:54Z",
     "cancelReason": null
   },
   {

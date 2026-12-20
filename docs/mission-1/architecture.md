@@ -368,3 +368,17 @@ These are recorded in `library/measurements.md`.
 - **Nudges** are not wall-snapped. A drag starts only after the pointer moves 4px. Escape cancels a drag.
 - **The props panel** is wired. Typed values commit on Enter or blur and revert on Escape. Text typed for one object
   is discarded if the selection changes.
+
+### Undo UI and issues (FEAT-009)
+- **Undo/redo buttons:** `btn-undo` and `btn-redo` sit in the toolbar's "Edit history" group.
+  - `ToolbarView.canUndo` and `canRedo` control whether they are enabled.
+  - `ObjectInputHost.undo` and `redo` back them.
+  - `historyShortcut()` maps the keyboard shortcuts.
+- **Issues panel:** `issues-panel` is inside `edit-panel`. It carries `data-count` and an `issues-status` text element.
+  Clicking an issue selects its object.
+  - `PlanRenderOptions.issueIds` sets `data-issue="true"`, drawn as an amber highlight.
+- **Known behaviors validators should expect:**
+  - A toilet added with `add-toilet` lands in front of `starter-toilet`, which correctly raises a
+    `toilet-front-clearance` issue.
+  - Overlapping objects report side clearance as 0'0".
+  - A handle drag shorter than 4px is ignored, so test drags must be at least about 4".
