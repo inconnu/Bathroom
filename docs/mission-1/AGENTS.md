@@ -55,7 +55,7 @@ If you leave the variable unset, the CLI reports "mission not found". Never run 
   gets a Playwright test.
 - **Test hooks:**
   - Use `data-testid` attributes for e2e selectors, never CSS classes.
-  - Every placed object's SVG group carries `data-testid="obj-<id>"`, `data-kind`, `data-x`, `data-y`, `data-w`,
+  - Every placed object's SVG group carries `data-testid="obj-<id>"`, `data-kind`, `data-cx`, `data-cy` (center), `data-w`,
     `data-d` and `data-rot`, with values in inches. Tests read geometry from these.
 - **Commits:** small and focused. The message starts with the feature id, e.g. `FEAT-003: add snapping`. Commit on
   the `mission-1` branch (this mission's PR branch); never commit to `main` and don't create other branches.

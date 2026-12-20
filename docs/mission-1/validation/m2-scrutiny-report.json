@@ -1,0 +1,35 @@
+{
+  "overallStatus": "pass",
+  "commandResults": {"typecheck": "pass", "lint": "pass", "test": "pass", "build": "pass", "test_e2e": "pass"},
+  "autoFixesApplied": [],
+  "featureReviews": [
+    {"featureId": "FEAT-005", "commitId": "1927fee957e44f1a919c281f3ab59dd84d9c2722", "verdict": "approved", "findings": [
+      "catalog.ts: tub 60x30 (48-72 x 27-42), toilet 18x28 with 15/21/30 clearances, counter 22 deep with snapToWall=hall-west/snapRot 90, matching the architecture.",
+      "rules.ts: isPlacementValid requires containment in an allowed After room (cutouts honoured) and no overlap with forbiddenRects (the stack wall). nearestValidCenter tests every combination of the candidate x/y bounds, which gives the exact nearest point in a box minus open rects. clampMove/clampResize re-check isPlacementValid before returning, so a returned obj can never be invalid.",
+      "layout.ts: add/replace/remove are immutable and refuse the 'stack' id; isPlacedObject rejects the 'stack' id; nextObjectId is deterministic.",
+      "Non-blocking: placeNew falls back to an overlapping (but hard-valid) spot when no free spot exists, e.g. a 60in counter beside the 108in starter counter. This is intentional, because overlap is a soft issue."]},
+    {"featureId": "FEAT-006", "commitId": "0ce8a0a", "verdict": "approved", "findings": [
+      "history.ts: immutable History with exact before/after snapshots per entry. record() clears redo and trims to maxDepth 200. Rejected and noop requests return the same history, so redo is kept. Every request goes through placeNew/clampMove/clampResize/clampRotate. replace-layout re-clamps every object. delete/move/resize/rotate refuse immutable ids via existing().",
+      "Drag coalescing: beginDrag/updateDrag/commitDrag record one entry, clamped against drag.base. Undo during a drag cancels it; redo/execute/beginDrag commit it first. All of this is covered by 46 unit tests, including a randomized stack-wall invariant."]},
+    {"featureId": "FEAT-007", "commitId": "c1d937c", "verdict": "approved", "findings": [
+      "The palette add goes through edit({type:'add'}), and app.edit selects result.obj.id, so a new object is selected (VAL-FIX-001). obj-<id> groups carry data-kind/cx/cy/w/d/rot/selected. After passes fixtures: [] so the Starter fixtures are not drawn twice.",
+      "Before is read-only: editable() gates edit/select/beginDrag/stepHistory, palette and props are disabled, and no obj-* is drawn."]},
+    {"featureId": "FEAT-008", "commitId": "3ad7bc8", "verdict": "approved", "findings": [
+      "drag.ts proposals are only ever applied through history.updateDrag/execute, so every hard-constraint check stays in rules.ts. objectIdOf only matches [data-testid^=obj-], so wall-stack can never be selected or get handles. The resize-handles group is deliberately not obj-*.",
+      "Props inputs parse ft-in and route W/D through numericResizeProposal -> resize, and X/Y -> move. A rejected or unparseable value re-renders the model value.",
+      "Non-blocking: clicking toolbar btn-undo during an active pointer drag cancels the drag in the history but leaves pointer.ts's gesture alive. Later pointermove/up events are harmless no-ops because drag === null, and the case is practically unreachable while the pointer is captured."]},
+    {"featureId": "FEAT-009", "commitId": "038855b", "verdict": "approved", "findings": [
+      "btn-undo/btn-redo are enabled from canUndo/canRedo (false in Before). historyShortcut maps Ctrl/Cmd+Z, Shift+Ctrl/Cmd+Z and Ctrl/Cmd+Y, and ignores Alt and typing targets. stepHistory keeps the selection only if the object still exists.",
+      "The issues panel is recomputed from validate(history.present) on every render. issue-<kind>-<objectId> testids and data-issue=true come from issueObjectIds, matching the UI contract."]}
+  ],
+  "assertionResults": [
+    {"id": "VAL-FIX-001", "status": "passed", "evidence": "Code: CATALOG defaults are bathtub 60x30, toilet 18x28 and counter d=22. placeNew = snapToGrid -> snapToPreferredWall (counter rot 90, cx = 95 - 11, so east edge x=95) -> clampMove (bathroom containment). app.edit selects the added id. e2e fixtures.spec 'VAL-FIX-001 add each fixture type' asserts kind/size, counter footprint x1 === 95, containment within x 0-95 / y 152-276, and exactly one selected object. It passes (30/30 e2e)."},
+    {"id": "VAL-FIX-005", "status": "passed", "evidence": "rules.test.ts 'clampMove: each bathroom edge' has west/east(green wall)/north/south/corner cases, plus clampResize stopping at every wall and a randomized 1500-case containment and stack-wall invariant. drag.test.ts checks drags and nudges through the history against every edge. e2e editing.spec 'VAL-FIX-005' covers drags toward the hallway, both bedrooms and the exterior, Shift+arrow against walls, handle resizes and typed cx/cy, all clamped. npm test 348/348 and e2e pass."},
+    {"id": "VAL-FIX-006", "status": "passed", "evidence": "The model enforces it: forbiddenRects = [stack wall rect] is checked in isPlacementValid, which gates every clampMove/clampResize/clampRotate/placeNew result. layout add/remove and history existing()/beginDrag refuse id 'stack'. Unit tests: rules.test 'stack wall: pushed to the nearest face', 'stretching into the stack wall stops at its face', randomized invariants in rules.test and history.test ('no reachable layout intersects the stack wall'), drag.test 'the stack wall cannot be dragged'. UI: objectIdOf only matches obj-*, so wall-stack is never selectable and has no handles. e2e 'VAL-FIX-006' checks click, Delete, R, arrow, drag, handle-n, typed d/cy and tub drag into the wall. All pass."},
+    {"id": "VAL-HIST-001", "status": "passed", "evidence": "history.ts stores exact before/after snapshots, so undo/redo are exact by construction. history.test 'every command type undoes and redoes exactly' covers add/move/resize/rotate/delete/replace-layout, along with 'a whole drag is one undo step' and 'a new command after undo clears redo'. The UI wires btn-undo/btn-redo and Cmd/Ctrl+Z and Shift+Cmd/Ctrl+Z through historyShortcut. e2e history.spec checks button and keyboard round-trips over every edit type (attribute snapshots) and that redo is cleared by a new edit. All pass."}
+  ],
+  "friction": [
+    "The e2e specs call page.screenshot({path: 'test-results/...'}) with a path relative to the repo cwd. Running npm run test:e2e with --output pointed elsewhere still overwrites screenshots in the repo's gitignored test-results/ directory. This is harmless (ignored), but the specs are not fully output-dir aware.",
+    "The FEAT-006..009 handoffs record short commit SHAs, while FEAT-005 records a full SHA. Both resolve, but the format is inconsistent."
+  ]
+}

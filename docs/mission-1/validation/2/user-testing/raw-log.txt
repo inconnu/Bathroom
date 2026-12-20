@@ -1,0 +1,132 @@
+=== b ===
+FIX002 start bathtub-1 cx42 cy260 w60 d30 rot0 seltrue fp{"x0":12,"x1":72,"y0":245,"y1":275}
+FIX002 drag(-10.37,-0.61) bathtub-1 cx30 cy261 w60 d30 rot0 seltrue fp{"x0":0,"x1":60,"y0":246,"y1":276} whole? true
+FIX002 drag(+7.43,-3.21) bathtub-1 cx37 cy261 w60 d30 rot0 seltrue fp{"x0":7,"x1":67,"y0":246,"y1":276}
+FIX002 drop west edge at ~2.4 -> bathtub-1 cx30 cy261 w60 d30 rot0 seltrue fp{"x0":0,"x1":60,"y0":246,"y1":276}
+FIX002 drop south edge ~2.6 from wall -> bathtub-1 cx30 cy261 w60 d30 rot0 seltrue fp{"x0":0,"x1":60,"y0":246,"y1":276}
+FIX002 control 6in away -> bathtub-1 cx36 cy255 w60 d30 rot0 seltrue fp{"x0":6,"x1":66,"y0":240,"y1":270}
+click-select toilet starter-toilet cx46 cy198 w18 d28 rot0 seltrue fp{"x0":37,"x1":55,"y0":184,"y1":212}
+ArrowRight starter-toilet cx47 cy198 w18 d28 rot0 seltrue fp{"x0":38,"x1":56,"y0":184,"y1":212}
+ArrowDown starter-toilet cx47 cy199 w18 d28 rot0 seltrue fp{"x0":38,"x1":56,"y0":185,"y1":213}
+Shift+ArrowDown starter-toilet cx47 cy205 w18 d28 rot0 seltrue fp{"x0":38,"x1":56,"y0":191,"y1":219}
+Shift+ArrowRight starter-toilet cx53 cy205 w18 d28 rot0 seltrue fp{"x0":44,"x1":62,"y0":191,"y1":219}
+ArrowLeft starter-toilet cx52 cy205 w18 d28 rot0 seltrue fp{"x0":43,"x1":61,"y0":191,"y1":219}
+ArrowUp starter-toilet cx52 cy204 w18 d28 rot0 seltrue fp{"x0":43,"x1":61,"y0":190,"y1":218}
+sel bathtub bathtub-1 cx36 cy255 w60 d30 rot0 seltrue fp{"x0":6,"x1":66,"y0":240,"y1":270}
+handles ["handle-nw","handle-n","handle-ne","handle-e","handle-se","handle-s","handle-sw","handle-w"]
+handle-e at model 65.99 254.96
+FIX003 handle-e -8 bathtub-1 cx32 cy255 w52 d30 rot0 seltrue fp{"x0":6,"x1":58,"y0":240,"y1":270}
+FIX003 prop-w 5'6" bathtub-1 cx39 cy255 w66 d30 rot0 seltrue fp{"x0":6,"x1":72,"y0":240,"y1":270} input= 5'6"
+FIX003 prop-w 30 (min 48) bathtub-1 cx39 cy255 w48 d30 rot0 seltrue fp{"x0":15,"x1":63,"y0":240,"y1":270}
+FIX003 prop-w 200 (max 72) bathtub-1 cx39 cy255 w72 d30 rot0 seltrue fp{"x0":3,"x1":75,"y0":240,"y1":270}
+FIX003 prop-d 10 (min 27) bathtub-1 cx39 cy255 w72 d27 rot0 seltrue fp{"x0":3,"x1":75,"y0":241.5,"y1":268.5}
+FIX003 prop-d 99 (max 42) bathtub-1 cx39 cy255 w72 d42 rot0 seltrue fp{"x0":3,"x1":75,"y0":234,"y1":276}
+reset bathtub-1 cx39 cy255 w60 d30 rot0 seltrue fp{"x0":9,"x1":69,"y0":240,"y1":270}
+FIX003 handle-w +40 (shrink below 48) bathtub-1 cx45 cy255 w48 d30 rot0 seltrue fp{"x0":21,"x1":69,"y0":240,"y1":270}
+=== c ===
+FIX004 added toilet-1 cx48 cy230 w18 d28 rot0 seltrue fp{"x0":39,"x1":57,"y0":216,"y1":244} bbox 32.8x49.8
+btn-rotate toilet-1 cx60 cy230 w18 d28 rot90 seltrue fp{"x0":46,"x1":74,"y0":221,"y1":239} bbox 49.8x32.8
+btn-rotate toilet-1 cx60 cy230 w18 d28 rot180 seltrue fp{"x0":51,"x1":69,"y0":216,"y1":244} bbox 32.8x49.8
+btn-rotate toilet-1 cx60 cy230 w18 d28 rot270 seltrue fp{"x0":46,"x1":74,"y0":221,"y1":239} bbox 49.8x32.8
+btn-rotate toilet-1 cx60 cy230 w18 d28 rot0 seltrue fp{"x0":51,"x1":69,"y0":216,"y1":244} bbox 32.8x49.8
+key R toilet-1 cx60 cy230 w18 d28 rot90 seltrue fp{"x0":46,"x1":74,"y0":221,"y1":239} bbox 50.8x33.8
+key R toilet-1 cx60 cy230 w18 d28 rot180 seltrue fp{"x0":51,"x1":69,"y0":216,"y1":244} bbox 33.8x50.8
+key R toilet-1 cx60 cy230 w18 d28 rot270 seltrue fp{"x0":46,"x1":74,"y0":221,"y1":239} bbox 50.8x33.8
+key R toilet-1 cx60 cy230 w18 d28 rot0 seltrue fp{"x0":51,"x1":69,"y0":216,"y1":244} bbox 33.8x50.8
+count before deletes 4
+btn-delete -> toilet-1 ABSENT count 3
+Delete key -> starter-toilet ABSENT count 2
+Backspace -> bathtub-* ["starter-tub","starter-counter"] count 2
+FIX005 counter start starter-counter cx84 cy214 w108 d22 rot90 seltrue fp{"x0":73,"x1":95,"y0":160,"y1":268}
+drag north 80 (toward NW bedroom) starter-counter cx84 cy206 w108 d22 rot90 seltrue fp{"x0":73,"x1":95,"y0":152,"y1":260}
+drag east 60 (toward hallway) starter-counter cx84 cy206 w108 d22 rot90 seltrue fp{"x0":73,"x1":95,"y0":152,"y1":260}
+drag south 120 (toward SW bedroom) starter-counter cx84 cy222 w108 d22 rot90 seltrue fp{"x0":73,"x1":95,"y0":168,"y1":276}
+bathtub start bathtub-1 cx42 cy260 w60 d30 rot0 seltrue fp{"x0":12,"x1":72,"y0":245,"y1":275}
+drag west 100 (past exterior wall) bathtub-1 cx30 cy260 w60 d30 rot0 seltrue fp{"x0":0,"x1":60,"y0":245,"y1":275}
+drag south 100 bathtub-1 cx30 cy261 w60 d30 rot0 seltrue fp{"x0":0,"x1":60,"y0":246,"y1":276}
+bathtub w48 cx60 bathtub-1 cx60 cy261 w48 d30 rot0 seltrue fp{"x0":36,"x1":84,"y0":246,"y1":276}
+handle-e +60 (past hallway wall) bathtub-1 cx65.5 cy261 w59 d30 rot0 seltrue fp{"x0":36,"x1":95,"y0":246,"y1":276}
+handle-s +40 (past south wall) bathtub-1 cx65.5 cy261 w59 d30 rot0 seltrue fp{"x0":36,"x1":95,"y0":246,"y1":276}
+counter handle-n -60 (past north wall) starter-counter cx84 cy214 w124 d22 rot90 seltrue fp{"x0":73,"x1":95,"y0":152,"y1":276}
+counter prop-w 200 starter-counter cx84 cy214 w124 d22 rot90 seltrue fp{"x0":73,"x1":95,"y0":152,"y1":276}
+wall-stack immutable true
+after clicking stack: selection-name= Nothing selected. Click or Tab to a fixture. handles 0 selected objs 0
+after Delete/Backspace/R: wall-stack count 1 objs 3
+drag on stack: wall-stack bbox {"x":460.1341552734375,"y":488.1357116699219,"width":82.01776123046875,"height":6.834808349609375} data-x/y 0 180
+toilet start starter-toilet cx46 cy198 w18 d28 rot0 seltrue fp{"x0":37,"x1":55,"y0":184,"y1":212}
+drag north 10 starter-toilet cx46 cy198 w18 d28 rot0 seltrue fp{"x0":37,"x1":55,"y0":184,"y1":212} stackHit false
+drag north 25 starter-toilet cx46 cy166 w18 d28 rot0 seltrue fp{"x0":37,"x1":55,"y0":152,"y1":180} stackHit false
+drag NW 20,15 starter-toilet cx26 cy166 w18 d28 rot0 seltrue fp{"x0":17,"x1":35,"y0":152,"y1":180} stackHit false
+prop cx46 cy170 starter-toilet cx46 cy166 w18 d28 rot0 seltrue fp{"x0":37,"x1":55,"y0":152,"y1":180} stackHit false
+reset toilet starter-toilet cx46 cy198 w18 d28 rot0 seltrue fp{"x0":37,"x1":55,"y0":184,"y1":212}
+handle-n -15 into stack starter-toilet cx46 cy198 w18 d28 rot0 seltrue fp{"x0":37,"x1":55,"y0":184,"y1":212} stackHit false
+prop-d 32 starter-toilet cx46 cy200 w18 d32 rot0 seltrue fp{"x0":37,"x1":55,"y0":184,"y1":216} stackHit false
+tub handle-n -20 into stack starter-tub cx15 cy214 w60 d30 rot90 seltrue fp{"x0":0,"x1":30,"y0":184,"y1":244} stackHit false
+tub drag north 40 starter-tub cx15 cy214 w60 d30 rot90 seltrue fp{"x0":0,"x1":30,"y0":184,"y1":244} stackHit false
+ALL stackHit [["starter-tub",false],["starter-toilet",false],["starter-counter",false]]
+=== d ===
+FIX007 initial issues [] count 0 flagged []
+added bathtub-1 cx42 cy260 w60 d30 rot0 seltrue issuenull
+dragged onto starter-tub bathtub-1 cx30 cy230 w60 d30 rot0 seltrue issuetrue | starter-tub starter-tub cx15 cy214 w60 d30 rot90 selfalse issuetrue
+issues ["issue-overlap-starter-tub | Bathtub (starter-tub) overlaps Bathtub (bathtub-1)","issue-toilet-front-clearance-starter-toilet | Toilet (starter-toilet): 0'3\" clear in front (needs 1'9\")","issue-overlap-bathtub-1 | Bathtub (bathtub-1) overlaps Bathtub (starter-tub)"] count 3 flagged ["starter-tub","starter-toilet","bathtub-1"]
+moved away bathtub-1 cx50 cy261 w60 d30 rot0 seltrue issuetrue
+issues ["issue-overlap-starter-counter | Vanity counter (starter-counter) overlaps Bathtub (bathtub-1)","issue-overlap-bathtub-1 | Bathtub (bathtub-1) overlaps Vanity counter (starter-counter)"] count 2 flagged ["starter-counter","bathtub-1"]
+starter-toilet cx62 (8.0 from counter at x73?) starter-toilet cx62 cy198 w18 d28 rot0 seltrue issuetrue
+issues ["issue-toilet-side-clearance-starter-toilet | Toilet (starter-toilet): 0'11\" from center to the side (needs 1'3\")","issue-toilet-front-clearance-starter-toilet | Toilet (starter-toilet): 0'0\" clear in front (needs 1'9\")"] flagged ["starter-toilet"]
+starter-toilet cx56 (17 from counter) starter-toilet cx56 cy198 w18 d28 rot0 seltrue issuenull
+issues [] flagged []
+added toilet-1 (in front of starter) toilet-1 cx48 cy230 w18 d28 rot0 seltrue issuenull
+issues ["issue-toilet-front-clearance-starter-toilet | Toilet (starter-toilet): 0'4\" clear in front (needs 1'9\")"] flagged ["starter-toilet"]
+toilet-1 moved to toilet-1 cx60 cy262 w18 d28 rot0 seltrue issuetrue
+issues ["issue-toilet-side-clearance-toilet-1 | Toilet (toilet-1): 1'1\" from center to the side (needs 1'3\")","issue-toilet-front-clearance-toilet-1 | Toilet (toilet-1): 0'0\" clear in front (needs 1'9\")"] flagged ["toilet-1"]
+toilet-1 deleted; issues [] count 0 flagged [] status No issues.
+=== d2 ===
+overlap bathtub-1 cx30 cy230 w60 d30 rot0 seltrue issuetrue issues ["issue-overlap-starter-tub | Bathtub (starter-tub) overlaps Bathtub (bathtub-1)","issue-toilet-front-clearance-starter-toilet | Toilet (starter-toilet): 0'3\" clear in front (needs 1'9\")","issue-overlap-bathtub-1 | Bathtub (bathtub-1) overlaps Bathtub (starter-tub)"] flagged ["starter-tub","starter-toilet","bathtub-1"]
+moved clear bathtub-1 cx36 cy261 w60 d30 rot0 seltrue issuenull issues [] flagged []
+click issue -> selected ["starter-toilet"]
+=== e ===
+After snapshot (toilet selected) [{"id":"starter-tub","kind":"bathtub","cx":15,"cy":214,"w":60,"d":30,"rot":90,"sel":"false","issue":null},{"id":"starter-toilet","kind":"toilet","cx":46,"cy":198,"w":18,"d":28,"rot":0,"sel":"true","issue":null},{"id":"starter-counter","kind":"counter","cx":84,"cy":214,"w":108,"d":22,"rot":90,"sel":"false","issue":null},{"id":"bathtub-1","kind":"bathtub","cx":42,"cy":260,"w":60,"d":30,"rot":0,"sel":"false","issue":null}]
+undo/redo disabled before switch [false,true]
+data-phase before
+palette disabled {"bathtub":true,"toilet":true,"counter":true}
+obj-* in Before 0 fixtures ["fixture-before-tub ro=true","fixture-before-toilet ro=true","fixture-before-vanity ro=true"]
+btn-rotate/delete disabled true true prop-w disabled true undo/redo disabled [true,true]
+selection-name Read-only in Before.
+after click before-toilet: handles 0 sel name Read-only in Before.
+drag before-toilet: fixtures unchanged? false (viewport tx/ty before {"l":0,"t":81.375,"s":1.709,"tx":398.61,"ty":34.252} after {"l":0,"t":81.375,"s":1.709,"tx":439.626,"ty":88.94} )
+after keys in Before: obj count 0 fixtures unchanged (pos)
+After snapshot on return [{"id":"starter-tub","kind":"bathtub","cx":15,"cy":214,"w":60,"d":30,"rot":90,"sel":"false","issue":null},{"id":"starter-toilet","kind":"toilet","cx":46,"cy":198,"w":18,"d":28,"rot":0,"sel":"false","issue":null},{"id":"starter-counter","kind":"counter","cx":84,"cy":214,"w":108,"d":22,"rot":90,"sel":"false","issue":null},{"id":"bathtub-1","kind":"bathtub","cx":42,"cy":260,"w":60,"d":30,"rot":0,"sel":"false","issue":null}]
+layout unchanged (ignoring selection): true
+undo/redo disabled after return [false,true]
+=== f ===
+state 0 initial [{"id":"starter-tub","kind":"bathtub","cx":15,"cy":214,"w":60,"d":30,"rot":90},{"id":"starter-toilet","kind":"toilet","cx":46,"cy":198,"w":18,"d":28,"rot":0},{"id":"starter-counter","kind":"counter","cx":84,"cy":214,"w":108,"d":22,"rot":90}]
+undo/redo disabled initially [true,true]
+state 1 add [{"id":"starter-tub","kind":"bathtub","cx":15,"cy":214,"w":60,"d":30,"rot":90},{"id":"starter-toilet","kind":"toilet","cx":46,"cy":198,"w":18,"d":28,"rot":0},{"id":"starter-counter","kind":"counter","cx":84,"cy":214,"w":108,"d":22,"rot":90},{"id":"bathtub-1","kind":"bathtub","cx":42,"cy":260,"w":60,"d":30,"rot":0}]
+state 2 move (one 25-step drag) [{"id":"starter-tub","kind":"bathtub","cx":15,"cy":214,"w":60,"d":30,"rot":90},{"id":"starter-toilet","kind":"toilet","cx":46,"cy":198,"w":18,"d":28,"rot":0},{"id":"starter-counter","kind":"counter","cx":84,"cy":214,"w":108,"d":22,"rot":90},{"id":"bathtub-1","kind":"bathtub","cx":30,"cy":252,"w":60,"d":30,"rot":0}]
+state 3 resize prop-w [{"id":"starter-tub","kind":"bathtub","cx":15,"cy":214,"w":60,"d":30,"rot":90},{"id":"starter-toilet","kind":"toilet","cx":46,"cy":198,"w":18,"d":28,"rot":0},{"id":"starter-counter","kind":"counter","cx":84,"cy":214,"w":108,"d":22,"rot":90},{"id":"bathtub-1","kind":"bathtub","cx":33,"cy":252,"w":66,"d":30,"rot":0}]
+state 4 resize handle-e [{"id":"starter-tub","kind":"bathtub","cx":15,"cy":214,"w":60,"d":30,"rot":90},{"id":"starter-toilet","kind":"toilet","cx":46,"cy":198,"w":18,"d":28,"rot":0},{"id":"starter-counter","kind":"counter","cx":84,"cy":214,"w":108,"d":22,"rot":90},{"id":"bathtub-1","kind":"bathtub","cx":28,"cy":252,"w":56,"d":30,"rot":0}]
+state 5 rotate [{"id":"starter-tub","kind":"bathtub","cx":15,"cy":214,"w":60,"d":30,"rot":90},{"id":"starter-toilet","kind":"toilet","cx":46,"cy":198,"w":18,"d":28,"rot":0},{"id":"starter-counter","kind":"counter","cx":84,"cy":214,"w":108,"d":22,"rot":90},{"id":"bathtub-1","kind":"bathtub","cx":28,"cy":248,"w":56,"d":30,"rot":90}]
+state 6 nudge [{"id":"starter-tub","kind":"bathtub","cx":15,"cy":214,"w":60,"d":30,"rot":90},{"id":"starter-toilet","kind":"toilet","cx":52,"cy":198,"w":18,"d":28,"rot":0},{"id":"starter-counter","kind":"counter","cx":84,"cy":214,"w":108,"d":22,"rot":90},{"id":"bathtub-1","kind":"bathtub","cx":28,"cy":248,"w":56,"d":30,"rot":90}]
+state 7 delete starter-toilet [{"id":"starter-tub","kind":"bathtub","cx":15,"cy":214,"w":60,"d":30,"rot":90},{"id":"starter-counter","kind":"counter","cx":84,"cy":214,"w":108,"d":22,"rot":90},{"id":"bathtub-1","kind":"bathtub","cx":28,"cy":248,"w":56,"d":30,"rot":90}]
+undo via btn-undo: expect state 6 (nudge) match=true issuesMatch=true
+undo via Meta+z: expect state 5 (rotate) match=true issuesMatch=true
+undo via btn-undo: expect state 4 (resize handle-e) match=true issuesMatch=true
+undo via Meta+z: expect state 3 (resize prop-w) match=true issuesMatch=true
+undo via btn-undo: expect state 2 (move (one 25-step drag)) match=true issuesMatch=true
+undo via Meta+z: expect state 1 (add) match=true issuesMatch=true
+undo via btn-undo: expect state 0 (initial) match=true issuesMatch=true
+undo/redo disabled at bottom [true,false]
+redo via btn-redo: expect state 1 (add) match=true
+redo via Shift+Meta+z: expect state 2 (move (one 25-step drag)) match=true
+redo via btn-redo: expect state 3 (resize prop-w) match=true
+redo via Shift+Meta+z: expect state 4 (resize handle-e) match=true
+redo via btn-redo: expect state 5 (rotate) match=true
+redo via Shift+Meta+z: expect state 6 (nudge) match=true
+redo via btn-redo: expect state 7 (delete starter-toilet) match=true
+undo/redo disabled at top [false,true]
+Control+z -> state -1
+Ctrl+z matches state 6
+before new edit, redo disabled? false
+after new edit (add-counter), redo disabled? true
+redo after new edit changes nothing: true
+undo new edit -> back to state -1 match N-1: true

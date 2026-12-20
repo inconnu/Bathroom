@@ -1,0 +1,69 @@
+{
+ "add_bathtub": [
+  {
+   "id": "bathtub-1",
+   "kind": "bathtub",
+   "cx": 42,
+   "cy": 260,
+   "w": 60,
+   "d": 30,
+   "rot": 0,
+   "sel": "true",
+   "issue": null,
+   "fp": {
+    "x0": 12,
+    "x1": 72,
+    "y0": 245,
+    "y1": 275
+   },
+   "inside": true
+  }
+ ],
+ "add_toilet": [
+  {
+   "id": "toilet-1",
+   "kind": "toilet",
+   "cx": 48,
+   "cy": 230,
+   "w": 18,
+   "d": 28,
+   "rot": 0,
+   "sel": "true",
+   "issue": "true",
+   "fp": {
+    "x0": 39,
+    "x1": 57,
+    "y0": 216,
+    "y1": 244
+   },
+   "inside": true
+  }
+ ],
+ "add_counter": [
+  {
+   "id": "counter-1",
+   "kind": "counter",
+   "cx": 84,
+   "cy": 214,
+   "w": 60,
+   "d": 22,
+   "rot": 90,
+   "sel": "true",
+   "issue": "true",
+   "fp": {
+    "x0": 73,
+    "x1": 95,
+    "y0": 184,
+    "y1": 244
+   },
+   "inside": true
+  }
+ ]
+}
+[
+  `issue-toilet-front-clearance-starter-toilet | Toilet (starter-toilet): 0'4" clear in front (needs 1'9")`,
+  'issue-overlap-starter-counter | Vanity counter (starter-counter) overlaps Vanity counter (counter-1)',
+  `issue-toilet-front-clearance-toilet-1 | Toilet (toilet-1): 0'1" clear in front (needs 1'9")`,
+  'issue-overlap-counter-1 | Vanity counter (counter-1) overlaps Vanity counter (starter-counter)'
+]
+[]

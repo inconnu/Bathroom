@@ -1,0 +1,13 @@
+const {open}=require('./lib.js');
+const s=o=>o?`${o.id} cx${o.cx} cy${o.cy} w${o.w} d${o.d} rot${o.rot} sel${o.sel} issue${o.issue}`:'ABSENT';
+const L=[];const log=(...a)=>{const t=a.join(' ');L.push(t);console.log(t)};
+(async()=>{const h=await open();const p=h.page;
+const sel=async id=>{const o=await h.obj(id);await h.drag(o.cx,o.cy,o.cx,o.cy,1)};
+const flagged=async()=>JSON.stringify((await h.objs()).filter(o=>o.issue==='true').map(o=>o.id));
+await h.click('add-bathtub');let o=await h.obj('bathtub-1');
+await h.drag(o.cx,o.cy,o.cx-20,o.cy-30);o=await h.obj('bathtub-1');log('overlap',s(o),'issues',JSON.stringify(await h.issues()),'flagged',await flagged());
+await h.drag(o.cx,o.cy,o.cx+6,o.cy+31);o=await h.obj('bathtub-1');log('moved clear',s(o),'issues',JSON.stringify(await h.issues()),'flagged',await flagged());
+await h.shot('fix007-overlap-cleared.png');
+await h.click('add-toilet');await sel('starter-tub');
+await p.locator('[data-testid="issue-toilet-front-clearance-starter-toilet"]').click();log('click issue -> selected',JSON.stringify((await h.objs()).filter(o=>o.sel==='true').map(o=>o.id)));
+console.log('errors',h.errors);require('fs').writeFileSync('d2.log',L.join('\n'));await h.browser.close();})();
