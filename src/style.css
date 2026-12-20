@@ -772,3 +772,47 @@ body {
   stroke: #e65100;
   stroke-width: 2px;
 }
+
+/* 3D view (M5): fills the plan area in place of the SVG. */
+.three-area {
+  position: absolute;
+  inset: 0;
+  background: var(--plan-bg);
+}
+
+.three-area[hidden] {
+  display: none;
+}
+
+.three-canvas {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+  cursor: grab;
+}
+
+.three-status {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  max-width: 28rem;
+  margin: 0;
+  padding: 0.75rem 1rem;
+  transform: translate(-50%, -50%);
+  border-radius: 6px;
+  background: #fff;
+  color: #243b53;
+  text-align: center;
+  box-shadow: 0 1px 4px rgb(0 0 0 / 15%);
+}
+
+.three-status[hidden] {
+  display: none;
+}
+
+.three-status[data-kind='error'] {
+  border-left: 4px solid var(--stack);
+}

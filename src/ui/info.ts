@@ -24,6 +24,7 @@ export const ESTIMATE_CATEGORIES: readonly EstimateCategory[] = Object.freeze([
   { id: 'doors', title: 'Doors and stair', prefixes: ['BEDROOM_DOOR_', 'CLOSET_DOOR_', 'LINEN_', 'BATH_DOOR_', 'STAIR_'] },
   { id: 'barn', title: 'Barn doors', prefixes: ['BARN_'] },
   { id: 'fixtures', title: 'Fixtures', prefixes: ['TUB_', 'TOILET_', 'VANITY_', 'STARTER_COUNTER_', 'COUNTER_'] },
+  { id: 'heights', title: 'Opening heights (3D)', prefixes: ['OPENING_'] },
 ]);
 
 export const OTHER_CATEGORY: EstimateCategory = Object.freeze({ id: 'other', title: 'Other', prefixes: [] });

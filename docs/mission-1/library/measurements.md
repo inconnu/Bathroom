@@ -79,3 +79,16 @@ in `src/model/floorplan.ts`. Issues come from `validate` / `keepClearIssues` in 
   `keep-clear-win-nw-north`, `keep-clear-barn-<n|s>-slide`, `keep-clear-barn-<n|s>-approach-<side>`.
 - **Persistence:** no schema bump. `validateConfig` checks kinds, sizes and rooms through the catalog, so v1 configs
   with furniture validate and old fixture-only configs are unchanged.
+
+## 3D view heights (FEAT-015)
+
+- **Opening heights** (all ESTIMATE, listed in the info panel under "Opening heights (3D)"): door, barn-door and
+  stair openings are cut from the floor to `OPENING_DOOR_HEAD` = 80" (standard 6'8" door); windows from
+  `OPENING_WINDOW_SILL` = 30" to `OPENING_WINDOW_HEAD` = 80". Walls are `CEILING_HEIGHT` = 120".
+- **Object heights** live in `catalog.ts` (`height`, three-view skill values): tub 20, toilet 30, counter 36,
+  king bed 24, closet module 84, couch 34, mirror 72.
+- **Stack wall is red in both phases in 3D** (2D highlights it only in After). It is the one wall that can never
+  move, so it is marked wherever it is drawn in 3D.
+- **Mesh count:** `data-mesh-count` = 1 floor slab + wall pieces + one block per object. Each wall with n openings
+  becomes n + 1 full-height pieces, a lintel per opening and a sill per window. `buildSceneModel` in
+  `src/three/sceneModel.ts` gives the expected numbers without WebGL.

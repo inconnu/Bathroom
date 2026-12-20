@@ -105,6 +105,17 @@ export const STAIR_WIDTH = 36;
 export const STAIR_RUN = 56;
 
 // ---------------------------------------------------------------------------------------------------------------
+// Opening heights (3D view, M5). Measured from the finished floor; the PDFs give no heights.
+// ---------------------------------------------------------------------------------------------------------------
+
+/** Head height of every door, barn-door and stair opening. ESTIMATE (standard 6'8" door). */
+export const OPENING_DOOR_HEAD = 80;
+/** Window sill height above the floor. ESTIMATE (typical bedroom sill). */
+export const OPENING_WINDOW_SILL = 30;
+/** Window head height above the floor (in line with the door heads). ESTIMATE. */
+export const OPENING_WINDOW_HEAD = 80;
+
+// ---------------------------------------------------------------------------------------------------------------
 // Barn doors (After). Each panel slides west along the bedroom-side face of its wall.
 // ---------------------------------------------------------------------------------------------------------------
 
@@ -356,6 +367,9 @@ export const ESTIMATES: readonly EstimateEntry[] = Object.freeze(
     { name: 'VANITY_Y1', label: 'Existing vanity south edge (y)', inches: VANITY_Y1 },
     { name: 'STARTER_COUNTER_Y0', label: 'Starter counter north end (y)', inches: STARTER_COUNTER_Y0 },
     { name: 'STARTER_COUNTER_Y1', label: 'Starter counter south end (y)', inches: STARTER_COUNTER_Y1 },
+    { name: 'OPENING_DOOR_HEAD', label: 'Door opening head height (3D)', inches: OPENING_DOOR_HEAD },
+    { name: 'OPENING_WINDOW_SILL', label: 'Window sill height (3D)', inches: OPENING_WINDOW_SILL },
+    { name: 'OPENING_WINDOW_HEAD', label: 'Window head height (3D)', inches: OPENING_WINDOW_HEAD },
   ].map((e) => Object.freeze(e)),
 );
 

@@ -33,6 +33,8 @@ export interface PropsCallbacks {
 export interface PropsView {
   readonly editable: boolean;
   readonly selected: PlacedObject | null;
+  /** Shown instead of the selection when not editable. Default: the Before read-only message. */
+  readonly readOnlyReason?: string;
 }
 
 export interface PropsPanel {
@@ -119,12 +121,14 @@ export function createPropsPanel(cb: PropsCallbacks): PropsPanel {
 
   return {
     element: section,
-    update({ editable, selected }) {
+    update({ editable, selected, readOnlyReason }) {
       const active = editable && selected !== null;
       rotate.disabled = !active;
       del.disabled = !active;
       if (selected === null || !editable) {
-        name.textContent = editable ? 'Nothing selected. Click or Tab to a fixture.' : 'Read-only in Before.';
+        name.textContent = editable
+          ? 'Nothing selected. Click or Tab to a fixture.'
+          : (readOnlyReason ?? 'Read-only in Before.');
         delete section.dataset.selected;
       } else {
         name.textContent = `${CATALOG[selected.kind].label} (${selected.id})`;

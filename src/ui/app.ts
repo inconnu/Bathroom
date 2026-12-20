@@ -12,6 +12,10 @@
  * plan active). Every change of the layout or the active config schedules a debounced (500 ms) autosave of the
  * working draft; on start-up the draft (layout and active plan name) is restored. Export downloads the working layout
  * as `<name>.bathroom-plan.json`; Import validates and migrates a file, stores it under a new id and loads it.
+ *
+ * The 2D/3D toggle (M5) swaps the plan for a view-only Three.js scene of the same `(plan, phase, layout)`. The 3D
+ * renderer (three/view.ts, and Three.js with it) is loaded with a dynamic `import()` the first time 3D is shown, and
+ * disposed every time the user returns to 2D. Nothing is editable in 3D; the layout and selection are kept for 2D.
  */
 
 import { buildFloorPlan, ESTIMATES, keepClearZones, type FloorPlan, type Phase } from '../model/floorplan.ts';
@@ -53,6 +57,8 @@ import {
   type ViewState,
 } from '../render/viewport.ts';
 import { mountAppShell } from '../shell.ts';
+import { buildSceneModel, type SceneModel } from '../three/sceneModel.ts';
+import type { ThreeView } from '../three/view.ts';
 import { activeFromDraft, draftConfig, exportFile, planSave, planSaveAs, type ActiveConfig } from '../store/draft.ts';
 import {
   createConfigStore,
@@ -70,11 +76,13 @@ import { createPalette } from './palette.ts';
 import { attachObjectInput } from './pointer.ts';
 import { createPropsPanel, type PropKey } from './props.ts';
 import { createToast } from './toast.ts';
-import { createToolbar } from './toolbar.ts';
+import { createToolbar, type ViewMode } from './toolbar.ts';
 import { attachViewportInput } from './viewportInput.ts';
 
 export interface AppState {
   readonly phase: Phase;
+  /** The 2D plan (editable in After) or the view-only 3D scene. */
+  readonly mode: ViewMode;
   readonly view: ViewState;
   readonly grid: boolean;
   /** The editable After layout and its undo/redo stacks; `history.present` is what After shows. */
@@ -91,6 +99,9 @@ export interface AppState {
 
 /** Autosave delay after the last change, in ms. */
 export const AUTOSAVE_DELAY_MS = 500;
+
+/** Shown in the edit panels while the 3D view is up. */
+export const VIEW_ONLY_3D = '3D is view only. Switch to 2D to edit.';
 
 /** Largest file accepted by Import, in bytes (a plan with dozens of objects is a few kB). */
 export const MAX_IMPORT_BYTES = 1_000_000;
@@ -121,6 +132,11 @@ function browserStorage(): StorageLike | null {
 export interface App {
   getState(): AppState;
   setState(patch: Partial<AppState>): void;
+}
+
+/** True when the layout can be edited: the After phase, in the 2D plan. */
+export function isEditable(state: Pick<AppState, 'phase' | 'mode'>): boolean {
+  return state.phase === 'after' && state.mode === '2d';
 }
 
 /** The selected object, if the selection names one that exists. */
@@ -174,6 +190,7 @@ export function mountApp(root: HTMLElement): App {
 
   let state: AppState = {
     phase: 'after',
+    mode: '2d',
     view: DEFAULT_VIEW,
     grid: true,
     history: createHistory(initialLayout),
@@ -190,10 +207,20 @@ export function mountApp(root: HTMLElement): App {
   const planArea = document.createElement('div');
   planArea.className = 'plan-area';
   const svg = document.createElementNS(SVG_NS, 'svg');
-  planArea.append(svg);
+  // The 3D view fills the plan area in place of the SVG; its status line reports loading and WebGL failures.
+  const threeArea = document.createElement('div');
+  threeArea.className = 'three-area';
+  threeArea.dataset.testid = 'three-area';
+  threeArea.hidden = true;
+  const threeStatus = document.createElement('p');
+  threeStatus.className = 'three-status';
+  threeStatus.dataset.testid = 'three-status';
+  threeStatus.setAttribute('role', 'status');
+  threeArea.append(threeStatus);
+  planArea.append(svg, threeArea);
   shell.main.append(planArea);
 
-  const editable = (): boolean => state.phase === 'after';
+  const editable = (): boolean => isEditable(state);
 
   /**
    * Runs one edit through the history; selects the affected object if it still exists. Returns false (and changes
@@ -439,8 +466,70 @@ export function mountApp(root: HTMLElement): App {
     return { width: r.width, height: r.height };
   };
 
+  // --- 3D view (lazy) ------------------------------------------------------------------------------------------
+
+  let threeModule: Promise<typeof import('../three/view.ts')> | null = null;
+  let threeView: ThreeView | null = null;
+  let threeLoading = false;
+  // The (phase, layout) the 3D meshes were built from, so unrelated renders don't rebuild the scene.
+  let threeShown: { phase: Phase; layout: unknown } | null = null;
+
+  const showThreeStatus = (text: string | null, kind: 'loading' | 'error' = 'loading'): void => {
+    threeStatus.hidden = text === null;
+    threeStatus.textContent = text ?? '';
+    threeStatus.dataset.kind = kind;
+  };
+
+  const sceneModel = (): SceneModel => {
+    threeShown = { phase: state.phase, layout: state.history.present };
+    return buildSceneModel(plan, state.phase, state.history.present);
+  };
+
+  /** Shows, updates or tears down the 3D view to match `state.mode`. */
+  const syncThree = (): void => {
+    const show3d = state.mode === '3d';
+    svg.style.display = show3d ? 'none' : '';
+    threeArea.hidden = !show3d;
+    if (!show3d) {
+      if (threeView !== null) {
+        threeView.dispose();
+        threeView = null;
+      }
+      threeShown = null;
+      return;
+    }
+    if (threeView !== null) {
+      if (threeShown?.phase !== state.phase || threeShown.layout !== state.history.present) threeView.setModel(sceneModel());
+      return;
+    }
+    if (threeLoading) return;
+    threeLoading = true;
+    showThreeStatus('Loading the 3D view…');
+    threeModule ??= import('../three/view.ts');
+    threeModule.then(
+      (m) => {
+        threeLoading = false;
+        if (state.mode !== '3d' || threeView !== null) return;
+        const r = m.mountThreeView(threeArea, sceneModel());
+        if (r.ok) {
+          threeView = r.view;
+          showThreeStatus(null);
+        } else {
+          showThreeStatus(r.reason, 'error');
+        }
+      },
+      () => {
+        threeLoading = false;
+        threeModule = null;
+        showThreeStatus('The 3D view could not be loaded. The 2D plan still works.', 'error');
+      },
+    );
+  };
+
   const render = (): void => {
     const after = state.phase === 'after';
+    const canEdit = editable();
+    const readOnlyReason = after ? VIEW_ONLY_3D : undefined;
     const active = document.activeElement;
     const hadObjectFocus = active instanceof SVGElement && svg.contains(active) && active.closest('.obj') !== null;
     const layout = state.history.present;
@@ -466,17 +555,19 @@ export function mountApp(root: HTMLElement): App {
     );
     toolbar.update({
       phase: state.phase,
+      mode: state.mode,
       zoomPercent: zoomPercent(state.view),
       grid: state.grid,
-      canUndo: after && canUndo(state.history),
-      canRedo: after && canRedo(state.history),
+      canUndo: canEdit && canUndo(state.history),
+      canRedo: canEdit && canRedo(state.history),
     });
-    palette.update({ editable: after });
-    props.update({ editable: after, selected: selectedObject(state) });
+    palette.update({ editable: canEdit, readOnlyReason });
+    props.update({ editable: canEdit, selected: selectedObject(state), readOnlyReason });
     issuesPanel.update({ editable: after, issues, objects: layout.objects });
     configsPanel.update({ configs: state.configs, listError: state.configsError, active: state.active });
     // Re-rendering replaces the object elements; keep keyboard focus on the selection across renders.
-    if ((hadObjectFocus || focusSelection) && after && state.selection !== null) {
+    syncThree();
+    if ((hadObjectFocus || focusSelection) && canEdit && state.selection !== null) {
       const el = svg.querySelector<SVGElement>(`[data-testid="obj-${CSS.escape(state.selection)}"]`);
       el?.focus({ preventScroll: true });
     }
@@ -504,6 +595,15 @@ export function mountApp(root: HTMLElement): App {
 
   const toolbar = createToolbar({
     onPhase: (phase) => setState({ phase }),
+    onMode: (mode) => {
+      if (mode === state.mode) return;
+      // Cancel any drag in progress before leaving the 2D plan.
+      const history = state.history.drag !== null ? cancelDrag(state.history) : state.history;
+      dragHandle = null;
+      setState({ mode, history });
+      // The SVG had no size while hidden; frame it again if the user hasn't zoomed or panned.
+      if (mode === '2d' && autoFit) fit();
+    },
     onZoomIn: () => userView(zoomIn(state.view, screenSize())),
     onZoomOut: () => userView(zoomOut(state.view, screenSize())),
     onZoomFit: () => {

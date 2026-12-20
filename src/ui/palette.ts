@@ -9,7 +9,8 @@ import { formatFtIn } from '../model/units.ts';
 
 export interface Palette {
   readonly element: HTMLElement;
-  update(view: { readonly editable: boolean }): void;
+  /** `readOnlyReason` replaces the Before read-only hint when not editable. */
+  update(view: { readonly editable: boolean; readonly readOnlyReason?: string }): void;
 }
 
 /** Test id of the add button for a kind (`add-bathtub`, …, `add-king-bed`, `add-closet-module`, …). */
@@ -73,12 +74,12 @@ export function createPalette(onAdd: (kind: ObjectKind) => void): Palette {
 
   return {
     element: section,
-    update({ editable }) {
+    update({ editable, readOnlyReason }) {
       for (const b of all) b.disabled = !editable;
       hint.textContent = editable
         ? 'Fixtures go in the bathroom; furniture goes in a bedroom (the bed in the SW bedroom, the rest in the NW). ' +
           'The new object is selected.'
-        : 'The Before layout is read-only. Switch to After to edit.';
+        : (readOnlyReason ?? 'The Before layout is read-only. Switch to After to edit.');
     },
   };
 }

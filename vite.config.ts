@@ -8,6 +8,11 @@ export default defineConfig({
     port: 5317,
     strictPort: true,
   },
+  build: {
+    // The only large chunk is the lazily loaded 3D view (Three.js, ~550 kB min / ~140 kB gzip), fetched on the
+    // first switch to 3D; the initial 2D bundle stays small.
+    chunkSizeWarningLimit: 700,
+  },
   preview: {
     port: 5318,
     strictPort: true,

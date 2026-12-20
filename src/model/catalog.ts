@@ -44,6 +44,8 @@ export interface CatalogEntry {
   readonly maxW: number;
   readonly minD: number;
   readonly maxD: number;
+  /** Height above the floor (3D view block height, M5). */
+  readonly height: number;
   /** Room ids (After phase) the object's footprint must lie inside. */
   readonly allowedRooms: readonly string[];
   readonly clearances?: Clearances;
@@ -135,6 +137,23 @@ export const MIRROR_MAX_DEPTH = 4;
  */
 export const CLOSET_MODULE_WALL_ID = 'ext-e';
 
+// Heights (M5 3D view). Typical product heights from the three-view skill; catalog judgment.
+
+/** Bathtub rim height. */
+export const TUB_HEIGHT = 20;
+/** Toilet height (top of the tank). */
+export const TOILET_HEIGHT = 30;
+/** Vanity counter height. */
+export const COUNTER_HEIGHT = 36;
+/** King bed height (top of the mattress). */
+export const KING_BED_HEIGHT = 24;
+/** Closet cabinetry module height. */
+export const CLOSET_MODULE_HEIGHT = 84;
+/** Couch height (top of the back). */
+export const COUCH_HEIGHT = 34;
+/** Full-length mirror height. */
+export const MIRROR_HEIGHT = 72;
+
 /** Furniture may go in either bedroom; the first room listed is where a new piece is placed. */
 const SW_FIRST: readonly string[] = Object.freeze([SW_BEDROOM_ROOM_ID, NW_BEDROOM_ROOM_ID]);
 const NW_FIRST: readonly string[] = Object.freeze([NW_BEDROOM_ROOM_ID, SW_BEDROOM_ROOM_ID]);
@@ -149,6 +168,7 @@ export const CATALOG: Readonly<Record<ObjectKind, CatalogEntry>> = Object.freeze
     maxW: TUB_MAX_LENGTH,
     minD: TUB_MIN_WIDTH,
     maxD: TUB_MAX_WIDTH,
+    height: TUB_HEIGHT,
     allowedRooms: Object.freeze([BATHROOM_ROOM_ID]),
   }),
   toilet: Object.freeze({
@@ -160,6 +180,7 @@ export const CATALOG: Readonly<Record<ObjectKind, CatalogEntry>> = Object.freeze
     maxW: TOILET_MAX_WIDTH,
     minD: TOILET_MIN_DEPTH,
     maxD: TOILET_MAX_DEPTH,
+    height: TOILET_HEIGHT,
     allowedRooms: Object.freeze([BATHROOM_ROOM_ID]),
     clearances: Object.freeze({
       side: TOILET_SIDE_CLEARANCE,
@@ -176,6 +197,7 @@ export const CATALOG: Readonly<Record<ObjectKind, CatalogEntry>> = Object.freeze
     maxW: COUNTER_MAX_LENGTH,
     minD: COUNTER_MIN_DEPTH,
     maxD: COUNTER_MAX_DEPTH,
+    height: COUNTER_HEIGHT,
     allowedRooms: Object.freeze([BATHROOM_ROOM_ID]),
     // Back against the green wall (east), facing west: rot 90.
     snapToWall: GREEN_WALL_ID,
@@ -190,6 +212,7 @@ export const CATALOG: Readonly<Record<ObjectKind, CatalogEntry>> = Object.freeze
     maxW: KING_BED_MAX_WIDTH,
     minD: KING_BED_MIN_LENGTH,
     maxD: KING_BED_MAX_LENGTH,
+    height: KING_BED_HEIGHT,
     allowedRooms: SW_FIRST,
   }),
   'closet-module': Object.freeze({
@@ -201,6 +224,7 @@ export const CATALOG: Readonly<Record<ObjectKind, CatalogEntry>> = Object.freeze
     maxW: CLOSET_MODULE_MAX_WIDTH,
     minD: CLOSET_MODULE_MIN_DEPTH,
     maxD: CLOSET_MODULE_MAX_DEPTH,
+    height: CLOSET_MODULE_HEIGHT,
     allowedRooms: NW_FIRST,
     // Back against the NW bedroom's east wall, facing west: rot 90.
     snapToWall: CLOSET_MODULE_WALL_ID,
@@ -215,6 +239,7 @@ export const CATALOG: Readonly<Record<ObjectKind, CatalogEntry>> = Object.freeze
     maxW: COUCH_MAX_WIDTH,
     minD: COUCH_MIN_DEPTH,
     maxD: COUCH_MAX_DEPTH,
+    height: COUCH_HEIGHT,
     allowedRooms: NW_FIRST,
   }),
   mirror: Object.freeze({
@@ -226,6 +251,7 @@ export const CATALOG: Readonly<Record<ObjectKind, CatalogEntry>> = Object.freeze
     maxW: MIRROR_MAX_WIDTH,
     minD: MIRROR_MIN_DEPTH,
     maxD: MIRROR_MAX_DEPTH,
+    height: MIRROR_HEIGHT,
     allowedRooms: NW_FIRST,
   }),
 } satisfies Record<ObjectKind, CatalogEntry>);

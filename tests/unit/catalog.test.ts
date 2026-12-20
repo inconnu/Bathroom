@@ -50,6 +50,19 @@ describe('catalog', () => {
     }
   });
 
+  it('gives every kind a catalog height for the 3D view (three-view skill values)', () => {
+    const heights = Object.fromEntries(OBJECT_KINDS.map((k) => [k, CATALOG[k].height]));
+    expect(heights).toEqual({
+      bathtub: 20,
+      toilet: 30,
+      counter: 36,
+      'king-bed': 24,
+      'closet-module': 84,
+      couch: 34,
+      mirror: 72,
+    });
+  });
+
   it('clampSize keeps sizes in range', () => {
     expect(clampSize('bathtub', 10, 100)).toEqual({ w: 48, d: 42 });
     expect(clampSize('bathtub', 60, 30)).toEqual({ w: 60, d: 30 });

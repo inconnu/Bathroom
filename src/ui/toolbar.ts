@@ -1,12 +1,16 @@
 import type { Phase } from '../model/floorplan.ts';
 
+/** Which view fills the plan area: the editable 2D plan or the view-only 3D scene (M5). */
+export type ViewMode = '2d' | '3d';
+
 /**
- * The top toolbar: the Before/After phase toggle, undo/redo, zoom and grid controls plus the cursor readout. It holds no state of its own; `update` reflects
+ * The top toolbar: the Before/After phase toggle, the 2D/3D view toggle, undo/redo, zoom and grid controls plus the cursor readout. It holds no state of its own; `update` reflects
  * the app state and the callbacks report user intent back to the app.
  */
 
 export interface ToolbarCallbacks {
   readonly onPhase: (phase: Phase) => void;
+  readonly onMode: (mode: ViewMode) => void;
   readonly onZoomIn: () => void;
   readonly onZoomOut: () => void;
   readonly onZoomFit: () => void;
@@ -17,6 +21,7 @@ export interface ToolbarCallbacks {
 
 export interface ToolbarView {
   readonly phase: Phase;
+  readonly mode: ViewMode;
   readonly zoomPercent: number;
   readonly grid: boolean;
   /** Whether undo / redo have anything to do (both false in Before, which is read-only). */
@@ -64,6 +69,9 @@ export function createToolbar(cb: ToolbarCallbacks): Toolbar {
   const phaseBefore = button('phase-before', 'Before', 'Show the Before (current) layout', () => cb.onPhase('before'));
   const phaseAfter = button('phase-after', 'After', 'Show the After (remodel) layout', () => cb.onPhase('after'));
 
+  const mode2d = button('mode-2d', '2D', 'Show the editable 2D plan', () => cb.onMode('2d'));
+  const mode3d = button('mode-3d', '3D', 'Show a 3D view of the plan (view only)', () => cb.onMode('3d'));
+
   const zoomOut = button('zoom-out', '−', 'Zoom out', cb.onZoomOut);
   const zoomIn = button('zoom-in', '+', 'Zoom in', cb.onZoomIn);
   const zoomFit = button('zoom-fit', 'Fit', 'Zoom to fit the whole floor', cb.onZoomFit);
@@ -91,6 +99,7 @@ export function createToolbar(cb: ToolbarCallbacks): Toolbar {
 
   element.append(
     group('Layout phase', phaseBefore, phaseAfter),
+    group('View', mode2d, mode3d),
     group('Edit history', undo, redo),
     group('Zoom', zoomOut, zoomLevel, zoomIn, zoomFit),
     group('Display', grid),
@@ -103,8 +112,16 @@ export function createToolbar(cb: ToolbarCallbacks): Toolbar {
     update(view) {
       phaseBefore.setAttribute('aria-pressed', String(view.phase === 'before'));
       phaseAfter.setAttribute('aria-pressed', String(view.phase === 'after'));
+      mode2d.setAttribute('aria-pressed', String(view.mode === '2d'));
+      mode3d.setAttribute('aria-pressed', String(view.mode === '3d'));
       zoomLevel.textContent = `${view.zoomPercent}%`;
       grid.setAttribute('aria-pressed', String(view.grid));
+      // Zoom and grid act on the 2D plan only.
+      const plan2d = view.mode === '2d';
+      zoomOut.disabled = !plan2d;
+      zoomIn.disabled = !plan2d;
+      zoomFit.disabled = !plan2d;
+      grid.disabled = !plan2d;
       undo.disabled = !view.canUndo;
       redo.disabled = !view.canRedo;
     },
