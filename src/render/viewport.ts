@@ -55,6 +55,10 @@ export const ANNOTATION_PX = Object.freeze({
   textHalo: 3,
   /** Side of a resize handle on the selected object. */
   resizeHandle: 10,
+  /** Spacing of the hatch lines in keep-clear zones (M4). */
+  hatchSpacing: 8,
+  /** Width of a keep-clear hatch line. */
+  hatchLine: 1.5,
 });
 
 export const DEFAULT_VIEW: ViewState = Object.freeze({ scale: BASE_SCALE, tx: FIT_PADDING_PX, ty: FIT_PADDING_PX });

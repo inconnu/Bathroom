@@ -5,7 +5,8 @@
  * fixture's center.
  *
  * M1 draws the read-only Before fixtures and the After "Starter" fixtures; M2 reuses `renderFixtureSymbol` for
- * editable placed objects.
+ * editable placed objects. M4 adds furniture symbols: a bed with headboard and pillows, a closet module with shelf and
+ * hanging-rod lines, a couch with back and arms, and a mirror drawn as a thin reflective bar.
  */
 
 import { CATALOG, type ObjectKind } from '../model/catalog.ts';
@@ -32,6 +33,27 @@ export const SYMBOL = Object.freeze({
   sinkRx: 0.3,
   sinkRy: 0.3,
   sinkMaxRxOfDepth: 0.45,
+  // Furniture (M4). Local frame: the back is at -y (headboard, wall side, couch back), the front faces +y.
+  /** Bed headboard depth, as a fraction of the bed's length. */
+  bedHeadboard: 0.05,
+  /** Pillow depth (head to foot) and the gap around pillows, as fractions of length and width. */
+  bedPillowDepth: 0.14,
+  bedPillowGap: 0.05,
+  /** Turned-down sheet line, measured from the head, as a fraction of length. */
+  bedFold: 0.34,
+  /** Closet module: shelf line from the back and hanging-rod line, as fractions of depth. */
+  closetShelf: 0.2,
+  closetRod: 0.55,
+  /** Spacing of the hanger ticks along the rod, as a fraction of width; tick half-length as a fraction of depth. */
+  closetHangerStep: 0.125,
+  closetHangerHalf: 0.22,
+  /** Couch back depth and arm width, as fractions of depth and width. */
+  couchBack: 0.28,
+  couchArm: 0.11,
+  /** Seat cushions a couch is divided into (a drawing convention). */
+  couchCushions: 3,
+  /** Mirror reflective highlight inset, as a fraction of width. */
+  mirrorGlintInset: 0.12,
 });
 
 /** Display label per object kind (the catalog's labels). */
@@ -41,6 +63,82 @@ export const KIND_LABELS: Readonly<Record<ObjectKind, string>> = Object.freeze(
 
 function rect(cls: string, x: number, y: number, w: number, hgt: number, rx?: number): SvgNode {
   return h('rect', { class: cls, x, y, width: w, height: hgt, rx });
+}
+
+function path(cls: string, d: string): SvgNode {
+  return h('path', { class: cls, d });
+}
+
+/** King bed: frame, headboard at the back, two pillows and the turned-down sheet line. */
+function bedSymbol(w: number, d: number): SvgNode[] {
+  const x0 = -w / 2;
+  const y0 = -d / 2;
+  const head = d * SYMBOL.bedHeadboard;
+  const gap = w * SYMBOL.bedPillowGap;
+  const pillowW = (w - 3 * gap) / 2;
+  const pillowD = d * SYMBOL.bedPillowDepth;
+  const py = y0 + head + gap / 2;
+  const fold = y0 + d * SYMBOL.bedFold;
+  return [
+    rect('fixture-body', x0, y0, w, d),
+    rect('fixture-detail furniture-headboard', x0, y0, w, head),
+    rect('fixture-detail furniture-pillow', x0 + gap, py, pillowW, pillowD, pillowD * 0.3),
+    rect('fixture-detail furniture-pillow', x0 + 2 * gap + pillowW, py, pillowW, pillowD, pillowD * 0.3),
+    path('fixture-detail furniture-sheet', `M${num(x0)} ${num(fold)}H${num(x0 + w)}`),
+  ];
+}
+
+/** Closet module: carcass, a dashed shelf line near the back and a hanging rod with hanger ticks. */
+function closetSymbol(w: number, d: number): SvgNode[] {
+  const x0 = -w / 2;
+  const y0 = -d / 2;
+  const shelf = y0 + d * SYMBOL.closetShelf;
+  const rod = y0 + d * SYMBOL.closetRod;
+  const half = d * SYMBOL.closetHangerHalf;
+  const step = Math.max(w * SYMBOL.closetHangerStep, 1);
+  const ticks: string[] = [];
+  for (let x = x0 + step; x < x0 + w - step / 2; x += step) {
+    ticks.push(`M${num(x - half / 3)} ${num(rod - half)}L${num(x + half / 3)} ${num(rod + half)}`);
+  }
+  return [
+    rect('fixture-body', x0, y0, w, d),
+    path('fixture-detail furniture-shelf', `M${num(x0)} ${num(shelf)}H${num(x0 + w)}`),
+    path('fixture-detail furniture-rod', `M${num(x0)} ${num(rod)}H${num(x0 + w)}`),
+    path('fixture-detail furniture-hangers', ticks.join('')),
+  ];
+}
+
+/** Couch: footprint, back along the rear, an arm at each end and seat-cushion divisions. */
+function couchSymbol(w: number, d: number): SvgNode[] {
+  const x0 = -w / 2;
+  const y0 = -d / 2;
+  const back = d * SYMBOL.couchBack;
+  const arm = w * SYMBOL.couchArm;
+  const seatW = w - 2 * arm;
+  const n = SYMBOL.couchCushions;
+  const divisions: string[] = [];
+  for (let i = 1; i < n; i++) {
+    const x = x0 + arm + (seatW * i) / n;
+    divisions.push(`M${num(x)} ${num(y0 + back)}V${num(y0 + d)}`);
+  }
+  return [
+    rect('fixture-body', x0, y0, w, d, Math.min(w, d) * 0.08),
+    rect('fixture-detail furniture-back', x0 + arm, y0, seatW, back),
+    rect('fixture-detail furniture-arm', x0, y0, arm, d, arm * 0.3),
+    rect('fixture-detail furniture-arm', x0 + w - arm, y0, arm, d, arm * 0.3),
+    path('fixture-detail furniture-cushions', divisions.join('')),
+  ];
+}
+
+/** Full-length mirror: a thin glass bar with a reflective highlight along it. */
+function mirrorSymbol(w: number, d: number): SvgNode[] {
+  const x0 = -w / 2;
+  const y0 = -d / 2;
+  const inset = w * SYMBOL.mirrorGlintInset;
+  return [
+    rect('fixture-body furniture-glass', x0, y0, w, d),
+    path('fixture-detail furniture-glint', `M${num(x0 + inset)} 0H${num(x0 + w - inset)}`),
+  ];
 }
 
 /** The symbol's shapes in the local frame of a `w` × `d` footprint. */
@@ -79,9 +177,14 @@ export function renderFixtureSymbol(kind: ObjectKind, w: number, d: number): Svg
         h('ellipse', { class: 'fixture-detail', cx: 0, cy: 0, rx, ry: d * SYMBOL.sinkRy }),
       ];
     }
-    default:
-      // Furniture (M4): a plain footprint until FEAT-014 adds dedicated symbols.
-      return [rect('fixture-body', x0, y0, w, d)];
+    case 'king-bed':
+      return bedSymbol(w, d);
+    case 'closet-module':
+      return closetSymbol(w, d);
+    case 'couch':
+      return couchSymbol(w, d);
+    case 'mirror':
+      return mirrorSymbol(w, d);
   }
 }
 

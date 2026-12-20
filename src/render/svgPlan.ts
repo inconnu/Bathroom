@@ -19,6 +19,7 @@ import {
   type Direction,
   type FixtureSpec,
   type FloorPlan,
+  type KeepClearZone,
   type Opening,
   type Phase,
   type Room,
@@ -27,6 +28,7 @@ import {
 import { rectBottom, rectRight, regionOutline, type Point, type Rect } from '../model/geometry.ts';
 import { formatFtIn, INCHES_PER_FOOT } from '../model/units.ts';
 import type { PlacedObject } from '../model/layout.ts';
+import type { Issue } from '../model/rules.ts';
 import { renderFixtures, renderPlacedObjects, renderResizeHandles } from './svgObjects.ts';
 import { h, num, type SvgNode } from './svgNode.ts';
 import {
@@ -55,7 +57,39 @@ export interface PlanRenderOptions {
   readonly selectedId?: string | null;
   /** Ids of placed objects flagged by soft issues (drawn with `data-issue="true"`). */
   readonly issueIds?: ReadonlySet<string>;
+  /** Keep-clear zones to draw hatched (M4), usually from `keepClearToShow`. Omitted or empty: no zone layer. */
+  readonly keepClear?: KeepClearView;
 }
+
+/** Which keep-clear zones are drawn, and why. */
+export interface KeepClearView {
+  readonly zones: readonly KeepClearZone[];
+  /** Ids of zones an object currently intrudes on (drawn stronger, `data-intruded="true"`). */
+  readonly intrudedIds: ReadonlySet<string>;
+  /** `drag`: every zone, shown while an object is dragged; `issues`: only the zones some object blocks. */
+  readonly mode: 'drag' | 'issues';
+}
+
+/**
+ * The keep-clear zones to draw: all of them while an object is being dragged (move or resize), otherwise only the
+ * zones a `blocks-window` / `blocks-barn-door` issue names. Null when there is nothing to draw.
+ */
+export function keepClearToShow(
+  zones: readonly KeepClearZone[],
+  issues: readonly Issue[],
+  dragging: boolean,
+): KeepClearView | null {
+  const intrudedIds = new Set<string>();
+  for (const i of issues) {
+    if (i.kind === 'blocks-window' || i.kind === 'blocks-barn-door') for (const z of i.zoneIds) intrudedIds.add(z);
+  }
+  const shown = dragging ? zones : zones.filter((z) => intrudedIds.has(z.id));
+  if (shown.length === 0) return null;
+  return { zones: shown, intrudedIds, mode: dragging ? 'drag' : 'issues' };
+}
+
+/** Id of the hatch pattern used by keep-clear zones (one plan per document). */
+export const KEEP_CLEAR_HATCH_ID = 'keep-clear-hatch';
 
 /** Grid spacings: 1 ft major lines and 6" minor lines (unit definitions, not measurements). */
 export const GRID_MAJOR = INCHES_PER_FOOT;
@@ -108,6 +142,9 @@ export function renderPlan(plan: FloorPlan, phase: Phase, view: ViewState, optio
   layers.push(renderFixtures(options.fixtures ?? fixturesFor(phase, plan), phase));
   layers.push(h('g', { class: 'plan-walls' }, walls.map((w) => renderWall(w, phase))));
   layers.push(h('g', { class: 'plan-openings' }, openings.map((o) => renderOpening(o, plan, walls, ctx))));
+  if (options.keepClear !== undefined && options.keepClear.zones.length > 0) {
+    layers.push(renderKeepClear(options.keepClear, ctx));
+  }
   if (options.objects !== undefined) {
     const objectState = { selectedId: options.selectedId ?? null, issueIds: options.issueIds };
     layers.push(renderPlacedObjects(options.objects, objectState));
@@ -137,6 +174,60 @@ export function renderPlan(plan: FloorPlan, phase: Phase, view: ViewState, optio
       tabindex: -1,
     },
     [h('g', { 'data-testid': 'plan-content', class: 'plan-content', transform: viewTransform(view) }, layers)],
+  );
+}
+
+// ---------------------------------------------------------------------------------------------------------------
+// Keep-clear zones (M4)
+// ---------------------------------------------------------------------------------------------------------------
+
+/**
+ * Hatched keep-clear zones (`keep-clear-<opening>…` test ids, the zone ids themselves). The hatch spacing and line
+ * width are constant on screen. The layer never takes pointer events, so it can't get in the way of a drag.
+ */
+function renderKeepClear(view: KeepClearView, ctx: Ctx): SvgNode {
+  const step = ctx.px(ANNOTATION_PX.hatchSpacing);
+  const pattern = h(
+    'pattern',
+    {
+      id: KEEP_CLEAR_HATCH_ID,
+      patternUnits: 'userSpaceOnUse',
+      width: num(step),
+      height: num(step),
+      patternTransform: 'rotate(45)',
+    },
+    [h('path', { class: 'keep-clear-hatch-line', d: `M0 0V${num(step)}`, 'stroke-width': num(ctx.px(ANNOTATION_PX.hatchLine)) })],
+  );
+  return h(
+    'g',
+    { class: 'plan-keep-clear', 'data-testid': 'plan-keep-clear', 'data-mode': view.mode, 'aria-hidden': 'true' },
+    [
+      h('defs', {}, [pattern]),
+      ...view.zones.map((z) => {
+        const intruded = view.intrudedIds.has(z.id);
+        return h(
+          'rect',
+          {
+            class: `keep-clear keep-clear--${z.kind}${intruded ? ' is-intruded' : ''}`,
+            'data-testid': z.id,
+            'data-zone-kind': z.kind,
+            'data-part': z.part,
+            'data-opening': z.openingId,
+            'data-intruded': String(intruded),
+            'data-x': num(z.rect.x),
+            'data-y': num(z.rect.y),
+            'data-w': num(z.rect.w),
+            'data-h': num(z.rect.h),
+            x: num(z.rect.x),
+            y: num(z.rect.y),
+            width: num(z.rect.w),
+            height: num(z.rect.h),
+            fill: `url(#${KEEP_CLEAR_HATCH_ID})`,
+          },
+          [h('title', {}, [], z.kind === 'window' ? 'Keep clear: window' : 'Keep clear: barn door')],
+        );
+      }),
+    ],
   );
 }
 

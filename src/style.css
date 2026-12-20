@@ -702,3 +702,73 @@ body {
   white-space: nowrap;
   border: 0;
 }
+
+/* Palette groups (fixtures, furniture). */
+.palette-group + .palette-group {
+  margin-top: 0.6rem;
+}
+
+/* Furniture symbols (M4). Details reuse .fixture-detail; these refine a few parts. */
+.fixture .furniture-pillow,
+.fixture .furniture-back,
+.fixture .furniture-arm {
+  fill: #f0f4f8;
+}
+
+.fixture .furniture-headboard {
+  fill: #bcccdc;
+}
+
+.fixture .furniture-shelf {
+  stroke-dasharray: 4 3;
+}
+
+.fixture .furniture-rod {
+  stroke: #52606d;
+  stroke-width: 1.5px;
+}
+
+.fixture--mirror .fixture-body.furniture-glass {
+  fill: #b3e0f2;
+  stroke: #3e7c91;
+  stroke-width: 1.5px;
+}
+
+.fixture .furniture-glint {
+  stroke: #fff;
+  stroke-width: 1.5px;
+}
+
+/* Keep-clear zones (M4): hatched, drawn under the objects, never hit-tested. */
+.plan-keep-clear {
+  pointer-events: none;
+}
+
+.plan-svg .keep-clear-hatch-line {
+  stroke: #b26a00;
+  vector-effect: none;
+}
+
+.keep-clear {
+  stroke: #b26a00;
+  stroke-width: 1px;
+  stroke-dasharray: 6 4;
+  opacity: 0.55;
+}
+
+.keep-clear.is-intruded {
+  stroke: #e65100;
+  stroke-width: 2px;
+  opacity: 0.9;
+}
+
+/* Selection and issue highlights still win over the mirror's glass colour. */
+.obj.is-selected .fixture-body.furniture-glass {
+  fill: #e3f0fc;
+}
+
+.obj.has-issue .fixture-body.furniture-glass {
+  fill: #fff3e0;
+  stroke: #e65100;
+  stroke-width: 2px;
+}

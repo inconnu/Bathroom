@@ -14,7 +14,7 @@
  * as `<name>.bathroom-plan.json`; Import validates and migrates a file, stores it under a new id and loads it.
  */
 
-import { buildFloorPlan, ESTIMATES, type FloorPlan, type Phase } from '../model/floorplan.ts';
+import { buildFloorPlan, ESTIMATES, keepClearZones, type FloorPlan, type Phase } from '../model/floorplan.ts';
 import type { ObjectKind } from '../model/catalog.ts';
 import type { Point } from '../model/geometry.ts';
 import {
@@ -41,7 +41,7 @@ import { findObject, starterLayout, type PlacedObject } from '../model/layout.ts
 import { issueObjectIds, validate } from '../model/rules.ts';
 import { formatFtIn, parseFtIn, roundToQuarter } from '../model/units.ts';
 import { renderInto, SVG_NS } from '../render/svgNode.ts';
-import { renderPlan } from '../render/svgPlan.ts';
+import { keepClearToShow, renderPlan } from '../render/svgPlan.ts';
 import {
   DEFAULT_VIEW,
   fitView,
@@ -136,6 +136,8 @@ export function formatCursor(p: Point): string {
 
 export function mountApp(root: HTMLElement): App {
   const plan: FloorPlan = buildFloorPlan();
+  // Keep-clear zones (M4) are fixed by the plan; they are drawn hatched while dragging or when something blocks one.
+  const zones = keepClearZones(plan, 'after');
   const shell = mountAppShell(root);
   const toast = createToast();
   const startupMessages: { text: string; kind: 'info' | 'error' }[] = [];
@@ -265,7 +267,7 @@ export function mountApp(root: HTMLElement): App {
   const editPanel = document.createElement('aside');
   editPanel.className = 'side-panel edit-panel';
   editPanel.dataset.testid = 'edit-panel';
-  editPanel.setAttribute('aria-label', 'Edit fixtures');
+  editPanel.setAttribute('aria-label', 'Edit fixtures and furniture');
   editPanel.append(palette.element, props.element, issuesPanel.element);
 
   // --- Saved configurations ------------------------------------------------------------------------------------
@@ -443,6 +445,7 @@ export function mountApp(root: HTMLElement): App {
     const hadObjectFocus = active instanceof SVGElement && svg.contains(active) && active.closest('.obj') !== null;
     const layout = state.history.present;
     const issues = after ? validate(layout, plan) : [];
+    const keepClear = after ? keepClearToShow(zones, issues, state.history.drag !== null) : null;
     renderInto(
       svg,
       renderPlan(
@@ -456,6 +459,7 @@ export function mountApp(root: HTMLElement): App {
               objects: layout.objects,
               selectedId: state.selection,
               issueIds: issueObjectIds(issues),
+              keepClear: keepClear ?? undefined,
             }
           : { grid: state.grid },
       ),
