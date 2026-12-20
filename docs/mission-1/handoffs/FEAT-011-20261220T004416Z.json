@@ -1,0 +1,13 @@
+{
+  "featureId": "FEAT-011",
+  "status": "completed",
+  "startedAt": "",
+  "completedAt": "2026-12-20T00:44:16Z",
+  "repoChanged": true,
+  "commitId": "074f2b093b999e53b3df7e8bec83029f8bf8f962",
+  "repoPath": "/Users/craigkelley/Projects/Bathroom",
+  "summary": "Added the Saved plans panel (src/ui/configs.ts): config-name, btn-save, btn-save-as, btn-rename, btn-delete-config with in-panel confirm (confirm-delete/btn-confirm-delete/btn-cancel-delete), config-list of config-item-<id> (data-id/data-name/data-active) that load on click via history replace-layout (undoable, switches to After). Added toast (src/ui/toast.ts), a 500 ms debounced draft autosave (src/ui/debounce.ts) flushed on pagehide, draft restore on reload including active plan name, corrupt-draft/index/storage-unavailable handling per FEAT-010 notes, pure helpers in src/store/draft.ts with unit tests, and tests/e2e/configs.spec.ts covering VAL-STORE-001/002/003 and VAL-QUAL-002. typecheck, lint, unit tests (406) and all 39 e2e tests pass; screenshot at library/screenshots/FEAT-011.png; UI notes appended to library/persistence.md and user-testing.md.",
+  "needsOrchestrator": false,
+  "orchestratorNote": null,
+  "workerSessionId": null
+}

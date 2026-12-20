@@ -395,3 +395,16 @@ These are recorded in `library/measurements.md`.
 - **Corrupt index:** all writes fail with `corrupt`. Show a toast. Individual configs still load.
 - **The draft** is shaped like `SavedConfig` and uses the active config's id and name, which lets reload restore the
   active config name.
+
+### Configurations UI (FEAT-011)
+- **Module:** `src/ui/configs.ts`, with its rules listed in `library/persistence.md` under "Configurations UI".
+- **Saving:**
+  - Save updates the active plan only if the typed name matches it. Otherwise it creates a new plan.
+  - Save As always creates a new plan. If no new name is typed, it is called "<name> (copy)".
+  - Rename and Delete act on the active plan.
+- **Delete** asks for confirmation in the panel (`confirm-delete`, `btn-confirm-delete`, `btn-cancel-delete`).
+- **Loading** goes through history replace-layout, so it can be undone. Loading also switches to After.
+- **Toast:** `toast.show(msg, 'error'|...)` is created in `app.ts`. It hides after 4 s, or 8 s for errors.
+- **Draft autosave** is debounced 500 ms and also flushes on pagehide. The draft id is the active plan's id, or the
+  reserved id `unsaved`.
+- **New app state fields:** `active`, `configs` and `configsError`.

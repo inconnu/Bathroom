@@ -87,3 +87,5 @@
 {"ts":"2026-12-20T00:33:15Z","event":"milestone_sealed","detail":{"milestone":2,"reason":""}}
 {"ts":"2026-12-20T00:33:15Z","event":"mission_worker_started","detail":{"featureId":"FEAT-010"}}
 {"ts":"2026-12-20T00:37:51Z","event":"mission_worker_completed","detail":{"featureId":"FEAT-010","handoffFile":"/Users/craigkelley/Projects/Bathroom/docs/mission-1/handoffs/FEAT-010-20261220T003750Z.json"}}
+{"ts":"2026-12-20T00:38:10Z","event":"mission_worker_started","detail":{"featureId":"FEAT-011"}}
+{"ts":"2026-12-20T00:44:16Z","event":"mission_worker_completed","detail":{"featureId":"FEAT-011","handoffFile":"/Users/craigkelley/Projects/Bathroom/docs/mission-1/handoffs/FEAT-011-20261220T004416Z.json"}}

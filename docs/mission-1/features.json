@@ -181,7 +181,7 @@
     "description": "Configurations panel: config-name, btn-save, btn-save-as, config-list with config-item-<id>, load on click, btn-rename, btn-delete-config with confirm, debounced 500ms autosave of draft + restore on reload (incl. active config name), toast messages. e2e tests.",
     "skillName": "ui-feature",
     "milestone": 3,
-    "status": "pending",
+    "status": "completed",
     "fulfills": [
       "VAL-STORE-001",
       "VAL-STORE-002",
@@ -192,7 +192,7 @@
     "expectedBehavior": "Named configs and autosave work across reloads; no console errors or network requests.",
     "workerSessionIds": [],
     "createdAt": "2026-12-19T23:31:50Z",
-    "updatedAt": "2026-12-19T23:31:50Z",
+    "updatedAt": "2026-12-20T00:44:16Z",
     "cancelReason": null
   },
   {
