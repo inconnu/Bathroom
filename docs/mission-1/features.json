@@ -110,7 +110,7 @@
     "description": "Fixture palette (add-bathtub/add-toilet/add-counter), render/svgObjects.ts symbols with obj-<id> data-* hooks, selection (click/Tab), rotate (btn-rotate/R), delete (btn-delete/Delete), props panel showing W/D/cx/cy; Before phase fully read-only with palette disabled. e2e tests.",
     "skillName": "ui-feature",
     "milestone": 2,
-    "status": "pending",
+    "status": "completed",
     "fulfills": [
       "VAL-FIX-001",
       "VAL-FIX-004",
@@ -120,7 +120,7 @@
     "expectedBehavior": "Fixtures can be added, selected, rotated and deleted in After only.",
     "workerSessionIds": [],
     "createdAt": "2026-12-19T23:31:49Z",
-    "updatedAt": "2026-12-19T23:31:49Z",
+    "updatedAt": "2026-12-20T00:13:57Z",
     "cancelReason": null
   },
   {

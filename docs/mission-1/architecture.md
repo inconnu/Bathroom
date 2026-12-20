@@ -341,3 +341,18 @@ These are recorded in `library/measurements.md`.
   - The UI runs `snapObject` before calling `updateDrag`.
   - Undo during a drag cancels it.
   - Redo, `execute` and `beginDrag` commit any pending drag first.
+
+### Editing UI (FEAT-007)
+- **App state** holds `history` (`createHistory(starterLayout(plan))`) and `selection`. In After, editable objects are
+  drawn as `obj-<id>` through `renderPlan(..., {objects, selectedId, fixtures: []})`. The Starter objects appear as
+  `obj-starter-*`.
+- **New modules:** `ui/palette.ts`, `ui/props.ts` and `ui/pointer.ts`. Keyboard shortcuts listen on `window` and
+  ignore typing in inputs and any Ctrl/Meta/Alt combination.
+  - The FEAT-008 hook points are marked in `pointer.ts`: the drag start in `onPointerDown` and the arrow keys in
+    `onKeyDown`.
+  - `createPropsPanel({onProp})`: the inputs are read-only until `onProp` is given. They show ft-in text and carry
+    `data-inches`.
+  - Resize handles go into or beside the selected `obj-<id>` in `svgObjects.ts`.
+- **Re-rendering** replaces the object elements. `app.ts` puts focus back on the selected object after each render.
+  The plan `<svg>` has `tabindex="-1"`.
+- **Layout:** the side panels sit inside a `.side-column`, with `edit-panel` (palette and props) above `info-panel`.
