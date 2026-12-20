@@ -1,0 +1,30 @@
+{
+  "overallStatus": "pass",
+  "assertionResults": [
+    {
+      "id": "VAL-3D-001",
+      "status": "passed",
+      "evidence": "docs/mission-1/validation/5/user-testing/3d/001-results.json, 003-results.json; screenshots 001-1-2d-after.png, 001-2-3d-after-orbit.png, 001-3-3d-after-top.png (top-down), 001-4-3d-after-low.png, 001-5-3d-before.png, 001-6-2d-returned.png, 003-01/003-03. Real Chromium against preview :5318. mode-3d shows three-canvas (plan-svg hidden). After: data-wall-mesh-count 34 = the count I worked out independently from the 2D DOM (9 walls + 9 openings: each wall splits into n+1 pieces, plus 1 lintel per opening and 1 sill per window). Before: 43, also matching. data-object-mesh-count equals the layout object count (3 Starter; 4 after add-king-bed), and data-mesh-count = 1 floor + walls + objects (38/39). Openings: the windows (with sills) and the door/barn openings are visibly cut out in the screenshots. Stack wall is red in After and Before (red-pixel counts 6656/1925/1289). Object blocks match the 2D footprints in the top-down view, and the heights differ by kind. Wall height measured in walk mode (002b-height-results.json; walker at y=430 facing bed-s, distance 150): wall top is 328.5 px above the horizon and wall base 374.5 px below it, so H = 64 + 64*328.5/374.5 = 120.1 in (10 ft). Barn head works out to 80.1 in. mode-2d brings the plan back with the same layout (positions, sizes, rotation) and the same selection (starter-counter selected before and after a 2D>3D>2D round trip). Selection is cleared only by a phase round trip, which also happens in 2D alone."
+    },
+    {
+      "id": "VAL-3D-002",
+      "status": "passed",
+      "evidence": "docs/mission-1/validation/5/user-testing/3d/002-results.json; screenshots 002-01..002-11. Orbit: dragging on the canvas moved data-camera from 278,505,509 to -237,164,509 (yaw 18 to -35). Wheel zoom-in went to -58,194,252 and zoom-out to -624,100,1064. walk-toggle is disabled in 2D and enabled in 3D, and aria-pressed=true while walking. Walk starts at 68,360,64 yaw 0. z stayed at 64 for every sample. A (west) stops at x=9 at ext-w (inner face 0 + 9 in radius). W at x=9 stops at y=289 against the solid part of bed-s (face 280). At x=68, W passes through barn-s (y 282>273), the bathroom, and barn-n (y 152>145), then stops at y=9 at ext-n (the window stays solid). Drag-to-look turned yaw 0 to -57 (pointer lock not available headless). W then moved east and slid along ext-n to x=128 (137-9), so walls block and sliding works with no tunnelling. S moved backward. Escape returned to orbit at the home camera, aria-pressed=false. 0 console errors."
+    },
+    {
+      "id": "VAL-3D-003",
+      "status": "passed",
+      "evidence": "docs/mission-1/validation/5/user-testing/3d/003-results.json, 003-build-log.txt, screenshots 003-02-3d-view-only.png, 003-04-after-10-toggles-3d.png. Initial load requests only index-XEBVj7AV.js and the CSS. view-DkHLvFGH.js is requested only on the first mode-3d click and is not re-fetched during the later toggles. Build (vite build to a scratch outDir; hashes identical to served dist/): index 87.39 kB (gzip 29.62) has 0 'WebGLRenderer' occurrences; view chunk 557.30 kB (gzip 137.55) has 5. In 3D, every editing control is disabled: add-*, btn-rotate, btn-delete, prop-w/d/cx/cy, undo/redo, zoom, grid, rename and delete-config, with the hint '3D is view only. Switch to 2D to edit.' Delete, Backspace, r/R, arrows, Ctrl/Meta+Z and Ctrl+Y in orbit, plus arrows, Delete and r in walk mode, left the layout unchanged and undo still disabled after returning to 2D. Ten 2D/3D toggles (one with walk on) gave 0 console errors or warnings (excluding the expected SwiftShader ReadPixels notice) and 0 page errors. The canvas is removed in 2D (canvas count 0), and walk resets to off."
+    }
+  ],
+  "friction": [
+    "Save, Save As, Export, Import and the plan-name input stay enabled in 3D. They are plan-file operations, not layout edits, and the layout can't change from 3D, so I didn't count this as a VAL-3D-003 failure. Flagging in case the contract meant to disable them too.",
+    "In orbit, data-camera-yaw is not tied to the position. After Escape from walk, data-camera returned to the home 278,505,509 but data-camera-yaw read 32, against 18 on first entering 3D at the same position. Cosmetic test-hook inconsistency only.",
+    "Wall height and object heights have no data-attribute hook. I measured the 10 ft wall height from walk-mode screenshot pixel rows (top/base ratio). A data-wall-height or per-mesh attribute would make this check direct.",
+    "Pointer lock is not exercised headless. The drag-to-look fallback was used, as library/walk-mode.md documents.",
+    "The walker passes through placed objects (camera at x=68,y=223 is inside the counter's 9 in clearance). This is an accepted orchestrator decision, not a failure."
+  ],
+  "milestone": 5,
+  "type": "user-testing",
+  "sequence": 1
+}

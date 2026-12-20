@@ -112,3 +112,9 @@
 {"ts":"2026-12-20T04:31:14Z","event":"mission_worker_started","detail":{"featureId":"FEAT-016"}}
 {"ts":"2026-12-20T04:38:15Z","event":"mission_worker_completed","detail":{"featureId":"FEAT-016","handoffFile":"/Users/craigkelley/Projects/Bathroom/docs/mission-1/handoffs/FEAT-016-20261220T043815Z.json"}}
 {"ts":"2026-12-20T04:38:15Z","event":"milestone_ready_for_validation","detail":{"milestone":5}}
+{"ts":"2026-12-20T04:38:37Z","event":"mission_validation_started","detail":{"milestone":5,"type":"scrutiny","sequence":1}}
+{"ts":"2026-12-20T04:38:37Z","event":"mission_validation_started","detail":{"milestone":5,"type":"user-testing","sequence":1}}
+{"ts":"2026-12-20T04:41:20Z","event":"mission_validation_completed","detail":{"milestone":5,"type":"scrutiny","sequence":1,"overallStatus":"pass"}}
+{"ts":"2026-12-20T04:43:58Z","event":"mission_validation_completed","detail":{"milestone":5,"type":"user-testing","sequence":1,"overallStatus":"pass"}}
+{"ts":"2026-12-20T04:44:37Z","event":"milestone_sealed","detail":{"milestone":5,"reason":""}}
+{"ts":"2026-12-20T04:44:37Z","event":"mission_completed","detail":{"slug":"mission-1"}}

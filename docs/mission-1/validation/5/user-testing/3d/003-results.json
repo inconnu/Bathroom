@@ -1,0 +1,113 @@
+{
+ "initialRequests": [
+  "http://localhost:5318/",
+  "http://localhost:5318/assets/index-XEBVj7AV.js",
+  "http://localhost:5318/assets/index-DNlglhin.css",
+  "http://localhost:5318/",
+  "http://localhost:5318/assets/index-XEBVj7AV.js",
+  "http://localhost:5318/assets/index-DNlglhin.css"
+ ],
+ "viewChunkBefore3d": [],
+ "requestsOnFirst3d": [
+  "http://localhost:5318/assets/view-DkHLvFGH.js"
+ ],
+ "threeStatus": {
+  "visible": false,
+  "text": ""
+ },
+ "controls3d": [
+  "phase-before:ON",
+  "phase-after:ON",
+  "mode-2d:ON",
+  "mode-3d:ON",
+  "walk-toggle:ON",
+  "btn-undo:off",
+  "btn-redo:off",
+  "zoom-out:off",
+  "zoom-in:off",
+  "zoom-fit:off",
+  "grid-toggle:off",
+  "add-bathtub:off",
+  "add-toilet:off",
+  "add-counter:off",
+  "add-king-bed:off",
+  "add-closet-module:off",
+  "add-couch:off",
+  "add-mirror:off",
+  "btn-rotate:off",
+  "btn-delete:off",
+  "prop-w:off",
+  "prop-d:off",
+  "prop-cx:off",
+  "prop-cy:off",
+  "config-name:ON",
+  "btn-save:ON",
+  "btn-save-as:ON",
+  "btn-rename:off",
+  "btn-delete-config:off",
+  "btn-export:ON",
+  "input-import:ON"
+ ],
+ "walkAfterArrows": {
+  "x": 44,
+  "y": 320,
+  "z": 64,
+  "yaw": 0,
+  "mode": "walk"
+ },
+ "objsBefore": [
+  {
+   "id": "starter-tub",
+   "kind": "bathtub",
+   "cx": 15,
+   "cy": 214,
+   "w": 60,
+   "d": 30,
+   "rot": 90,
+   "sel": "false"
+  },
+  {
+   "id": "starter-toilet",
+   "kind": "toilet",
+   "cx": 46,
+   "cy": 198,
+   "w": 18,
+   "d": 28,
+   "rot": 0,
+   "sel": "false"
+  },
+  {
+   "id": "starter-counter",
+   "kind": "counter",
+   "cx": 84,
+   "cy": 214,
+   "w": 108,
+   "d": 22,
+   "rot": 90,
+   "sel": "true"
+  }
+ ],
+ "layoutUnchanged": true,
+ "selectionAfter": [
+  "starter-counter"
+ ],
+ "undoEnabledAfter": false,
+ "selectionAfter2dPhaseRoundTrip": [],
+ "toggleErrors": [],
+ "canvasCount": 0,
+ "viewChunkRequestsDuringToggles": 0,
+ "finalCv": {
+  "engine": "three.js r187",
+  "testid": "three-canvas",
+  "meshCount": "38",
+  "wallMeshCount": "34",
+  "objectMeshCount": "3",
+  "phase": "after",
+  "cameraMode": "orbit",
+  "camera": "278,505,509",
+  "cameraYaw": "18"
+ },
+ "walkPressedAfterToggles": "false",
+ "allConsole": [],
+ "allErrors": []
+}

@@ -1,16 +1,17 @@
 {
   "slug": "mission-1",
   "title": "Bathroom Remodel Planner (Mission 1)",
-  "status": "running",
+  "status": "completed",
   "revision": 2,
   "createdAt": "2026-12-19T23:20:45Z",
-  "updatedAt": "2026-12-20T04:31:14Z",
+  "updatedAt": "2026-12-20T04:44:37Z",
   "currentMilestone": null,
   "sealedMilestones": [
     1,
     2,
     3,
-    4
+    4,
+    5
   ],
   "pauseReason": null
 }
