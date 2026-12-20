@@ -24,3 +24,22 @@ panel source) and is the place to edit after field-measuring.
   rot 90. The Before vanity is kind `counter` (29×19).
 - **Barn doors:** each panel is 38" wide, which overlaps the 36" opening by 1" on each side. The track runs from
   x 12 to x 88 on the bedroom-side face. Both values are estimates.
+
+# Object model judgment calls (FEAT-005)
+
+Catalog sizes live in `src/model/catalog.ts`; defaults reuse the `floorplan.ts` fixture constants.
+
+- **Size ranges** (catalog judgment, not from the PDFs): tub 48–72 × 27–42 (default 60×30), toilet 14–22 × 24–32
+  (default 18×28), counter 24–124 long × 18–30 deep (default 60×22; 124" is the full N–S band).
+- **New counters** go flush to the green wall at rot 90 (back east, facing west), via `snapToPreferredWall`.
+- **Toilet side clearance** is the distance from the toilet's center to the nearest wall, stack wall or object on each
+  side, counting only obstructions alongside the toilet's own back-to-front extent. The **front clearance** is the clear
+  distance from the front edge across a 30"-wide band centered on the toilet. A side obstruction that reaches past the
+  toilet's front edge and into that band counts as 0" of front clearance. Room edges count as walls, including the
+  barn-door openings, which is the conservative choice.
+- **Hard constraints:** `clampMove` moves only the center, to the exact nearest valid position. `clampResize` pulls back
+  only the edges that moved: first to the catalog range, then to the room walls, then off the stack wall. Both return
+  `{status: 'ok'|'clamped'|'rejected', obj}`. A rejection returns the current object from the layout, or null for an
+  object that hasn't been placed yet. Intended UI order for a drag: `snapObject` → `clampMove`.
+- **Ids:** the Starter objects keep their fixture ids (`starter-tub`, `starter-toilet`, `starter-counter`). New
+  objects get `<kind>-<n>` from `nextObjectId`.
