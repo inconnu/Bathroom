@@ -550,3 +550,128 @@ body {
   outline: 3px solid var(--focus);
   outline-offset: 1px;
 }
+
+/* Saved configurations panel. */
+.configs-panel {
+  border-bottom: 1px solid #d9e2ec;
+}
+
+.configs-label {
+  display: block;
+  margin-bottom: 0.25rem;
+  color: #486581;
+}
+
+.configs-name {
+  box-sizing: border-box;
+  width: 100%;
+  margin-bottom: 0.4rem;
+  font-family: inherit;
+}
+
+.configs-confirm {
+  margin-top: 0.5rem;
+  padding: 0.5rem;
+  background: #fff5f5;
+  border: 1px solid #f5b5b5;
+  border-radius: 4px;
+}
+
+.configs-confirm[hidden] {
+  display: none;
+}
+
+.configs-confirm-text {
+  margin: 0 0 0.4rem;
+  color: #8a1c1c;
+}
+
+.tb-button--danger {
+  color: #fff;
+  background: #c62828;
+  border-color: #b71c1c;
+}
+
+.tb-button--danger:hover {
+  background: #b71c1c;
+}
+
+.configs-status--error {
+  color: #b71c1c;
+}
+
+.configs-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.config-item + .config-item {
+  margin-top: 0.3rem;
+}
+
+.config-button {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.5rem;
+  width: 100%;
+  padding: 0.35rem 0.5rem;
+  font: inherit;
+  text-align: left;
+  color: inherit;
+  background: #f5f7fa;
+  border: 1px solid #d9e2ec;
+  border-radius: 3px;
+  cursor: pointer;
+}
+
+.config-button:hover {
+  background: #e8eef5;
+}
+
+.config-button[aria-current='true'] {
+  background: #e3f2fd;
+  border-color: var(--barn);
+  border-left: 4px solid var(--barn);
+}
+
+.config-button:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 1px;
+}
+
+.config-button-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.config-button-time {
+  flex: none;
+  color: #829ab1;
+  font-size: 0.75rem;
+}
+
+/* Status / error toast. */
+.toast {
+  position: fixed;
+  bottom: 1rem;
+  left: 50%;
+  z-index: 10;
+  max-width: min(32rem, calc(100vw - 2rem));
+  padding: 0.5rem 0.9rem;
+  color: #fff;
+  font-size: 0.9rem;
+  background: #243b53;
+  border-radius: 4px;
+  box-shadow: 0 2px 8px rgb(0 0 0 / 25%);
+  transform: translateX(-50%);
+}
+
+.toast[hidden] {
+  display: none;
+}
+
+.toast--error {
+  background: #b71c1c;
+}

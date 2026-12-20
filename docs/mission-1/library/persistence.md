@@ -24,3 +24,28 @@
   - Multi-key writes roll back on failure (quota), so a failed save leaves the previous good state.
 - The draft is `SavedConfig`-shaped; its `id`/`name` are the UI's choice (e.g. the active config id and name, so a
   reload can restore the active config name for VAL-STORE-003).
+
+## Configurations UI (FEAT-011)
+
+- `src/ui/configs.ts` (panel, `configs-panel` in the side column under the edit panel), `src/ui/toast.ts` (`toast`,
+  fixed bottom-centre, `hidden` when idle, `data-kind="info|error"`, auto-hides after 4 s / 8 s for errors; reuse
+  `toast.show(msg, kind)` for export/import), `src/ui/debounce.ts`, `src/store/draft.ts` (pure Save/Save As/draft
+  helpers). App state gained `active: {id, name} | null`, `configs`, `configsError`.
+- Semantics:
+  - **Save** saves under the typed name: it updates the active plan when the name equals its name, otherwise it
+    creates a new plan with that name. Empty name -> error toast.
+  - **Save As** always creates a new plan; if the name box is empty or still the active name, it is named
+    `<name> (copy)`. The original is untouched.
+  - **Rename** renames the active plan to the typed name. **Delete** deletes the active plan after an in-panel
+    confirm (`confirm-delete`, `btn-confirm-delete`, `btn-cancel-delete`; Escape cancels). Both are disabled when
+    no plan is active. After delete the layout stays on screen, unsaved, and the name box clears.
+  - Save/Save As/Rename work in Before too; they only ever read/write the After layout.
+  - **Load** (click a `config-item-<id>`, which carries `data-id`, `data-name`, `data-active`) runs history
+    `replace-layout`, so it is undoable; it switches to After. Undo restores the previous layout but keeps the loaded
+    plan active.
+- Autosave: any change of `history.present` or the active plan schedules a 500 ms debounced `saveDraft`; a pending
+  drag is waited out; `pagehide` flushes, so even a reload inside the window keeps the last edit. The draft id is
+  the active plan id, or `unsaved` (`UNSAVED_DRAFT_ID`) when none is active. On reload, a draft naming a plan that
+  is no longer in the index restores the layout as unsaved (name box pre-filled with the old name).
+- Start-up errors (corrupt draft, corrupt index, storage unavailable) are combined into one error toast. If
+  `localStorage` cannot be accessed at all, an in-memory store is used for the session.

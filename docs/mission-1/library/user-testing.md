@@ -43,3 +43,9 @@ To find a handle's model position, take the centre of `handle-<dir>`'s bounding 
   objects report a side clearance of 0'0".
 - `issues-panel` carries `data-count`. Each issue is an `issue-<kind>-<objectId>` element, and clicking it selects
   that object.
+
+## Saved plans (M3)
+- See `library/persistence.md` → "Configurations UI" for Save vs Save As semantics. Typing a *new* name and clicking
+  `btn-save` creates a new plan; `btn-rename` is the way to rename.
+- Delete needs a second click on `btn-confirm-delete` (no native dialog).
+- `toast` hides itself after 4 s (errors 8 s); read it right after the action.

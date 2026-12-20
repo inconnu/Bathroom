@@ -6,6 +6,11 @@
  * buttons and Ctrl/Cmd+Z, Shift+Ctrl/Cmd+Z) step through it. Soft issues are recomputed from
  * `validate(history.present, plan)` on every render. Only the After phase is editable: Before draws its read-only
  * `fixture-*` symbols and ignores every edit.
+ *
+ * Named configurations (configs.ts panel, store/localStore.ts) save the After layout; loading one runs a
+ * `replace-layout` edit, so a load is undoable like any other edit (undo restores the layout but keeps the loaded
+ * plan active). Every change of the layout or the active config schedules a debounced (500 ms) autosave of the
+ * working draft; on start-up the draft (layout and active plan name) is restored.
  */
 
 import { buildFloorPlan, ESTIMATES, type FloorPlan, type Phase } from '../model/floorplan.ts';
@@ -47,11 +52,22 @@ import {
   type ViewState,
 } from '../render/viewport.ts';
 import { mountAppShell } from '../shell.ts';
+import { activeFromDraft, draftConfig, planSave, planSaveAs, type ActiveConfig } from '../store/draft.ts';
+import {
+  createConfigStore,
+  randomConfigId,
+  systemClock,
+  type ConfigSummary,
+  type StorageLike,
+} from '../store/localStore.ts';
+import { createConfigsPanel } from './configs.ts';
+import { createDebouncer } from './debounce.ts';
 import { createInfoPanel } from './info.ts';
 import { createIssuesPanel } from './issues.ts';
 import { createPalette } from './palette.ts';
 import { attachObjectInput } from './pointer.ts';
 import { createPropsPanel, type PropKey } from './props.ts';
+import { createToast } from './toast.ts';
 import { createToolbar } from './toolbar.ts';
 import { attachViewportInput } from './viewportInput.ts';
 
@@ -63,6 +79,38 @@ export interface AppState {
   readonly history: History;
   /** Id of the selected object in `history.present` (always null in Before). */
   readonly selection: string | null;
+  /** The named config the working layout belongs to (null: unsaved). */
+  readonly active: ActiveConfig | null;
+  /** The saved-configs index, as last read from storage. */
+  readonly configs: readonly ConfigSummary[];
+  /** Why the configs index could not be read, or null. */
+  readonly configsError: string | null;
+}
+
+/** Autosave delay after the last change, in ms. */
+export const AUTOSAVE_DELAY_MS = 500;
+
+/** Key-value storage that lives only for this page, used when `localStorage` is unavailable. */
+function memoryStorage(): StorageLike {
+  const map = new Map<string, string>();
+  return {
+    getItem: (k) => map.get(k) ?? null,
+    setItem: (k, v) => {
+      map.set(k, v);
+    },
+    removeItem: (k) => {
+      map.delete(k);
+    },
+  };
+}
+
+/** `window.localStorage`, or null when the browser refuses access (e.g. storage disabled). */
+function browserStorage(): StorageLike | null {
+  try {
+    return window.localStorage;
+  } catch {
+    return null;
+  }
 }
 
 export interface App {
@@ -84,13 +132,48 @@ export function formatCursor(p: Point): string {
 export function mountApp(root: HTMLElement): App {
   const plan: FloorPlan = buildFloorPlan();
   const shell = mountAppShell(root);
+  const toast = createToast();
+  const startupMessages: { text: string; kind: 'info' | 'error' }[] = [];
+
+  const storage = browserStorage();
+  if (storage === null) {
+    startupMessages.push({ text: 'Browser storage is unavailable; plans will not be kept after this page closes.', kind: 'error' });
+  }
+  const store = createConfigStore({
+    storage: storage ?? memoryStorage(),
+    now: systemClock,
+    newId: randomConfigId,
+    plan,
+  });
+
+  // Restore the configs index and the autosaved draft (layout + active plan).
+  const index = store.listConfigs();
+  if (!index.ok) startupMessages.push({ text: index.error.message, kind: 'error' });
+  const draft = store.loadDraft();
+  let initialLayout = starterLayout(plan);
+  let initialActive: ActiveConfig | null = null;
+  let restoredName = '';
+  // A corrupt draft is left in place (and autosave paused) until the user's first edit replaces it.
+  let replaceCorruptDraft = false;
+  if (!draft.ok) {
+    replaceCorruptDraft = true;
+    startupMessages.push({ text: `${draft.error.message} Starting from the Starter layout.`, kind: 'error' });
+  } else if (draft.value !== null) {
+    initialLayout = draft.value.layout;
+    const restored = activeFromDraft(draft.value, index.ok ? index.value : null);
+    initialActive = restored.active;
+    restoredName = restored.name;
+  }
 
   let state: AppState = {
     phase: 'after',
     view: DEFAULT_VIEW,
     grid: true,
-    history: createHistory(starterLayout(plan)),
+    history: createHistory(initialLayout),
     selection: null,
+    active: initialActive,
+    configs: index.ok ? index.value : [],
+    configsError: index.ok ? null : index.error.message,
   };
   // Set when the selection was just chosen by the user, so the next render moves keyboard focus to it.
   let focusSelection = false;
@@ -180,10 +263,119 @@ export function mountApp(root: HTMLElement): App {
   editPanel.setAttribute('aria-label', 'Edit fixtures');
   editPanel.append(palette.element, props.element, issuesPanel.element);
 
+  // --- Saved configurations ------------------------------------------------------------------------------------
+
+  const refreshConfigs = (): { configs: readonly ConfigSummary[]; configsError: string | null } => {
+    const r = store.listConfigs();
+    return r.ok ? { configs: r.value, configsError: null } : { configs: state.configs, configsError: r.error.message };
+  };
+
+  let lastAutosaveError: string | null = null;
+  const autosave = createDebouncer(() => {
+    // Only committed states are saved: wait for a pending drag to end.
+    if (state.history.drag !== null) {
+      autosave.schedule();
+      return;
+    }
+    const r = store.saveDraft(draftConfig(state.history.present, state.active, systemClock()), {
+      replaceCorrupt: replaceCorruptDraft,
+    });
+    if (r.ok) {
+      replaceCorruptDraft = false;
+      lastAutosaveError = null;
+    } else if (r.error.message !== lastAutosaveError) {
+      // Report each distinct autosave failure once rather than on every edit.
+      lastAutosaveError = r.error.message;
+      toast.show(r.error.message, 'error');
+    }
+  }, AUTOSAVE_DELAY_MS);
+  // Never lose the last edit to a reload or tab close inside the debounce window.
+  window.addEventListener('pagehide', () => autosave.flush());
+
+  const saveAs = (name: string, verb: string): void => {
+    const r = store.saveConfig({ name, layout: state.history.present });
+    if (!r.ok) {
+      toast.show(r.error.message, 'error');
+      return;
+    }
+    setState({ active: { id: r.value.id, name: r.value.name }, ...refreshConfigs() });
+    toast.show(`${verb} “${r.value.name}”.`);
+  };
+
+  const configsPanel = createConfigsPanel({
+    onSave: (typed) => {
+      const p = planSave(typed, state.active);
+      if (p.kind === 'error') {
+        toast.show(p.message, 'error');
+        return;
+      }
+      if (p.kind === 'create') {
+        saveAs(p.name, 'Saved');
+        return;
+      }
+      const r = store.saveConfig({ id: p.id, name: p.name, layout: state.history.present });
+      if (!r.ok) {
+        toast.show(r.error.message, 'error');
+        return;
+      }
+      setState({ active: { id: r.value.id, name: r.value.name }, ...refreshConfigs() });
+      toast.show(`Saved “${r.value.name}”.`);
+    },
+    onSaveAs: (typed) => {
+      const p = planSaveAs(typed, state.active);
+      if (p.kind === 'error') toast.show(p.message, 'error');
+      else saveAs(p.name, 'Saved new plan');
+    },
+    onRename: (typed) => {
+      const active = state.active;
+      if (active === null) return;
+      const r = store.renameConfig(active.id, typed);
+      if (!r.ok) {
+        toast.show(r.error.message, 'error');
+        return;
+      }
+      setState({ active: { id: r.value.id, name: r.value.name }, ...refreshConfigs() });
+      toast.show(`Renamed “${active.name}” to “${r.value.name}”.`);
+    },
+    onLoad: (id) => {
+      const r = store.loadConfig(id);
+      if (!r.ok) {
+        toast.show(r.error.message, 'error');
+        setState(refreshConfigs());
+        return;
+      }
+      // Loading is an undoable edit of the After layout (it switches to After to show it).
+      const result = execute(state.history, { type: 'replace-layout', layout: r.value.layout, label: `Load ${r.value.name}` }, plan);
+      if (result.status === 'rejected') {
+        toast.show(`Could not load “${r.value.name}”: ${result.reason ?? 'invalid layout'}.`, 'error');
+        return;
+      }
+      dragHandle = null;
+      setState({
+        phase: 'after',
+        history: result.history,
+        selection: null,
+        active: { id: r.value.id, name: r.value.name },
+      });
+      toast.show(`Loaded “${r.value.name}”.`);
+    },
+    onDelete: (id) => {
+      const entry = state.configs.find((c) => c.id === id);
+      const r = store.deleteConfig(id);
+      if (!r.ok) {
+        toast.show(r.error.message, 'error');
+        return;
+      }
+      setState({ active: state.active?.id === id ? null : state.active, ...refreshConfigs() });
+      toast.show(`Deleted “${entry?.name ?? 'plan'}”. The layout is still on the plan, unsaved.`);
+    },
+  });
+
   const sideColumn = document.createElement('div');
   sideColumn.className = 'side-column';
-  sideColumn.append(editPanel, createInfoPanel(ESTIMATES));
+  sideColumn.append(editPanel, configsPanel.element, createInfoPanel(ESTIMATES));
   shell.main.append(sideColumn);
+  root.append(toast.element);
 
   const screenSize = (): ScreenSize => {
     const r = svg.getBoundingClientRect();
@@ -223,6 +415,7 @@ export function mountApp(root: HTMLElement): App {
     palette.update({ editable: after });
     props.update({ editable: after, selected: selectedObject(state) });
     issuesPanel.update({ editable: after, issues, objects: layout.objects });
+    configsPanel.update({ configs: state.configs, listError: state.configsError, active: state.active });
     // Re-rendering replaces the object elements; keep keyboard focus on the selection across renders.
     if ((hadObjectFocus || focusSelection) && after && state.selection !== null) {
       const el = svg.querySelector<SVGElement>(`[data-testid="obj-${CSS.escape(state.selection)}"]`);
@@ -232,10 +425,12 @@ export function mountApp(root: HTMLElement): App {
   };
 
   const setState = (patch: Partial<AppState>): void => {
+    const prev = state;
     state = { ...state, ...patch };
     // The selection only exists in the editable After phase and must name an existing object.
     if (state.selection !== null && selectedObject(state) === null) state = { ...state, selection: null };
     render();
+    if (state.history.present !== prev.history.present || state.active !== prev.active) autosave.schedule();
   };
 
   const userView = (view: ViewState): void => {
@@ -324,6 +519,11 @@ export function mountApp(root: HTMLElement): App {
   });
 
   render();
+  if (restoredName !== '' && state.active === null) configsPanel.setName(restoredName);
+  if (startupMessages.length > 0) {
+    const kind = startupMessages.some((m) => m.kind === 'error') ? 'error' : 'info';
+    toast.show(startupMessages.map((m) => m.text).join(' '), kind);
+  }
   new ResizeObserver(() => {
     if (autoFit) fit();
   }).observe(planArea);
