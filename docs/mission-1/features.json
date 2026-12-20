@@ -76,7 +76,7 @@
     "description": "Object model: catalog.ts (bathtub 60x30 min48, toilet 18x28 w/ clearances, counter 22 deep snapToWall green), layout.ts (PlacedObject center-based, rot 0/90/180/270, id gen), rules.ts (clampMove hard constraints: inside After bathroom, never intersect stack wall; validate soft issues: overlap, toilet-side-clearance 15in, toilet-front-clearance 21in), snap.ts (1in grid, 3in wall snap). Unit tests.",
     "skillName": "model-logic",
     "milestone": 2,
-    "status": "pending",
+    "status": "completed",
     "fulfills": [
       "VAL-FIX-005",
       "VAL-FIX-006",
@@ -86,7 +86,7 @@
     "expectedBehavior": "Model makes stack-wall overlap and out-of-room states unrepresentable via its APIs; issues computed correctly.",
     "workerSessionIds": [],
     "createdAt": "2026-12-19T23:31:49Z",
-    "updatedAt": "2026-12-19T23:31:49Z",
+    "updatedAt": "2026-12-20T00:04:31Z",
     "cancelReason": null
   },
   {

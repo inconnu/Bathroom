@@ -1,0 +1,13 @@
+{
+  "featureId": "FEAT-005",
+  "status": "completed",
+  "startedAt": "",
+  "completedAt": "2026-12-20T00:04:31Z",
+  "repoChanged": true,
+  "commitId": "1927fee957e44f1a919c281f3ab59dd84d9c2722",
+  "repoPath": "/Users/craigkelley/Projects/Bathroom",
+  "summary": "Added the pure object model in src/model. catalog.ts: tub 60x30 (min 48), toilet 18x28 (15 side / 21 front / 30 width clearances), counter 22 deep that snaps to the green wall at rot 90. layout.ts: center-based PlacedObject, Layout v1, starterLayout(plan) mapping starterFixtures 1:1, deterministic nextObjectId, immutable add/replace/remove that never accept or remove the stack id, plus isPlacedObject/isLayout structural checks. rules.ts: isPlacementValid; clampMove (exact nearest valid center inside the After bathroom and off the stack wall, otherwise rejected with the current object); clampResize (pulls back only the moved edges: catalog range, then walls, then the stack face); clampRotate; placeNew; validate (overlap, toilet-side-clearance, toilet-front-clearance as a discriminated union). snap.ts: 1in grid, 3in flush-to-wall-face snapping, snapToPreferredWall. 73 new unit tests, including a randomized 1500-case stack-wall/containment invariant. typecheck, lint and test all pass (273 tests).",
+  "needsOrchestrator": false,
+  "orchestratorNote": null,
+  "workerSessionId": null
+}

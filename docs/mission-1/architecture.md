@@ -309,3 +309,18 @@ These are recorded in `library/measurements.md`.
   equivalent), so the Starter fixtures are not drawn twice. Draw the editable objects with the shared
   `renderFixtureSymbol`.
 - The info panel (`src/ui/info.ts`) groups the estimates by constant-name prefix, using `ESTIMATE_CATEGORIES`.
+
+### Object model (FEAT-005)
+- **Clamp functions** (`clampMove`, `clampResize`, `clampRotate`, `placeNew`) return
+  `{status: 'ok'|'clamped'|'rejected', obj}`.
+  - On `rejected`, `obj` is the object's current state, or `null` for a new object.
+  - On a drag, run `snapObject` and then `clampMove`.
+  - Handles and the W/D inputs use `clampResize`.
+- **Layouts never change in place.** `addObject`, `replaceObject` and `removeObject` return a new layout. All three
+  refuse the id `stack`.
+  - `starterLayout(plan)` returns the initial After layout.
+  - Its objects keep the ids `starter-tub`, `starter-toilet` and `starter-counter`.
+  - New object ids are `<kind>-<n>`.
+- **`validate(layout, plan)`** reports `overlap`, `toilet-side-clearance` and `toilet-front-clearance`. There is at
+  most one issue per object per kind. `issueObjectIds(issues)` gives the set of objects that get `data-issue`.
+- **For M3:** `isLayout` and `invalidObjectIds` exist so imports can be checked.
