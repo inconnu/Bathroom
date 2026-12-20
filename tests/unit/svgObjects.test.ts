@@ -160,3 +160,26 @@ describe('resize handles', () => {
     expect(findAll(svg, (n) => n.attrs['data-id'] === 'stack')).toEqual([]);
   });
 });
+
+describe('issue highlight (FEAT-009)', () => {
+  const objs = starterLayout(plan).objects;
+  it('marks only flagged objects with data-issue="true"', () => {
+    const flagged = objs[0];
+    if (flagged === undefined) throw new Error('starter layout is empty');
+    const root = renderPlacedObjects(objs, { issueIds: new Set([flagged.id]) });
+    const groups = findAll(root, (n) => String(n.attrs['data-testid'] ?? '').startsWith('obj-'));
+    expect(groups).toHaveLength(objs.length);
+    for (const g of groups) {
+      const isFlagged = g.attrs['data-id'] === flagged.id;
+      expect(g.attrs['data-issue']).toBe(isFlagged ? 'true' : undefined);
+      expect(String(g.attrs.class).includes('has-issue')).toBe(isFlagged);
+    }
+  });
+
+  it('renderPlan passes issueIds through to the objects layer', () => {
+    const ids = new Set(objs.map((o) => o.id));
+    const root = renderPlan(plan, 'after', view, { grid: false, fixtures: [], objects: objs, issueIds: ids });
+    const flagged = findAll(root, (n) => n.attrs['data-issue'] === 'true');
+    expect(flagged).toHaveLength(objs.length);
+  });
+});

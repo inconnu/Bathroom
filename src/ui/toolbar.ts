@@ -1,7 +1,7 @@
 import type { Phase } from '../model/floorplan.ts';
 
 /**
- * The top toolbar: the Before/After phase toggle, zoom and grid controls plus the cursor readout. It holds no state of its own; `update` reflects
+ * The top toolbar: the Before/After phase toggle, undo/redo, zoom and grid controls plus the cursor readout. It holds no state of its own; `update` reflects
  * the app state and the callbacks report user intent back to the app.
  */
 
@@ -11,12 +11,17 @@ export interface ToolbarCallbacks {
   readonly onZoomOut: () => void;
   readonly onZoomFit: () => void;
   readonly onToggleGrid: () => void;
+  readonly onUndo: () => void;
+  readonly onRedo: () => void;
 }
 
 export interface ToolbarView {
   readonly phase: Phase;
   readonly zoomPercent: number;
   readonly grid: boolean;
+  /** Whether undo / redo have anything to do (both false in Before, which is read-only). */
+  readonly canUndo: boolean;
+  readonly canRedo: boolean;
 }
 
 export interface Toolbar {
@@ -67,6 +72,9 @@ export function createToolbar(cb: ToolbarCallbacks): Toolbar {
   zoomLevel.dataset.testid = 'zoom-level';
   zoomLevel.setAttribute('aria-label', 'Zoom level');
 
+  const undo = button('btn-undo', 'Undo', 'Undo the last edit (Ctrl/Cmd+Z)', cb.onUndo);
+  const redo = button('btn-redo', 'Redo', 'Redo the last undone edit (Shift+Ctrl/Cmd+Z)', cb.onRedo);
+
   const grid = button('grid-toggle', 'Grid', 'Show or hide the 6" / 1 ft grid', cb.onToggleGrid);
 
   const cursorLabel = document.createElement('span');
@@ -83,6 +91,7 @@ export function createToolbar(cb: ToolbarCallbacks): Toolbar {
 
   element.append(
     group('Layout phase', phaseBefore, phaseAfter),
+    group('Edit history', undo, redo),
     group('Zoom', zoomOut, zoomLevel, zoomIn, zoomFit),
     group('Display', grid),
     spacer,
@@ -96,6 +105,8 @@ export function createToolbar(cb: ToolbarCallbacks): Toolbar {
       phaseAfter.setAttribute('aria-pressed', String(view.phase === 'after'));
       zoomLevel.textContent = `${view.zoomPercent}%`;
       grid.setAttribute('aria-pressed', String(view.grid));
+      undo.disabled = !view.canUndo;
+      redo.disabled = !view.canRedo;
     },
     setCursor(text, x, y) {
       cursor.textContent = text ?? CURSOR_EMPTY;

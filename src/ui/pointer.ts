@@ -8,6 +8,8 @@
  *    one undo step. The host turns the model-space delta into a snapped proposal and clamps it via the history.
  *  - Escape during a drag cancels it (the object returns to where it was); pointercancel does the same.
  *  - arrow keys nudge the selection by 1" (Shift: 6").
+ *  - Ctrl/Cmd+Z undoes, Shift+Ctrl/Cmd+Z (or Ctrl+Y) redoes; these work with or without a selection. Undo during a
+ *    drag cancels the drag. Typing in an input keeps the browser's own text undo.
  *
  * Screen positions become inches only through the host's `toModel` (which uses render/viewport.ts).
  */
@@ -38,6 +40,28 @@ export interface ObjectInputHost {
   cancelDrag(): void;
   /** Moves the selection by `(dx, dy)` inches as one edit. */
   nudgeSelected(dx: number, dy: number): void;
+  undo(): void;
+  redo(): void;
+}
+
+export type HistoryShortcut = 'undo' | 'redo';
+
+/**
+ * The history action a key combination asks for: Ctrl/Cmd+Z undoes, Shift+Ctrl/Cmd+Z and Ctrl/Cmd+Y redo. Alt
+ * combinations are left alone.
+ */
+export function historyShortcut(e: {
+  readonly key: string;
+  readonly ctrlKey: boolean;
+  readonly metaKey: boolean;
+  readonly shiftKey: boolean;
+  readonly altKey: boolean;
+}): HistoryShortcut | null {
+  if (!(e.ctrlKey || e.metaKey) || e.altKey) return null;
+  const key = e.key.toLowerCase();
+  if (key === 'z') return e.shiftKey ? 'redo' : 'undo';
+  if (key === 'y' && !e.shiftKey) return 'redo';
+  return null;
 }
 
 /** The object id a DOM event target belongs to, if it is inside an `obj-<id>` group. */
@@ -168,7 +192,25 @@ export function attachObjectInput(svg: SVGSVGElement, host: ObjectInputHost): ()
   };
 
   const onKeyDown = (e: KeyboardEvent): void => {
-    if (e.defaultPrevented || isTypingTarget(e.target) || e.ctrlKey || e.metaKey || e.altKey) return;
+    if (e.defaultPrevented || isTypingTarget(e.target)) return;
+    const shortcut = historyShortcut(e);
+    if (shortcut !== null) {
+      if (!host.isEditable()) return;
+      e.preventDefault();
+      if (gesture !== null) {
+        // Undo during a drag cancels it (the drag was never recorded); redo waits until the drag ends.
+        if (shortcut === 'redo') return;
+        const g = gesture;
+        gesture = null;
+        releaseCapture(g.pointerId);
+        host.cancelDrag();
+        return;
+      }
+      if (shortcut === 'undo') host.undo();
+      else host.redo();
+      return;
+    }
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
     // Escape during a drag cancels the drag (and keeps the selection).
     if (e.key === 'Escape' && gesture !== null) {
       e.preventDefault();

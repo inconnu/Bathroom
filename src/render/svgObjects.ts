@@ -124,6 +124,8 @@ const NO_PAN = 'data-no-pan';
 export interface ObjectRenderState {
   /** Id of the selected object, if any. */
   readonly selectedId?: string | null;
+  /** Ids of objects with at least one soft issue (`issueObjectIds(validate(...))`); they get `data-issue="true"`. */
+  readonly issueIds?: ReadonlySet<string>;
 }
 
 function placement(cx: number, cy: number, rot: number): string {
@@ -139,6 +141,7 @@ function placement(cx: number, cy: number, rot: number): string {
 export function renderPlacedObject(obj: PlacedObject, state: ObjectRenderState = {}): SvgNode {
   const r = objectRect(obj);
   const selected = state.selectedId === obj.id;
+  const flagged = state.issueIds?.has(obj.id) === true;
   const label = KIND_LABELS[obj.kind];
   const x0 = -obj.w / 2;
   const y0 = -obj.d / 2;
@@ -146,7 +149,7 @@ export function renderPlacedObject(obj: PlacedObject, state: ObjectRenderState =
     'g',
     {
       'data-testid': `obj-${obj.id}`,
-      class: `fixture obj fixture--${obj.kind}${selected ? ' is-selected' : ''}`,
+      class: `fixture obj fixture--${obj.kind}${selected ? ' is-selected' : ''}${flagged ? ' has-issue' : ''}`,
       [NO_PAN]: 'true',
       'data-id': obj.id,
       'data-kind': obj.kind,
@@ -158,10 +161,11 @@ export function renderPlacedObject(obj: PlacedObject, state: ObjectRenderState =
       'data-x': num(r.x),
       'data-y': num(r.y),
       'data-selected': String(selected),
+      'data-issue': flagged ? 'true' : undefined,
       tabindex: 0,
       role: 'button',
       'aria-pressed': String(selected),
-      'aria-label': `${label} (${obj.id})`,
+      'aria-label': `${label} (${obj.id})${flagged ? ', has issues' : ''}`,
       transform: placement(obj.cx, obj.cy, obj.rot),
     },
     [

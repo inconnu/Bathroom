@@ -2,8 +2,10 @@
  * Bootstraps the app and owns the app state. Every state change goes through `setState`, which re-renders the plan
  * from `(plan, phase, view, grid, history.present, selection)`; the DOM is never patched ad hoc.
  *
- * The editable layout lives in `history` (history.ts) and every edit goes through `execute`. Only the After phase
- * is editable: Before draws its read-only `fixture-*` symbols and ignores every edit.
+ * The editable layout lives in `history` (history.ts) and every edit goes through `execute`; undo/redo (toolbar
+ * buttons and Ctrl/Cmd+Z, Shift+Ctrl/Cmd+Z) step through it. Soft issues are recomputed from
+ * `validate(history.present, plan)` on every render. Only the After phase is editable: Before draws its read-only
+ * `fixture-*` symbols and ignores every edit.
  */
 
 import { buildFloorPlan, ESTIMATES, type FloorPlan, type Phase } from '../model/floorplan.ts';
@@ -17,15 +19,20 @@ import {
 } from '../model/drag.ts';
 import {
   beginDrag,
+  canRedo,
+  canUndo,
   cancelDrag,
   commitDrag,
   createHistory,
   execute,
+  redo,
+  undo,
   updateDrag,
   type EditRequest,
   type History,
 } from '../model/history.ts';
 import { findObject, starterLayout, type PlacedObject } from '../model/layout.ts';
+import { issueObjectIds, validate } from '../model/rules.ts';
 import { formatFtIn, parseFtIn, roundToQuarter } from '../model/units.ts';
 import { renderInto, SVG_NS } from '../render/svgNode.ts';
 import { renderPlan } from '../render/svgPlan.ts';
@@ -41,6 +48,7 @@ import {
 } from '../render/viewport.ts';
 import { mountAppShell } from '../shell.ts';
 import { createInfoPanel } from './info.ts';
+import { createIssuesPanel } from './issues.ts';
 import { createPalette } from './palette.ts';
 import { attachObjectInput } from './pointer.ts';
 import { createPropsPanel, type PropKey } from './props.ts';
@@ -146,6 +154,15 @@ export function mountApp(root: HTMLElement): App {
     setState({ selection });
   };
 
+  /** Steps the history back or forward; the selection is kept if its object still exists (setState clears it). */
+  const stepHistory = (dir: 'undo' | 'redo'): void => {
+    if (!editable()) return;
+    const h = state.history;
+    if (h.drag === null && !(dir === 'undo' ? canUndo(h) : canRedo(h))) return;
+    dragHandle = null;
+    setState({ history: dir === 'undo' ? undo(h) : redo(h) });
+  };
+
   const palette = createPalette((kind: ObjectKind) => edit({ type: 'add', kind }, false));
   const props = createPropsPanel({
     onRotate: () => {
@@ -156,11 +173,12 @@ export function mountApp(root: HTMLElement): App {
     },
     onProp: editProp,
   });
+  const issuesPanel = createIssuesPanel((id) => select(id, true));
   const editPanel = document.createElement('aside');
   editPanel.className = 'side-panel edit-panel';
   editPanel.dataset.testid = 'edit-panel';
   editPanel.setAttribute('aria-label', 'Edit fixtures');
-  editPanel.append(palette.element, props.element);
+  editPanel.append(palette.element, props.element, issuesPanel.element);
 
   const sideColumn = document.createElement('div');
   sideColumn.className = 'side-column';
@@ -176,6 +194,8 @@ export function mountApp(root: HTMLElement): App {
     const after = state.phase === 'after';
     const active = document.activeElement;
     const hadObjectFocus = active instanceof SVGElement && svg.contains(active) && active.closest('.obj') !== null;
+    const layout = state.history.present;
+    const issues = after ? validate(layout, plan) : [];
     renderInto(
       svg,
       renderPlan(
@@ -183,13 +203,26 @@ export function mountApp(root: HTMLElement): App {
         state.phase,
         state.view,
         after
-          ? { grid: state.grid, fixtures: [], objects: state.history.present.objects, selectedId: state.selection }
+          ? {
+              grid: state.grid,
+              fixtures: [],
+              objects: layout.objects,
+              selectedId: state.selection,
+              issueIds: issueObjectIds(issues),
+            }
           : { grid: state.grid },
       ),
     );
-    toolbar.update({ phase: state.phase, zoomPercent: zoomPercent(state.view), grid: state.grid });
+    toolbar.update({
+      phase: state.phase,
+      zoomPercent: zoomPercent(state.view),
+      grid: state.grid,
+      canUndo: after && canUndo(state.history),
+      canRedo: after && canRedo(state.history),
+    });
     palette.update({ editable: after });
     props.update({ editable: after, selected: selectedObject(state) });
+    issuesPanel.update({ editable: after, issues, objects: layout.objects });
     // Re-rendering replaces the object elements; keep keyboard focus on the selection across renders.
     if ((hadObjectFocus || focusSelection) && after && state.selection !== null) {
       const el = svg.querySelector<SVGElement>(`[data-testid="obj-${CSS.escape(state.selection)}"]`);
@@ -224,6 +257,8 @@ export function mountApp(root: HTMLElement): App {
       fit();
     },
     onToggleGrid: () => setState({ grid: !state.grid }),
+    onUndo: () => stepHistory('undo'),
+    onRedo: () => stepHistory('redo'),
   });
   shell.toolbarSlot.append(toolbar.element);
 
@@ -284,6 +319,8 @@ export function mountApp(root: HTMLElement): App {
       const obj = selectedObject(state);
       if (obj !== null) edit({ type: 'move', id: obj.id, cx: obj.cx + dx, cy: obj.cy + dy }, false);
     },
+    undo: () => stepHistory('undo'),
+    redo: () => stepHistory('redo'),
   });
 
   render();

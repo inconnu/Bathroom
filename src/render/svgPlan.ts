@@ -53,6 +53,8 @@ export interface PlanRenderOptions {
   readonly objects?: readonly PlacedObject[];
   /** Id of the selected placed object. */
   readonly selectedId?: string | null;
+  /** Ids of placed objects flagged by soft issues (drawn with `data-issue="true"`). */
+  readonly issueIds?: ReadonlySet<string>;
 }
 
 /** Grid spacings: 1 ft major lines and 6" minor lines (unit definitions, not measurements). */
@@ -107,7 +109,8 @@ export function renderPlan(plan: FloorPlan, phase: Phase, view: ViewState, optio
   layers.push(h('g', { class: 'plan-walls' }, walls.map((w) => renderWall(w, phase))));
   layers.push(h('g', { class: 'plan-openings' }, openings.map((o) => renderOpening(o, plan, walls, ctx))));
   if (options.objects !== undefined) {
-    layers.push(renderPlacedObjects(options.objects, { selectedId: options.selectedId ?? null }));
+    const objectState = { selectedId: options.selectedId ?? null, issueIds: options.issueIds };
+    layers.push(renderPlacedObjects(options.objects, objectState));
   }
   layers.push(h('g', { class: 'plan-dims' }, rooms.flatMap((r) => renderRoomDims(r, ctx))));
   layers.push(renderNorthArrow(plan.bounds, ctx));

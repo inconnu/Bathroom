@@ -506,3 +506,47 @@ body {
     flex-basis: 13rem;
   }
 }
+
+/* Soft issues: flagged objects (data-issue) and the issues panel. Amber, so it never reads as the red stack wall. */
+.obj.has-issue .fixture-body {
+  fill: #fff3e0;
+  stroke: #e65100;
+  stroke-width: 2px;
+}
+
+.obj.has-issue.is-selected .fixture-body {
+  fill: #ffe0b2;
+}
+
+.issues-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.issue + .issue {
+  margin-top: 0.3rem;
+}
+
+.issue-button {
+  display: block;
+  width: 100%;
+  padding: 0.3rem 0.45rem;
+  font: inherit;
+  text-align: left;
+  color: #7a2e00;
+  background: #fff3e0;
+  border: 1px solid #ffb74d;
+  border-left: 4px solid #e65100;
+  border-radius: 3px;
+  cursor: pointer;
+}
+
+.issue-button:hover {
+  background: #ffe0b2;
+}
+
+.issue-button:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 1px;
+}
