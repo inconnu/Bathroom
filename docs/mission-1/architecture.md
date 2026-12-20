@@ -437,3 +437,14 @@ These are recorded in `library/measurements.md`.
     contradict the sealed M2 behavior.
 - **Temporary furniture drawing:** furniture currently renders as plain rectangles. FEAT-014 adds the proper plan
   symbols, the palette and the hatched zones.
+
+### Furniture UI (FEAT-014)
+- **Palette:** the `palette-furniture` group holds `add-king-bed`, `add-closet-module`, `add-couch` and `add-mirror`.
+  The buttons are disabled in Before.
+- **Symbols:** `renderFixtureSymbol` draws each furniture kind, with proportions from `SYMBOL`.
+- **Keep-clear layer:** `plan-keep-clear` is drawn hatched and ignores pointer events.
+  - Each zone's testid is its zone id. It carries `data-x/y/w/h`, `data-zone-kind`, `data-part` and `data-intruded`.
+  - While dragging, the layer has `data-mode="drag"` and shows every zone.
+  - Otherwise it has `data-mode="issues"` and shows only the blocked zones. With nothing blocked, the layer is not
+    drawn.
+  - `keepClearToShow()` and `PlanRenderOptions.keepClear` are in `svgPlan.ts`.

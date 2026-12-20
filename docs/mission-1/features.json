@@ -235,7 +235,7 @@
     "description": "Furniture palette (add-king-bed, add-closet-module, add-couch, add-mirror) with plan symbols, reuse of move/resize/rotate/delete/undo, hatched keep-clear zones shown while dragging, furniture included in save/autosave/export/import. e2e tests.",
     "skillName": "ui-feature",
     "milestone": 4,
-    "status": "pending",
+    "status": "completed",
     "fulfills": [
       "VAL-FURN-001",
       "VAL-FURN-002",
@@ -246,7 +246,7 @@
     "expectedBehavior": "Bedroom furnishing works end to end and persists.",
     "workerSessionIds": [],
     "createdAt": "2026-12-19T23:31:50Z",
-    "updatedAt": "2026-12-19T23:31:50Z",
+    "updatedAt": "2026-12-20T04:17:59Z",
     "cancelReason": null
   },
   {
