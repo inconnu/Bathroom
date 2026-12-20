@@ -324,3 +324,20 @@ These are recorded in `library/measurements.md`.
 - **`validate(layout, plan)`** reports `overlap`, `toilet-side-clearance` and `toilet-front-clearance`. There is at
   most one issue per object per kind. `issueObjectIds(issues)` gives the set of objects that get `data-issue`.
 - **For M3:** `isLayout` and `invalidObjectIds` exist so imports can be checked.
+
+### History (FEAT-006)
+- **Immutable value.** `history.ts` is `{present, undoStack, redoStack, maxDepth, drag}`. App state holds `history` and
+  renders `history.present`.
+- **`execute(history, request, plan)`** returns `{history, status: 'ok'|'clamped'|'rejected'|'noop', obj, reason?}`.
+  A `rejected` or `noop` edit adds no history entry.
+- **Requests:**
+  - add: `{type:'add', kind, at?}`
+  - move: `{type:'move', id, cx, cy}`
+  - resize: `{type:'resize', id, w, d, cx?, cy?}`
+  - rotate
+  - delete
+  - replace-layout: used for load and reset
+- **Drags:** `beginDrag`, `updateDrag`, `commitDrag` and `cancelDrag` turn one drag into one history entry.
+  - The UI runs `snapObject` before calling `updateDrag`.
+  - Undo during a drag cancels it.
+  - Redo, `execute` and `beginDrag` commit any pending drag first.

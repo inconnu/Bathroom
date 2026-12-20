@@ -94,7 +94,7 @@
     "description": "history.ts: command pattern (Add/Move/Resize/Rotate/Delete/ReplaceLayout), undo/redo stacks depth 200, redo cleared on new command, drag coalescing into one command; every command re-validated through rules.clampMove. Unit tests.",
     "skillName": "model-logic",
     "milestone": 2,
-    "status": "pending",
+    "status": "completed",
     "fulfills": [
       "VAL-HIST-001"
     ],
@@ -102,7 +102,7 @@
     "expectedBehavior": "Undo/redo restores exact prior layouts for every command type.",
     "workerSessionIds": [],
     "createdAt": "2026-12-19T23:31:49Z",
-    "updatedAt": "2026-12-19T23:31:49Z",
+    "updatedAt": "2026-12-20T00:08:03Z",
     "cancelReason": null
   },
   {
