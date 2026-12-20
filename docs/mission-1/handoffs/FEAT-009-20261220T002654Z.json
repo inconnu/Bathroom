@@ -1,0 +1,13 @@
+{
+  "featureId": "FEAT-009",
+  "status": "completed",
+  "startedAt": "",
+  "completedAt": "2026-12-20T00:26:54Z",
+  "repoChanged": true,
+  "commitId": "038855b",
+  "repoPath": "/Users/craigkelley/Projects/Bathroom",
+  "summary": "Undo/redo UI and live issues panel. Toolbar 'Edit history' group has btn-undo/btn-redo (disabled when stacks are empty and in Before). pointer.ts window key listener now handles Cmd/Ctrl+Z (undo), Shift+Cmd/Ctrl+Z and Ctrl/Cmd+Y (redo) via pure historyShortcut(), still ignoring typing targets and Alt combos; undo during a drag cancels it, redo during a drag is ignored. app.ts stepHistory keeps selection if the object still exists (setState clears it otherwise). New src/ui/issues.ts issues-panel (inside edit-panel, below props) lists one issue-<kind>-<objectId> li per issue from validate(history.present, plan) recomputed every render, with ft-in descriptions; clicking an issue selects its object. renderPlan/renderPlacedObjects accept issueIds (issueObjectIds) and set data-issue=true plus amber has-issue styling. Unit tests (issues helpers, historyShortcut, data-issue rendering) and e2e tests/e2e/history.spec.ts covering VAL-HIST-001 (buttons + keyboard, every edit type, redo cleared by new edit, Before inert) and VAL-FIX-007 (overlap, side and front clearance, live clear on fix/undo/redo). typecheck, lint, 348 unit and 30 e2e tests pass; screenshot library/screenshots/FEAT-009.png.",
+  "needsOrchestrator": false,
+  "orchestratorNote": null,
+  "workerSessionId": null
+}

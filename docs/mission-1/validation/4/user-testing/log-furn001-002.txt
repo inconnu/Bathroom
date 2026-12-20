@@ -1,0 +1,35 @@
+before disabled: [
+  'add-king-bed:true',
+  'add-closet-module:true',
+  'add-couch:true',
+  'add-mirror:true'
+]
+FURN001 add {"id":"king-bed-1","kind":"king-bed","cx":69,"cy":360,"w":76,"d":80,"rot":0,"sel":"true","issue":null} sw
+move +20E {"id":"king-bed-1","kind":"king-bed","cx":89,"cy":360,"w":76,"d":80,"rot":0,"sel":"true","issue":null} sw
+rotate {"id":"king-bed-1","kind":"king-bed","cx":89,"cy":360,"w":76,"d":80,"rot":90,"sel":"true","issue":null} sw
+resize w=70 {"id":"king-bed-1","kind":"king-bed","cx":89,"cy":360,"w":70,"d":80,"rot":90,"sel":"true","issue":null} sw
+handles [
+  'nw', 'n',  'ne',
+  'e',  'se', 's',
+  'sw', 'w'
+]
+handle-n -10 {"id":"king-bed-1","kind":"king-bed","cx":89,"cy":355,"w":80,"d":80,"rot":90,"sel":"true","issue":"true"} sw
+drag N 150 (into bathroom) {"id":"king-bed-1","kind":"king-bed","cx":88,"cy":108,"w":80,"d":80,"rot":90,"sel":"true","issue":"true"} nw
+drag E 200 (outside) {"id":"king-bed-1","kind":"king-bed","cx":97,"cy":108,"w":80,"d":80,"rot":90,"sel":"true","issue":"true"} nw
+drag N 300 (to NW bedroom?) {"id":"king-bed-1","kind":"king-bed","cx":97,"cy":40,"w":80,"d":80,"rot":90,"sel":"true","issue":"true"} nw
+type cy=214 (bathroom) {"id":"king-bed-1","kind":"king-bed","cx":97,"cy":320,"w":80,"d":80,"rot":90,"sel":"true","issue":"true"} sw
+type w=300 {"id":"king-bed-1","kind":"king-bed","cx":97,"cy":322,"w":84,"d":80,"rot":90,"sel":"true","issue":"true"} sw
+after delete undefined
+re-add {"id":"king-bed-1","kind":"king-bed","cx":69,"cy":360,"w":76,"d":80,"rot":0,"sel":"true","issue":null}
+key r {"id":"king-bed-1","kind":"king-bed","cx":69,"cy":360,"w":76,"d":80,"rot":90,"sel":"true","issue":null}
+key Delete 0
+FURN002 closet-module {"id":"closet-module-1","kind":"closet-module","cx":125,"cy":74,"w":36,"d":24,"rot":90,"sel":"true","issue":null} nw fp [ 113, 56, 137, 92 ]
+FURN002 couch {"id":"couch-1","kind":"couch","cx":69,"cy":74,"w":72,"d":34,"rot":0,"sel":"true","issue":null} nw fp [ 33, 57, 105, 91 ]
+FURN002 mirror {"id":"mirror-1","kind":"mirror","cx":66,"cy":54,"w":30,"d":2,"rot":0,"sel":"true","issue":null} nw fp [ 51, 53, 81, 55 ]
+closet drag near west wall {"id":"closet-module-1","kind":"closet-module","cx":12,"cy":54,"w":36,"d":24,"rot":90,"sel":"true","issue":null} fp [ 0, 36, 24, 72 ]
+closet drag near north wall {"id":"closet-module-1","kind":"closet-module","cx":42,"cy":18,"w":36,"d":24,"rot":90,"sel":"true","issue":"true"} fp [ 30, 0, 54, 36 ]
+second closet module {"id":"closet-module-2","kind":"closet-module","cx":125,"cy":74,"w":36,"d":24,"rot":90,"sel":"true","issue":null} nw [ 113, 56, 137, 92 ]
+issues [
+  `issue-blocks-window-closet-module-1 | Closet module (closet-module-1) blocks the north window (keep 3'0" clear in front)`
+]
+errors []

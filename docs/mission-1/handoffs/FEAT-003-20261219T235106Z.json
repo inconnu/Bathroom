@@ -1,0 +1,13 @@
+{
+  "featureId": "FEAT-003",
+  "status": "completed",
+  "startedAt": "",
+  "completedAt": "2026-12-19T23:51:06Z",
+  "repoChanged": true,
+  "commitId": "26d3321",
+  "repoPath": "/Users/craigkelley/Projects/Bathroom",
+  "summary": "Implemented the SVG plan renderer and viewport. render/viewport.ts holds the inch<->px transform (the only pixel values: zoom 25-800%, zoom about a point, pan, fitView, constant on-screen annotation sizes). render/svgNode.ts is a small virtual SVG tree, so render/svgPlan.ts renderPlan(plan, phase, view, {grid}) is pure and unit-tested in node. It draws rooms with labels (room-<id>), the 6in/1ft grid (plan-grid), walls (wall-<id> with data-x/y/w/h; stack has data-immutable and is red in After; the green wall is green in After), openings (opening-<id>: windows, door leaves and swing arcs, barn-door panels and tracks on the bedroom side, stair run), dimension callouts (dim-<room>-width/depth for the NW/SW bedrooms, hallway and bathroom) and a north arrow. The ui/app.ts state is {phase (default after), view, grid}, and ui/toolbar.ts adds zoom-in/out/fit, zoom-level, grid-toggle (aria-pressed) and cursor-readout (ft-in text plus data-x/data-y in inches). ui/viewportInput.ts handles wheel zoom, drag-to-pan on empty space, Space+drag, and the readout. typecheck, lint, 188 unit tests and 8 e2e tests pass. Screenshot at docs/mission-1/library/screenshots/FEAT-003.png.",
+  "needsOrchestrator": false,
+  "orchestratorNote": null,
+  "workerSessionId": null
+}

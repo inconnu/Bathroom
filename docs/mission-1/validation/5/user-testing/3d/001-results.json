@@ -1,0 +1,174 @@
+{
+ "objs2d": [
+  {
+   "id": "starter-tub",
+   "kind": "bathtub",
+   "cx": 15,
+   "cy": 214,
+   "w": 60,
+   "d": 30,
+   "rot": 90,
+   "sel": "false"
+  },
+  {
+   "id": "starter-toilet",
+   "kind": "toilet",
+   "cx": 46,
+   "cy": 198,
+   "w": 18,
+   "d": 28,
+   "rot": 0,
+   "sel": "true"
+  },
+  {
+   "id": "starter-counter",
+   "kind": "counter",
+   "cx": 84,
+   "cy": 214,
+   "w": 108,
+   "d": 22,
+   "rot": 90,
+   "sel": "false"
+  },
+  {
+   "id": "king-bed-1",
+   "kind": "king-bed",
+   "cx": 69,
+   "cy": 360,
+   "w": 76,
+   "d": 80,
+   "rot": 0,
+   "sel": "false"
+  }
+ ],
+ "cv3d": {
+  "engine": "three.js r187",
+  "testid": "three-canvas",
+  "meshCount": "39",
+  "wallMeshCount": "34",
+  "objectMeshCount": "4",
+  "phase": "after",
+  "cameraMode": "orbit",
+  "camera": "278,505,509",
+  "cameraYaw": "18"
+ },
+ "red_orbit": {
+  "n": 6656,
+  "bbox": [
+   466,
+   301,
+   1372,
+   899
+  ]
+ },
+ "threeVisible": true,
+ "planVisible": false,
+ "camTop": {
+  "engine": "three.js r187",
+  "testid": "three-canvas",
+  "meshCount": "39",
+  "wallMeshCount": "34",
+  "objectMeshCount": "4",
+  "phase": "after",
+  "cameraMode": "orbit",
+  "camera": "97,220,616",
+  "cameraYaw": "0"
+ },
+ "red_top": {
+  "n": 1925,
+  "bbox": [
+   454,
+   340,
+   1372,
+   899
+  ]
+ },
+ "camLow": {
+  "engine": "three.js r187",
+  "testid": "three-canvas",
+  "meshCount": "39",
+  "wallMeshCount": "34",
+  "objectMeshCount": "4",
+  "phase": "after",
+  "cameraMode": "orbit",
+  "camera": "-226,708,59",
+  "cameraYaw": "-33"
+ },
+ "cvBefore": {
+  "engine": "three.js r187",
+  "testid": "three-canvas",
+  "meshCount": "47",
+  "wallMeshCount": "43",
+  "objectMeshCount": "3",
+  "phase": "before",
+  "cameraMode": "orbit",
+  "camera": "-226,708,59",
+  "cameraYaw": "-33"
+ },
+ "red_before": {
+  "n": 1289,
+  "bbox": [
+   418,
+   413,
+   1349,
+   899
+  ]
+ },
+ "cvAfterAgain": {
+  "engine": "three.js r187",
+  "testid": "three-canvas",
+  "meshCount": "39",
+  "wallMeshCount": "34",
+  "objectMeshCount": "4",
+  "phase": "after",
+  "cameraMode": "orbit",
+  "camera": "-226,708,59",
+  "cameraYaw": "-33"
+ },
+ "planVisible2": true,
+ "threeVisible2": false,
+ "objs2dAfter": [
+  {
+   "id": "starter-tub",
+   "kind": "bathtub",
+   "cx": 15,
+   "cy": 214,
+   "w": 60,
+   "d": 30,
+   "rot": 90,
+   "sel": "false"
+  },
+  {
+   "id": "starter-toilet",
+   "kind": "toilet",
+   "cx": 46,
+   "cy": 198,
+   "w": 18,
+   "d": 28,
+   "rot": 0,
+   "sel": "false"
+  },
+  {
+   "id": "starter-counter",
+   "kind": "counter",
+   "cx": 84,
+   "cy": 214,
+   "w": 108,
+   "d": 22,
+   "rot": 90,
+   "sel": "false"
+  },
+  {
+   "id": "king-bed-1",
+   "kind": "king-bed",
+   "cx": 69,
+   "cy": 360,
+   "w": 76,
+   "d": 80,
+   "rot": 0,
+   "sel": "false"
+  }
+ ],
+ "sameLayout": false,
+ "errors": []
+}

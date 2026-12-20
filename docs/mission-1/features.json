@@ -1,0 +1,285 @@
+[
+  {
+    "id": "FEAT-001",
+    "description": "Scaffold Vite + strict TypeScript app with ESLint, Vitest and Playwright; scripts dev/build/preview/typecheck/lint/test/test:e2e; ports 5317/5318 strictPort; app shell + smoke tests; README run instructions.",
+    "skillName": "scaffold",
+    "milestone": 1,
+    "status": "completed",
+    "fulfills": [
+      "VAL-QUAL-001"
+    ],
+    "preconditions": "Empty repo except docs/.",
+    "expectedBehavior": "All services.yaml commands pass; preview serves app shell on 5318.",
+    "workerSessionIds": [],
+    "createdAt": "2026-12-19T23:31:49Z",
+    "updatedAt": "2026-12-19T23:35:30Z",
+    "cancelReason": null
+  },
+  {
+    "id": "FEAT-002",
+    "description": "Model core: src/model/units.ts (formatFtIn/parseFtIn, 1/4in rounding), geometry.ts (Rect, overlap/contains, rotateFootprint), floorplan.ts (all Reference Geometry constants with source comments, walls/openings/rooms per phase incl. immutable stack wall, Before fixtures, After Starter layout, list of ESTIMATE constants). Exhaustive unit tests.",
+    "skillName": "model-logic",
+    "milestone": 1,
+    "status": "completed",
+    "fulfills": [
+      "VAL-PLAN-002",
+      "VAL-PLAN-005",
+      "VAL-VIEW-003"
+    ],
+    "preconditions": "FEAT-001 complete.",
+    "expectedBehavior": "buildFloorPlan() returns phase-specific geometry matching architecture.md tables; tests assert room sizes 148x137, 159x137, 124x38, before bath 60x95, stack wall x0-48 y180-184.",
+    "workerSessionIds": [],
+    "createdAt": "2026-12-19T23:31:49Z",
+    "updatedAt": "2026-12-19T23:43:04Z",
+    "cancelReason": null
+  },
+  {
+    "id": "FEAT-003",
+    "description": "SVG plan renderer + viewport: render/viewport.ts (inch<->px, zoom 25-800%, pan, fit), render/svgPlan.ts (walls, windows, doors with swings, stair, room labels, dimension callouts, north arrow, toggleable grid), cursor ft-in readout; toolbar zoom/grid buttons; e2e tests.",
+    "skillName": "ui-feature",
+    "milestone": 1,
+    "status": "completed",
+    "fulfills": [
+      "VAL-PLAN-001",
+      "VAL-PLAN-003",
+      "VAL-PLAN-004"
+    ],
+    "preconditions": "FEAT-002 complete.",
+    "expectedBehavior": "Plan renders with correct testids and dimension labels; zoom/pan/grid/cursor readout work.",
+    "workerSessionIds": [],
+    "createdAt": "2026-12-19T23:31:49Z",
+    "updatedAt": "2026-12-19T23:51:06Z",
+    "cancelReason": null
+  },
+  {
+    "id": "FEAT-004",
+    "description": "Before/After toggle (phase-before/phase-after, default after): Before shows closets, original bath walls, east door, original fixtures; After shows enlarged bath, barn doors + tracks on bedroom side, walled-in east door, red stack wall, green vanity wall. Info panel listing ESTIMATE constants and +/-5% caveat. e2e tests.",
+    "skillName": "ui-feature",
+    "milestone": 1,
+    "status": "completed",
+    "fulfills": [
+      "VAL-VIEW-001",
+      "VAL-VIEW-002",
+      "VAL-VIEW-003",
+      "VAL-VIEW-004",
+      "VAL-QUAL-001"
+    ],
+    "preconditions": "FEAT-003 complete.",
+    "expectedBehavior": "Both phases render per architecture.md; full M1 command suite green.",
+    "workerSessionIds": [],
+    "createdAt": "2026-12-19T23:31:49Z",
+    "updatedAt": "2026-12-19T23:54:34Z",
+    "cancelReason": null
+  },
+  {
+    "id": "FEAT-005",
+    "description": "Object model: catalog.ts (bathtub 60x30 min48, toilet 18x28 w/ clearances, counter 22 deep snapToWall green), layout.ts (PlacedObject center-based, rot 0/90/180/270, id gen), rules.ts (clampMove hard constraints: inside After bathroom, never intersect stack wall; validate soft issues: overlap, toilet-side-clearance 15in, toilet-front-clearance 21in), snap.ts (1in grid, 3in wall snap). Unit tests.",
+    "skillName": "model-logic",
+    "milestone": 2,
+    "status": "completed",
+    "fulfills": [
+      "VAL-FIX-005",
+      "VAL-FIX-006",
+      "VAL-FIX-007"
+    ],
+    "preconditions": "FEAT-002 complete.",
+    "expectedBehavior": "Model makes stack-wall overlap and out-of-room states unrepresentable via its APIs; issues computed correctly.",
+    "workerSessionIds": [],
+    "createdAt": "2026-12-19T23:31:49Z",
+    "updatedAt": "2026-12-20T00:04:31Z",
+    "cancelReason": null
+  },
+  {
+    "id": "FEAT-006",
+    "description": "history.ts: command pattern (Add/Move/Resize/Rotate/Delete/ReplaceLayout), undo/redo stacks depth 200, redo cleared on new command, drag coalescing into one command; every command re-validated through rules.clampMove. Unit tests.",
+    "skillName": "model-logic",
+    "milestone": 2,
+    "status": "completed",
+    "fulfills": [
+      "VAL-HIST-001"
+    ],
+    "preconditions": "FEAT-005 complete.",
+    "expectedBehavior": "Undo/redo restores exact prior layouts for every command type.",
+    "workerSessionIds": [],
+    "createdAt": "2026-12-19T23:31:49Z",
+    "updatedAt": "2026-12-20T00:08:03Z",
+    "cancelReason": null
+  },
+  {
+    "id": "FEAT-007",
+    "description": "Fixture palette (add-bathtub/add-toilet/add-counter), render/svgObjects.ts symbols with obj-<id> data-* hooks, selection (click/Tab), rotate (btn-rotate/R), delete (btn-delete/Delete), props panel showing W/D/cx/cy; Before phase fully read-only with palette disabled. e2e tests.",
+    "skillName": "ui-feature",
+    "milestone": 2,
+    "status": "completed",
+    "fulfills": [
+      "VAL-FIX-001",
+      "VAL-FIX-004",
+      "VAL-FIX-008"
+    ],
+    "preconditions": "FEAT-004, FEAT-006 complete.",
+    "expectedBehavior": "Fixtures can be added, selected, rotated and deleted in After only.",
+    "workerSessionIds": [],
+    "createdAt": "2026-12-19T23:31:49Z",
+    "updatedAt": "2026-12-20T00:13:57Z",
+    "cancelReason": null
+  },
+  {
+    "id": "FEAT-008",
+    "description": "Pointer/keyboard editing in ui/pointer.ts: drag-move with 1in and wall snapping, arrow nudge 1in / Shift 6in, resize handles (8) and numeric prop inputs accepting ft-in, all clamped via rules.clampMove; stack wall non-selectable/no handles. e2e tests including attempts to overlap stack wall and leave the bathroom.",
+    "skillName": "ui-feature",
+    "milestone": 2,
+    "status": "completed",
+    "fulfills": [
+      "VAL-FIX-002",
+      "VAL-FIX-003",
+      "VAL-FIX-005",
+      "VAL-FIX-006"
+    ],
+    "preconditions": "FEAT-007 complete.",
+    "expectedBehavior": "Move/resize behave per contract; impossible states never occur.",
+    "workerSessionIds": [],
+    "createdAt": "2026-12-19T23:31:50Z",
+    "updatedAt": "2026-12-20T00:21:15Z",
+    "cancelReason": null
+  },
+  {
+    "id": "FEAT-009",
+    "description": "Undo/redo UI (btn-undo/btn-redo, Cmd/Ctrl+Z, Shift+Cmd/Ctrl+Z) wired to history; issues-panel listing issue-<kind>-<id> and data-issue highlight on offending objects, updating live. e2e tests.",
+    "skillName": "ui-feature",
+    "milestone": 2,
+    "status": "completed",
+    "fulfills": [
+      "VAL-HIST-001",
+      "VAL-FIX-007"
+    ],
+    "preconditions": "FEAT-008 complete.",
+    "expectedBehavior": "Every edit is undoable/redoable from the UI; soft issues visible and clear when fixed.",
+    "workerSessionIds": [],
+    "createdAt": "2026-12-19T23:31:50Z",
+    "updatedAt": "2026-12-20T00:26:54Z",
+    "cancelReason": null
+  },
+  {
+    "id": "FEAT-010",
+    "description": "store/schema.ts (SavedConfig schemaVersion 1, validateConfig incl. rules check rejecting stack-wall overlap/out-of-room, migrate) and store/localStore.ts (StorageLike-injected CRUD for bathroom-planner:draft, :configs index, :config:<id>; quota/parse errors surfaced not swallowed). Unit tests with in-memory storage.",
+    "skillName": "model-logic",
+    "milestone": 3,
+    "status": "completed",
+    "fulfills": [
+      "VAL-STORE-005",
+      "VAL-CROSS-002"
+    ],
+    "preconditions": "FEAT-006 complete.",
+    "expectedBehavior": "Round-trip save/load is lossless; invalid/corrupt data reported and never overwrites good data.",
+    "workerSessionIds": [],
+    "createdAt": "2026-12-19T23:31:50Z",
+    "updatedAt": "2026-12-20T00:37:50Z",
+    "cancelReason": null
+  },
+  {
+    "id": "FEAT-011",
+    "description": "Configurations panel: config-name, btn-save, btn-save-as, config-list with config-item-<id>, load on click, btn-rename, btn-delete-config with confirm, debounced 500ms autosave of draft + restore on reload (incl. active config name), toast messages. e2e tests.",
+    "skillName": "ui-feature",
+    "milestone": 3,
+    "status": "completed",
+    "fulfills": [
+      "VAL-STORE-001",
+      "VAL-STORE-002",
+      "VAL-STORE-003",
+      "VAL-QUAL-002"
+    ],
+    "preconditions": "FEAT-009, FEAT-010 complete.",
+    "expectedBehavior": "Named configs and autosave work across reloads; no console errors or network requests.",
+    "workerSessionIds": [],
+    "createdAt": "2026-12-19T23:31:50Z",
+    "updatedAt": "2026-12-20T00:44:16Z",
+    "cancelReason": null
+  },
+  {
+    "id": "FEAT-012",
+    "description": "Export (download <name>.bathroom-plan.json) and import (input-import, validate+migrate, new id, error toast on bad files) plus e2e coverage of the cross-area flows VAL-CROSS-001 and VAL-CROSS-002 end to end.",
+    "skillName": "ui-feature",
+    "milestone": 3,
+    "status": "completed",
+    "fulfills": [
+      "VAL-STORE-004",
+      "VAL-STORE-005",
+      "VAL-CROSS-001",
+      "VAL-CROSS-002"
+    ],
+    "preconditions": "FEAT-011 complete.",
+    "expectedBehavior": "Export/import round-trips; crafted bad files rejected; cross flows pass.",
+    "workerSessionIds": [],
+    "createdAt": "2026-12-19T23:31:50Z",
+    "updatedAt": "2026-12-20T00:49:43Z",
+    "cancelReason": null
+  },
+  {
+    "id": "FEAT-013",
+    "description": "Extend catalog with furniture (king-bed 76x80 SW default, closet-module 36x24 snapToWall, couch 72x34, mirror 30x2) with allowedRooms; generalize clampMove containment per kind; add keep-clear zones (36in in front of NW north window, barn-door slide paths + openings) producing blocks-window / blocks-barn-door issues. Unit tests.",
+    "skillName": "model-logic",
+    "milestone": 4,
+    "status": "completed",
+    "fulfills": [
+      "VAL-FURN-003"
+    ],
+    "preconditions": "Milestone 3 sealed.",
+    "expectedBehavior": "Furniture obeys room containment; keep-clear issues computed.",
+    "workerSessionIds": [],
+    "createdAt": "2026-12-19T23:31:50Z",
+    "updatedAt": "2026-12-20T01:02:58Z",
+    "cancelReason": null
+  },
+  {
+    "id": "FEAT-014",
+    "description": "Furniture palette (add-king-bed, add-closet-module, add-couch, add-mirror) with plan symbols, reuse of move/resize/rotate/delete/undo, hatched keep-clear zones shown while dragging, furniture included in save/autosave/export/import. e2e tests.",
+    "skillName": "ui-feature",
+    "milestone": 4,
+    "status": "completed",
+    "fulfills": [
+      "VAL-FURN-001",
+      "VAL-FURN-002",
+      "VAL-FURN-003",
+      "VAL-FURN-004"
+    ],
+    "preconditions": "FEAT-013 complete.",
+    "expectedBehavior": "Bedroom furnishing works end to end and persists.",
+    "workerSessionIds": [],
+    "createdAt": "2026-12-19T23:31:50Z",
+    "updatedAt": "2026-12-20T04:17:59Z",
+    "cancelReason": null
+  },
+  {
+    "id": "FEAT-015",
+    "description": "Lazy-loaded Three.js scene builder (src/three/scene.ts) from (plan, phase, layout): 120in walls with door/window openings, red stack wall, object boxes with catalog heights; mode-2d/mode-3d toggle, three-canvas with data-mesh-count, orbit controls, proper disposal. Tests.",
+    "skillName": "three-view",
+    "milestone": 5,
+    "status": "completed",
+    "fulfills": [
+      "VAL-3D-001",
+      "VAL-3D-003"
+    ],
+    "preconditions": "Milestone 4 sealed (or 3 if M4 dropped).",
+    "expectedBehavior": "3D view mirrors the plan; Three.js code-split out of the initial bundle.",
+    "workerSessionIds": [],
+    "createdAt": "2026-12-19T23:31:50Z",
+    "updatedAt": "2026-12-20T04:30:48Z",
+    "cancelReason": null
+  },
+  {
+    "id": "FEAT-016",
+    "description": "First-person walk mode (walk-toggle): PointerLock + WASD, 64in eye height, 9in-radius collision against current-phase wall rects (unit-tested helper), barn-door openings passable; exit back to orbit. e2e tests with scripted movement.",
+    "skillName": "three-view",
+    "milestone": 5,
+    "status": "completed",
+    "fulfills": [
+      "VAL-3D-002"
+    ],
+    "preconditions": "FEAT-015 complete.",
+    "expectedBehavior": "User can walk through the remodeled floor without passing through walls.",
+    "workerSessionIds": [],
+    "createdAt": "2026-12-19T23:31:50Z",
+    "updatedAt": "2026-12-20T04:38:15Z",
+    "cancelReason": null
+  }
+]

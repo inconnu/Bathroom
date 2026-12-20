@@ -1,0 +1,13 @@
+{
+  "featureId": "FEAT-015",
+  "status": "completed",
+  "startedAt": "",
+  "completedAt": "2026-12-20T04:30:48Z",
+  "repoChanged": true,
+  "commitId": "0530698",
+  "repoPath": "/Users/craigkelley/Projects/Bathroom",
+  "summary": "Added three ^0.187 (only runtime dep) and @types/three. A pure scene model (src/three/sceneModel.ts, no Three.js) builds a floor slab, walls 120in tall split around each phase's openings (doors/barn/stair to OPENING_DOOR_HEAD 80, windows OPENING_WINDOW_SILL 30 to OPENING_WINDOW_HEAD 80, new ESTIMATE constants in floorplan.ts + info panel), and object blocks with new catalog heights (tub 20, toilet 30, counter 36, bed 24, closet module 84, couch 34, mirror 72). The stack wall is red and the green wall green. src/three/view.ts (lazy dynamic import on first mode-3d) renders one mesh per box with hemisphere and directional lights, renders on demand, shows a three-status fallback message if WebGL2 is missing, and disposes geometry, materials, controls and the GL context on return to 2D. src/three/controls.ts wraps OrbitControls behind a ViewControls interface with a setCameraMode hook for FEAT-016 walk mode. Toolbar has mode-2d/mode-3d. In 3D, editing (palette, props, undo, keys) is disabled; layout and selection are kept. three-canvas carries data-mesh-count, data-wall-mesh-count, data-object-mesh-count, data-phase, data-camera-mode, data-camera. Tests: 490 unit and 76 e2e (8 new in three.spec.ts) pass; typecheck and lint are clean. Build: index 84.80 kB (28.53 gzip) with no Three.js; view chunk 554.21 kB (136.40 gzip).",
+  "needsOrchestrator": false,
+  "orchestratorNote": null,
+  "workerSessionId": null
+}

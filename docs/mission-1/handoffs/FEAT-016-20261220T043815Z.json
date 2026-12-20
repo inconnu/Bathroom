@@ -1,0 +1,13 @@
+{
+  "featureId": "FEAT-016",
+  "status": "completed",
+  "startedAt": "",
+  "completedAt": "2026-12-20T04:38:15Z",
+  "repoChanged": true,
+  "commitId": "028bcd6",
+  "repoPath": "/Users/craigkelley/Projects/Bathroom",
+  "summary": "Added first-person walk mode to the 3D view. Pure module src/three/walk.ts (no Three.js) holds EYE_HEIGHT 64, WALK_RADIUS 9, walkObstacles (current-phase walls split via sceneModel wallBoxes around door and barn-door openings only; windows and stair stay solid; objects optional and off by default), moveCircle (substepped axis-separated sweep with bisection to contact, slides along walls, no tunnelling), walkDelta/stepWalk/applyLook and walkStart (SW bedroom at the south barn-door centre line, facing north). controls.ts createWalkControls: WASD/arrows by KeyboardEvent.code, Shift runs, click requests pointer lock with drag-to-look fallback, Escape or lost lock exits to orbit. view.ts setCameraMode swaps controls, using MountOptions.walkWorld/onCameraMode; canvas exposes data-camera (x,y,64) and new data-camera-yaw. Toolbar walk-toggle (View group) is enabled only once the 3D view is mounted, with aria-pressed; returning to 2D resets to orbit. Tests: 21 unit tests (tests/unit/walk.test.ts) and 5 e2e (tests/e2e/walk.spec.ts) for scripted moves through both barn doors, walls blocking in Before and at the exterior walls, drag-look and exit. typecheck, lint, 511 unit and 81 e2e all pass; the initial chunk still has no Three.js. Notes in library/walk-mode.md.",
+  "needsOrchestrator": false,
+  "orchestratorNote": null,
+  "workerSessionId": null
+}

@@ -1,0 +1,362 @@
+{
+ "initial": [
+  {
+   "id": "starter-counter",
+   "kind": "counter",
+   "cx": 84,
+   "cy": 214,
+   "w": 108,
+   "d": 22,
+   "rot": 90,
+   "issue": null
+  },
+  {
+   "id": "starter-toilet",
+   "kind": "toilet",
+   "cx": 46,
+   "cy": 198,
+   "w": 18,
+   "d": 28,
+   "rot": 0,
+   "issue": null
+  },
+  {
+   "id": "starter-tub",
+   "kind": "bathtub",
+   "cx": 15,
+   "cy": 214,
+   "w": 60,
+   "d": 30,
+   "rot": 90,
+   "issue": null
+  }
+ ],
+ "initialItems": [],
+ "toolbarTestids": [
+  "config-name",
+  "btn-save",
+  "btn-save-as",
+  "btn-rename",
+  "btn-delete-config",
+  "confirm-delete",
+  "btn-confirm-delete",
+  "btn-cancel-delete",
+  "btn-export",
+  "input-import",
+  "configs-status",
+  "config-list"
+ ],
+ "afterMove": [
+  {
+   "id": "starter-counter",
+   "kind": "counter",
+   "cx": 84,
+   "cy": 214,
+   "w": 108,
+   "d": 22,
+   "rot": 90,
+   "issue": null
+  },
+  {
+   "id": "starter-toilet",
+   "kind": "toilet",
+   "cx": 46,
+   "cy": 204,
+   "w": 18,
+   "d": 28,
+   "rot": 0,
+   "issue": null
+  },
+  {
+   "id": "starter-tub",
+   "kind": "bathtub",
+   "cx": 15,
+   "cy": 214,
+   "w": 60,
+   "d": 30,
+   "rot": 90,
+   "issue": null
+  }
+ ],
+ "toastSave": {
+  "hidden": false,
+  "kind": "info",
+  "text": "Saved “Plan One”."
+ },
+ "items1": [
+  {
+   "id": "687b0313-a2f4-4e6b-a961-5f433a5a9b40",
+   "name": "Plan One",
+   "active": "true"
+  }
+ ],
+ "ls1": {
+  "bathroom-planner:config:687b0313-a2f4-4e6b-a961-5f433a5a9b40": "{\"schemaVersion\":1,\"id\":\"687b0313-a2f4-4e6b-a961-5f433a5a9b40\",\"name\":\"Plan One\",\"createdAt\":\"2026-12-20T00:51:31.003Z\",\"updatedAt\":\"2026-12-20T00:51:31.003Z\",\"layout\":{\"schemaVersion\":1,\"objects\":[{\"id\":\"starter-tub\",\"kind\":\"bathtub\",\"cx\":15,\"cy\":214,\"w\":60,\"d\":30,\"rot\":90},{\"id\":\"starter-toilet\",\"kind\":\"toilet\",\"cx\":46,\"cy\":204,\"w\":18,\"d\":28,\"rot\":0},{\"id\":\"starter-counter\",\"kind\":\"counter\",\"cx\":84,\"cy\":214,\"w\":108,\"d\":22,\"rot\":90}]}}",
+  "bathroom-planner:configs": "[{\"id\":\"687b0313-a2f4-4e6b-a961-5f433a5a9b40\",\"name\":\"Plan One\",\"updatedAt\":\"2026-12-20T00:51:31.003Z\"}]"
+ },
+ "edited": [
+  {
+   "id": "starter-toilet",
+   "kind": "toilet",
+   "cx": 46,
+   "cy": 204,
+   "w": 18,
+   "d": 28,
+   "rot": 0,
+   "issue": "true"
+  },
+  {
+   "id": "starter-tub",
+   "kind": "bathtub",
+   "cx": 30,
+   "cy": 214,
+   "w": 60,
+   "d": 30,
+   "rot": 180,
+   "issue": "true"
+  }
+ ],
+ "loaded": [
+  {
+   "id": "starter-counter",
+   "kind": "counter",
+   "cx": 84,
+   "cy": 214,
+   "w": 108,
+   "d": 22,
+   "rot": 90,
+   "issue": null
+  },
+  {
+   "id": "starter-toilet",
+   "kind": "toilet",
+   "cx": 46,
+   "cy": 204,
+   "w": 18,
+   "d": 28,
+   "rot": 0,
+   "issue": null
+  },
+  {
+   "id": "starter-tub",
+   "kind": "bathtub",
+   "cx": 15,
+   "cy": 214,
+   "w": 60,
+   "d": 30,
+   "rot": 90,
+   "issue": null
+  }
+ ],
+ "loadedEqual": true,
+ "phaseAfterLoad": "after",
+ "toastSaveAs": {
+  "hidden": false,
+  "kind": "info",
+  "text": "Saved new plan “Plan One (copy)”."
+ },
+ "items2": [
+  {
+   "id": "687b0313-a2f4-4e6b-a961-5f433a5a9b40",
+   "name": "Plan One",
+   "active": "false"
+  },
+  {
+   "id": "3004f9ca-07bf-46c9-afd1-d893d0948e89",
+   "name": "Plan One (copy)",
+   "active": "true"
+  }
+ ],
+ "ls2": {
+  "bathroom-planner:config:3004f9ca-07bf-46c9-afd1-d893d0948e89": "{\"schemaVersion\":1,\"id\":\"3004f9ca-07bf-46c9-afd1-d893d0948e89\",\"name\":\"Plan One (copy)\",\"createdAt\":\"2026-12-20T00:51:31.769Z\",\"updatedAt\":\"2026-12-20T00:51:31.769Z\",\"layout\":{\"schemaVersion\":1,\"objects\":[{\"id\":\"starter-tub\",\"kind\":\"bathtub\",\"cx\":15,\"cy\":214,\"w\":60,\"d\":30,\"rot\":90},{\"id\":\"starter-toilet\",\"kind\":\"toilet\",\"cx\":46,\"cy\":204,\"w\":18,\"d\":28,\"rot\":0},{\"id\":\"starter-counter\",\"kind\":\"counter\",\"cx\":84,\"cy\":214,\"w\":108,\"d\":22,\"rot\":90}]}}",
+  "bathroom-planner:config:687b0313-a2f4-4e6b-a961-5f433a5a9b40": "{\"schemaVersion\":1,\"id\":\"687b0313-a2f4-4e6b-a961-5f433a5a9b40\",\"name\":\"Plan One\",\"createdAt\":\"2026-12-20T00:51:31.003Z\",\"updatedAt\":\"2026-12-20T00:51:31.003Z\",\"layout\":{\"schemaVersion\":1,\"objects\":[{\"id\":\"starter-tub\",\"kind\":\"bathtub\",\"cx\":15,\"cy\":214,\"w\":60,\"d\":30,\"rot\":90},{\"id\":\"starter-toilet\",\"kind\":\"toilet\",\"cx\":46,\"cy\":204,\"w\":18,\"d\":28,\"rot\":0},{\"id\":\"starter-counter\",\"kind\":\"counter\",\"cx\":84,\"cy\":214,\"w\":108,\"d\":22,\"rot\":90}]}}",
+  "bathroom-planner:configs": "[{\"id\":\"687b0313-a2f4-4e6b-a961-5f433a5a9b40\",\"name\":\"Plan One\",\"updatedAt\":\"2026-12-20T00:51:31.003Z\"},{\"id\":\"3004f9ca-07bf-46c9-afd1-d893d0948e89\",\"name\":\"Plan One (copy)\",\"updatedAt\":\"2026-12-20T00:51:31.769Z\"}]"
+ },
+ "cfg1Unchanged": true,
+ "toastRename": {
+  "hidden": false,
+  "kind": "info",
+  "text": "Renamed “Plan One (copy)” to “Renamed Copy”."
+ },
+ "items3": [
+  {
+   "id": "687b0313-a2f4-4e6b-a961-5f433a5a9b40",
+   "name": "Plan One",
+   "active": "false"
+  },
+  {
+   "id": "3004f9ca-07bf-46c9-afd1-d893d0948e89",
+   "name": "Renamed Copy",
+   "active": "true"
+  }
+ ],
+ "ls3": {
+  "bathroom-planner:config:3004f9ca-07bf-46c9-afd1-d893d0948e89": "{\"schemaVersion\":1,\"id\":\"3004f9ca-07bf-46c9-afd1-d893d0948e89\",\"name\":\"Renamed Copy\",\"createdAt\":\"2026-12-20T00:51:31.769Z\",\"updatedAt\":\"2026-12-20T00:51:31.903Z\",\"layout\":{\"schemaVersion\":1,\"objects\":[{\"id\":\"starter-tub\",\"kind\":\"bathtub\",\"cx\":15,\"cy\":214,\"w\":60,\"d\":30,\"rot\":90},{\"id\":\"starter-toilet\",\"kind\":\"toilet\",\"cx\":46,\"cy\":204,\"w\":18,\"d\":28,\"rot\":0},{\"id\":\"starter-counter\",\"kind\":\"counter\",\"cx\":84,\"cy\":214,\"w\":108,\"d\":22,\"rot\":90}]}}",
+  "bathroom-planner:config:687b0313-a2f4-4e6b-a961-5f433a5a9b40": "{\"schemaVersion\":1,\"id\":\"687b0313-a2f4-4e6b-a961-5f433a5a9b40\",\"name\":\"Plan One\",\"createdAt\":\"2026-12-20T00:51:31.003Z\",\"updatedAt\":\"2026-12-20T00:51:31.003Z\",\"layout\":{\"schemaVersion\":1,\"objects\":[{\"id\":\"starter-tub\",\"kind\":\"bathtub\",\"cx\":15,\"cy\":214,\"w\":60,\"d\":30,\"rot\":90},{\"id\":\"starter-toilet\",\"kind\":\"toilet\",\"cx\":46,\"cy\":204,\"w\":18,\"d\":28,\"rot\":0},{\"id\":\"starter-counter\",\"kind\":\"counter\",\"cx\":84,\"cy\":214,\"w\":108,\"d\":22,\"rot\":90}]}}",
+  "bathroom-planner:configs": "[{\"id\":\"687b0313-a2f4-4e6b-a961-5f433a5a9b40\",\"name\":\"Plan One\",\"updatedAt\":\"2026-12-20T00:51:31.003Z\"},{\"id\":\"3004f9ca-07bf-46c9-afd1-d893d0948e89\",\"name\":\"Renamed Copy\",\"updatedAt\":\"2026-12-20T00:51:31.903Z\"}]"
+ },
+ "activeAfterRename": {
+  "id": "3004f9ca-07bf-46c9-afd1-d893d0948e89",
+  "name": "Renamed Copy",
+  "active": "true"
+ },
+ "confirmVisible": true,
+ "itemsDuringConfirm": [
+  {
+   "id": "687b0313-a2f4-4e6b-a961-5f433a5a9b40",
+   "name": "Plan One",
+   "active": "false"
+  },
+  {
+   "id": "3004f9ca-07bf-46c9-afd1-d893d0948e89",
+   "name": "Renamed Copy",
+   "active": "true"
+  }
+ ],
+ "toastDelete": {
+  "hidden": false,
+  "kind": "info",
+  "text": "Deleted “Renamed Copy”. The layout is still on the plan, unsaved."
+ },
+ "items4": [
+  {
+   "id": "687b0313-a2f4-4e6b-a961-5f433a5a9b40",
+   "name": "Plan One",
+   "active": "false"
+  }
+ ],
+ "ls4": {
+  "bathroom-planner:config:687b0313-a2f4-4e6b-a961-5f433a5a9b40": "{\"schemaVersion\":1,\"id\":\"687b0313-a2f4-4e6b-a961-5f433a5a9b40\",\"name\":\"Plan One\",\"createdAt\":\"2026-12-20T00:51:31.003Z\",\"updatedAt\":\"2026-12-20T00:51:31.003Z\",\"layout\":{\"schemaVersion\":1,\"objects\":[{\"id\":\"starter-tub\",\"kind\":\"bathtub\",\"cx\":15,\"cy\":214,\"w\":60,\"d\":30,\"rot\":90},{\"id\":\"starter-toilet\",\"kind\":\"toilet\",\"cx\":46,\"cy\":204,\"w\":18,\"d\":28,\"rot\":0},{\"id\":\"starter-counter\",\"kind\":\"counter\",\"cx\":84,\"cy\":214,\"w\":108,\"d\":22,\"rot\":90}]}}",
+  "bathroom-planner:configs": "[{\"id\":\"687b0313-a2f4-4e6b-a961-5f433a5a9b40\",\"name\":\"Plan One\",\"updatedAt\":\"2026-12-20T00:51:31.003Z\"}]"
+ },
+ "nameAfterDelete": "",
+ "deletedKeyGone": true,
+ "s3": {
+  "pre": [
+   {
+    "id": "starter-counter",
+    "kind": "counter",
+    "cx": 84,
+    "cy": 214,
+    "w": 108,
+    "d": 22,
+    "rot": 90,
+    "issue": null
+   },
+   {
+    "id": "starter-toilet",
+    "kind": "toilet",
+    "cx": 30,
+    "cy": 204,
+    "w": 18,
+    "d": 28,
+    "rot": 0,
+    "issue": "true"
+   },
+   {
+    "id": "starter-tub",
+    "kind": "bathtub",
+    "cx": 15,
+    "cy": 214,
+    "w": 60,
+    "d": 30,
+    "rot": 90,
+    "issue": "true"
+   }
+  ],
+  "post": [
+   {
+    "id": "starter-counter",
+    "kind": "counter",
+    "cx": 84,
+    "cy": 214,
+    "w": 108,
+    "d": 22,
+    "rot": 90,
+    "issue": null
+   },
+   {
+    "id": "starter-toilet",
+    "kind": "toilet",
+    "cx": 30,
+    "cy": 204,
+    "w": 18,
+    "d": 28,
+    "rot": 0,
+    "issue": "true"
+   },
+   {
+    "id": "starter-tub",
+    "kind": "bathtub",
+    "cx": 15,
+    "cy": 214,
+    "w": 60,
+    "d": 30,
+    "rot": 90,
+    "issue": "true"
+   }
+  ],
+  "equal": true,
+  "preItems": [
+   {
+    "id": "687b0313-a2f4-4e6b-a961-5f433a5a9b40",
+    "name": "Plan One",
+    "active": "true"
+   }
+  ],
+  "postItems": [
+   {
+    "id": "687b0313-a2f4-4e6b-a961-5f433a5a9b40",
+    "name": "Plan One",
+    "active": "true"
+   }
+  ],
+  "preName": "Plan One",
+  "postName": "Plan One",
+  "draft": {
+   "schemaVersion": 1,
+   "id": "687b0313-a2f4-4e6b-a961-5f433a5a9b40",
+   "name": "Plan One",
+   "createdAt": "2026-12-20T00:51:33.088Z",
+   "updatedAt": "2026-12-20T00:51:33.088Z",
+   "layout": {
+    "schemaVersion": 1,
+    "objects": [
+     {
+      "id": "starter-tub",
+      "kind": "bathtub",
+      "cx": 15,
+      "cy": 214,
+      "w": 60,
+      "d": 30,
+      "rot": 90
+     },
+     {
+      "id": "starter-toilet",
+      "kind": "toilet",
+      "cx": 30,
+      "cy": 204,
+      "w": 18,
+      "d": 28,
+      "rot": 0
+     },
+     {
+      "id": "starter-counter",
+      "kind": "counter",
+      "cx": 84,
+      "cy": 214,
+      "w": 108,
+      "d": 22,
+      "rot": 90
+     }
+    ]
+   }
+  }
+ },
+ "errors": [],
+ "requests": [
+  "GET http://localhost:5318/",
+  "GET http://localhost:5318/assets/index-CpBwAPGZ.js",
+  "GET http://localhost:5318/assets/index-DdfqZF5B.css"
+ ]
+}

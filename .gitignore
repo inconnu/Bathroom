@@ -32,3 +32,10 @@ lerna-debug.log*
 *.swo
 
 *.psd
+
+# missions CLI lock
+docs/mission-1/.lock
+
+# playwright
+test-results/
+playwright-report/

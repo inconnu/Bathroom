@@ -1,0 +1,13 @@
+{
+  "featureId": "FEAT-014",
+  "status": "completed",
+  "startedAt": "",
+  "completedAt": "2026-12-20T04:17:59Z",
+  "repoChanged": true,
+  "commitId": "9b29d31",
+  "repoPath": "/Users/craigkelley/Projects/Bathroom",
+  "summary": "Added a Furniture palette group (add-king-bed, add-closet-module, add-couch, add-mirror; testid palette-furniture), disabled in Before like the fixture group. Furniture now has plan symbols in svgObjects.renderFixtureSymbol: a bed with headboard, two pillows and a sheet line; a closet module with a dashed shelf, a hanging rod and hanger ticks; a couch with back, arms and cushion divisions; a mirror drawn as a thin blue glass bar with a highlight. Proportions live in SYMBOL. Keep-clear zones are drawn hatched in a plan-keep-clear layer (each rect's testid is the zone id, e.g. keep-clear-win-nw-north, with data-x/y/w/h, data-zone-kind, data-part and data-intruded). The layer's data-mode is drag while any move or resize drag is pending (all zones shown) and issues when not dragging (only the zones named by blocks-* issues). There is no layer when nothing is blocked. The pure helper keepClearToShow is in svgPlan.ts. BARN_APPROACH_SIDES is unchanged. Persistence needed no code change: e2e proves furniture survives save/load, autosave reload, export/import into a fresh context, and undo/redo. typecheck, lint, 468 unit tests and 68 e2e tests pass. Screenshot: library/screenshots/FEAT-014.png.",
+  "needsOrchestrator": false,
+  "orchestratorNote": null,
+  "workerSessionId": null
+}

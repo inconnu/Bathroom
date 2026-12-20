@@ -1,0 +1,50 @@
+{
+  "overallStatus": "pass",
+  "commandResults": {
+    "typecheck": "pass",
+    "lint": "pass",
+    "test": "pass",
+    "build": "pass"
+  },
+  "autoFixesApplied": [],
+  "featureReviews": [
+    {
+      "featureId": "FEAT-013",
+      "commitId": "167139b",
+      "verdict": "approved",
+      "findings": [
+        "catalog.ts: FURNITURE_KINDS king-bed 76x80 (SW first), closet-module 36x24 (snapToWall ext-e, rot 90), couch 72x34, mirror 30x2, all allowedRooms [nw-bedroom, sw-bedroom]; ranges and defaults are named constants, so invariant 8 holds. FIXTURE_KINDS splits off the bathroom fixtures.",
+        "Containment uses the existing clampMove/clampResize/clampRotate/placeNew through allowedRooms. No separate code path was added, so the stack wall and room invariants carry over.",
+        "floorplan.ts keepClearZones(plan, phase, {approachSides}): window zone x52-84 y0-36 (WINDOW_KEEP_CLEAR_DEPTH 36); slide paths along the full track x12-88, BARN_PANEL_CLEARANCE 4 (ESTIMATE, listed in ESTIMATES) on the bedroom face; 36in approaches across x50-86. BARN_APPROACH_SIDES=['bedroom'] matches the orchestrator decision. Bathroom-side zones are still available as an option and have unit tests.",
+        "rules.ts validate adds soft blocks-window / blocks-barn-door issues (at most one per kind per object, with zoneIds; rectsOverlap is strict, so touching an edge doesn't count). They never block placement, which matches the 'zones are soft' decision. The Starter layout still validates to [] (unit furniture.test.ts:129; e2e history.spec green).",
+        "Minor, non-blocking: validate() rebuilds keepClearZones on every call. This is negligible at this scale. describeIssue hardcodes 'north window', which is correct while KEEP_CLEAR_WINDOW_IDS has a single entry."
+      ]
+    },
+    {
+      "featureId": "FEAT-014",
+      "commitId": "9b29d31",
+      "verdict": "approved",
+      "findings": [
+        "palette.ts: the palette-furniture group holds add-king-bed/closet-module/couch/mirror, and the shared update() disables these buttons in Before (invariant 3).",
+        "svgObjects.renderFixtureSymbol draws a symbol for each furniture kind, with proportions in SYMBOL.",
+        "svgPlan.ts keepClearToShow: while history.drag !== null it shows every zone (data-mode=drag); otherwise only intruded zones (data-mode=issues); with nothing to show it returns null and no layer is drawn. renderKeepClear stays pure. Zones are filled with a userSpaceOnUse 45deg hatch pattern whose spacing is fixed in screen px (ANNOTATION_PX lives in viewport.ts, so invariant 1 holds). The layer is drawn under the objects and has pointer-events:none in style.css. The layer and rects carry the testids and data-* attributes architecture.md specifies.",
+        "app.ts computes zones once and passes keepClear only in After. A pending drag's live state is in history.present, so blocked zones update during the drag (data-intruded mid-drag is checked in e2e).",
+        "e2e furniture.spec.ts covers VAL-FURN-001..004. VAL-FURN-003 tests: hatching while dragging, hidden after mouse-up and after Escape, bathroom-side approach absent, blocks-window placed but flagged, blocks-barn-door for the slide path and the SW approach."
+      ]
+    }
+  ],
+  "assertionResults": [
+    {
+      "id": "VAL-FURN-003",
+      "status": "passed",
+      "evidence": "Code: keepClearZones (src/model/floorplan.ts) and keepClearIssues/validate (src/model/rules.ts) emit blocks-window for any footprint overlapping x52-84 y0-36, and blocks-barn-door for barn slide paths (y144-148, y280-284 over x12-88) and the bedroom-side approaches (x50-86, y112-148 / y280-316). These are soft, per the architecture decision. issues.ts renders issue-blocks-*-<id>. svgPlan.renderKeepClear draws all zones hatched (fill url(#keep-clear-hatch)) while history.drag is pending. Tests: unit furniture.test.ts and furnitureRender.test.ts pass (468/468 total). e2e furniture.spec.ts:258/289/313 pass (68/68 total, against the preview on 5318)."
+    }
+  ],
+  "friction": [
+    "Built to a scratch --outDir (vite build --outDir <scratchpad>) so the shared dist/ stayed untouched. The tsc --noEmit step of npm run build was run separately and passed.",
+    "e2e reused the orchestrator's preview server on 5318, so it tested the dist/ the orchestrator built, not a fresh build."
+  ],
+  "milestone": 4,
+  "type": "scrutiny",
+  "sequence": 2
+}

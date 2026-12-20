@@ -1,0 +1,30 @@
+{
+ "schemaVersion": 1,
+ "id": "evil",
+ "name": "Crafted overlap",
+ "createdAt": "2026-12-20T00:00:00.000Z",
+ "updatedAt": "2026-12-20T00:00:00.000Z",
+ "layout": {
+  "schemaVersion": 1,
+  "objects": [
+   {
+    "id": "starter-tub",
+    "kind": "bathtub",
+    "cx": 15,
+    "cy": 214,
+    "w": 60,
+    "d": 30,
+    "rot": 90
+   },
+   {
+    "id": "toilet-9",
+    "kind": "toilet",
+    "cx": 20,
+    "cy": 180,
+    "w": 18,
+    "d": 28,
+    "rot": 0
+   }
+  ]
+ }
+}

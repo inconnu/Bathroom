@@ -1,0 +1,26 @@
+# services.yaml — single source of truth for all commands and services.
+# Repo root: /Users/craigkelley/Projects/Bathroom (run every command from there).
+# Ports: 5317 (dev) and 5318 (preview) ONLY, both with strictPort.
+
+commands:
+  install: "npm install && npx playwright install chromium"
+  typecheck: "npm run typecheck"            # tsc --noEmit
+  build: "npm run build"                    # tsc --noEmit && vite build -> dist/
+  test: "npm test"                          # vitest run (tests/unit)
+  lint: "npm run lint"                      # eslint .
+  test_e2e: "npm run test:e2e"              # playwright test; webServer = preview on 5318 (reuseExistingServer: true)
+
+services:
+  dev:
+    start: "npm run dev -- --port 5317 --strictPort"
+    stop: "lsof -ti tcp:5317 | xargs kill 2>/dev/null || true"
+    healthcheck: "curl -sf http://localhost:5317/ >/dev/null"
+    port: 5317
+    depends_on: []
+
+  preview:
+    start: "npm run build && npm run preview -- --port 5318 --strictPort"
+    stop: "lsof -ti tcp:5318 | xargs kill 2>/dev/null || true"
+    healthcheck: "curl -sf http://localhost:5318/ >/dev/null"
+    port: 5318
+    depends_on: []

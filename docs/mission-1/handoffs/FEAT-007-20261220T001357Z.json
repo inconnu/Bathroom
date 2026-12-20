@@ -1,0 +1,13 @@
+{
+  "featureId": "FEAT-007",
+  "status": "completed",
+  "startedAt": "",
+  "completedAt": "2026-12-20T00:13:57Z",
+  "repoChanged": true,
+  "commitId": "c1d937c",
+  "repoPath": "/Users/craigkelley/Projects/Bathroom",
+  "summary": "After-phase editing UI is in place. svgObjects.ts renders editable obj-<id> groups (data-kind/cx/cy/w/d/rot/x/y/selected, data-no-pan, tabindex 0) using the shared renderFixtureSymbol. renderPlan takes options.objects/selectedId, and After passes fixtures: [] so Starter fixtures are drawn once. app.ts holds history=createHistory(starterLayout(plan)) plus selection, and every edit goes through execute. New ui/palette.ts adds add-bathtub/add-toilet/add-counter. New ui/props.ts adds btn-rotate, btn-delete and prop-w/d/cx/cy, showing ft-in values with data-inches; the inputs stay read-only until FEAT-008 passes onProp. New ui/pointer.ts handles click/Tab select, empty-click/Escape deselect, R rotate and Delete/Backspace delete, with FEAT-008 hook points marked. Before is read-only: palette and actions are disabled, no obj-* is drawn and shortcuts are ignored. Added unit tests and e2e tests for VAL-FIX-001/004/008. typecheck, lint, test (323) and test:e2e (20) all pass. Screenshot is at library/screenshots/FEAT-007.png.",
+  "needsOrchestrator": false,
+  "orchestratorNote": null,
+  "workerSessionId": null
+}

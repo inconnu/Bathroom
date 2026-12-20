@@ -1,0 +1,33 @@
+const {open}=require('./lib.js');
+const L=[];const log=(...a)=>{const t=a.join(' ');L.push(t);console.log(t)};
+(async()=>{const h=await open();const p=h.page;
+const sel=async id=>{const o=await h.obj(id);await h.drag(o.cx,o.cy,o.cx,o.cy,1)};
+// make a non-default after layout
+await h.click('add-bathtub');await sel('starter-toilet');
+const snapA=JSON.stringify(await h.objs());log('After snapshot (toilet selected)',snapA);
+const undoState=async()=>[await p.isDisabled('[data-testid=btn-undo]'),await p.isDisabled('[data-testid=btn-redo]')];
+log('undo/redo disabled before switch',JSON.stringify(await undoState()));
+await h.click('phase-before');await p.waitForTimeout(100);
+log('data-phase',await p.getAttribute('[data-testid=plan-svg]','data-phase'));
+const pal={};for(const k of ['bathtub','toilet','counter'])pal[k]=await p.isDisabled(`[data-testid=add-${k}]`);log('palette disabled',JSON.stringify(pal));
+log('obj-* in Before',(await h.objs()).length,'fixtures',JSON.stringify(await p.$$eval('[data-testid^="fixture-"]',e=>e.map(x=>x.dataset.testid+' ro='+x.dataset.readonly))));
+log('btn-rotate/delete disabled',await p.isDisabled('[data-testid=btn-rotate]'),await p.isDisabled('[data-testid=btn-delete]'),'prop-w disabled',await p.isDisabled('[data-testid=prop-w]'),'undo/redo disabled',JSON.stringify(await undoState()));
+log('selection-name',await p.textContent('[data-testid=selection-name]'));
+const fx=async()=>JSON.stringify(await p.$$eval('[data-testid^="fixture-"]',e=>e.map(x=>{const b=x.getBoundingClientRect();return [x.dataset.testid,Math.round(b.x),Math.round(b.y)]})));
+const f0=await fx();
+// click before toilet (46,198) and drag
+await h.drag(46,198,46,198,1);log('after click before-toilet: handles',await p.locator('[data-testid^="handle-"]').count(),'sel name',await p.textContent('[data-testid=selection-name]'));
+const xf0=JSON.stringify(await h.xf());
+await h.drag(46,198,70,230);log('drag before-toilet: fixtures unchanged?',f0===await fx() ,'(viewport tx/ty before',xf0,'after',JSON.stringify(await h.xf()),')');
+await h.click('zoom-fit');
+await h.drag(15,214,15,214,1);
+for(const k of ['r','Delete','Backspace','ArrowRight','Shift+ArrowDown','Meta+z','Shift+Meta+z','Control+z'])await p.keyboard.press(k);
+log('after keys in Before: obj count',(await h.objs()).length,'fixtures',await fx()===f0?'unchanged (pos)':'CHANGED?');
+await p.click('[data-testid=add-toilet]',{force:true}).catch(e=>log('force click add-toilet err',e.message.split('\n')[0]));
+await h.shot('fix008-before.png');
+await h.click('phase-after');await p.waitForTimeout(100);
+const snapB=JSON.stringify((await h.objs()).map(o=>({...o,sel:undefined})));const snapA2=JSON.stringify(JSON.parse(snapA).map(o=>({...o,sel:undefined})));
+log('After snapshot on return',JSON.stringify(await h.objs()));log('layout unchanged (ignoring selection):',snapA2===snapB);
+log('undo/redo disabled after return',JSON.stringify(await undoState()));
+await h.shot('fix008-back-to-after.png');
+console.log('errors',h.errors);require('fs').writeFileSync('e.log',L.join('\n'));await h.browser.close();})();

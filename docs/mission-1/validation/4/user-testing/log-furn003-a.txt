@@ -1,0 +1,88 @@
+no-drag layer (starter): [] issues []
+mid-drag layer: [
+ {
+  "mode": "drag",
+  "fill": "url(\"#keep-clear-hatch\")",
+  "pe": "none",
+  "zones": [
+   "keep-clear-win-nw-north x52 y0 w32 h36 kind=window part=window intruded=false",
+   "keep-clear-barn-n-slide x12 y144 w76 h4 kind=barn-door part=slide-path intruded=false",
+   "keep-clear-barn-n-approach-n x50 y112 w36 h36 kind=barn-door part=approach intruded=false",
+   "keep-clear-barn-s-slide x12 y280 w76 h4 kind=barn-door part=slide-path intruded=false",
+   "keep-clear-barn-s-approach-s x50 y280 w36 h36 kind=barn-door part=approach intruded=false"
+  ]
+ }
+]
+mid-drag in window zone: [["keep-clear-win-nw-north x52 y0 w32 h36 kind=window part=window intruded=true"]]
+couch after drop {"id":"couch-1","kind":"couch","cx":69,"cy":30,"w":72,"d":34,"rot":0,"sel":"true","issue":"true"}
+issues [
+  `issue-blocks-window-couch-1 | Couch (couch-1) blocks the north window (keep 3'0" clear in front)`
+]
+layer after drop [{"mode":"issues","fill":"url(\"#keep-clear-hatch\")","pe":"none","zones":["keep-clear-win-nw-north x52 y0 w32 h36 kind=window part=window intruded=true"]}]
+couch moved away {"id":"couch-1","kind":"couch","cx":69,"cy":60,"w":72,"d":34,"rot":0,"sel":"true","issue":null} [] []
+couch cy=53 (top edge 36) null []
+couch cy=52 (top edge 35) true [
+  `issue-blocks-window-couch-1 | Couch (couch-1) blocks the north window (keep 3'0" clear in front)`
+]
+node:internal/process/promises:324
+    triggerUncaughtException(err, true /* fromPromise */);
+    ^
+
+page.click: Timeout 30000ms exceeded.
+Call log:
+[2m  - waiting for locator('[data-testid=obj-mirror-1]')[22m
+[2m    - locator resolved to <g data-d="2" data-w="30" data-x="53" data-y="73" data-cx="68" data-cy="74" data-rot="0" tabindex="0" role="button" data-no-pan="true" data-id="mirror-1" data-kind="mirror" aria-pressed="true" data-selected="true" data-testid="obj-mirror-1" transform="translate(68 74)" aria-label="Mirror (mirror-1)" class="fixture obj fixture--mirror is-selected">…</g>[22m
+[2m  - attempting click action[22m
+[2m    2 × waiting for element to be visible, enabled and stable[22m
+[2m      - element is visible, enabled and stable[22m
+[2m      - scrolling into view if needed[22m
+[2m      - done scrolling[22m
+[2m      - <rect x="65.074" y="72.074" width="5.852" height="5.852" data-handle="s" data-id="mirror-1" data-no-pan="true" data-testid="handle-s" class="resize-handle resize-handle--s">…</rect> from <g data-id="mirror-1" data-no-pan="true" class="resize-handles" data-testid="resize-handles">…</g> subtree intercepts pointer events[22m
+[2m    - retrying click action[22m
+[2m    - waiting 20ms[22m
+[2m    2 × waiting for element to be visible, enabled and stable[22m
+[2m      - element is visible, enabled and stable[22m
+[2m      - scrolling into view if needed[22m
+[2m      - done scrolling[22m
+[2m      - <rect x="65.074" y="72.074" width="5.852" height="5.852" data-handle="s" data-id="mirror-1" data-no-pan="true" data-testid="handle-s" class="resize-handle resize-handle--s">…</rect> from <g data-id="mirror-1" data-no-pan="true" class="resize-handles" data-testid="resize-handles">…</g> subtree intercepts pointer events[22m
+[2m    - retrying click action[22m
+[2m      - waiting 100ms[22m
+[2m    58 × waiting for element to be visible, enabled and stable[22m
+[2m       - element is visible, enabled and stable[22m
+[2m       - scrolling into view if needed[22m
+[2m       - done scrolling[22m
+[2m       - <rect x="65.074" y="72.074" width="5.852" height="5.852" data-handle="s" data-id="mirror-1" data-no-pan="true" data-testid="handle-s" class="resize-handle resize-handle--s">…</rect> from <g data-id="mirror-1" data-no-pan="true" class="resize-handles" data-testid="resize-handles">…</g> subtree intercepts pointer events[22m
+[2m     - retrying click action[22m
+[2m       - waiting 500ms[22m
+
+    at /private/tmp/claude-501/-Users-craigkelley-Projects-Bathroom/76fdb79e-2709-43d1-b8f4-1a6d53cadba8/scratchpad/ut-m4/f3.js:26:99 {
+  log: [
+    "  - waiting for locator('[data-testid=obj-mirror-1]')",
+    '    - locator resolved to <g data-d="2" data-w="30" data-x="53" data-y="73" data-cx="68" data-cy="74" data-rot="0" tabindex="0" role="button" data-no-pan="true" data-id="mirror-1" data-kind="mirror" aria-pressed="true" data-selected="true" data-testid="obj-mirror-1" transform="translate(68 74)" aria-label="Mirror (mirror-1)" class="fixture obj fixture--mirror is-selected">…</g>',
+    '  - attempting click action',
+    '    2 × waiting for element to be visible, enabled and stable',
+    '      - element is visible, enabled and stable',
+    '      - scrolling into view if needed',
+    '      - done scrolling',
+    '      - <rect x="65.074" y="72.074" width="5.852" height="5.852" data-handle="s" data-id="mirror-1" data-no-pan="true" data-testid="handle-s" class="resize-handle resize-handle--s">…</rect> from <g data-id="mirror-1" data-no-pan="true" class="resize-handles" data-testid="resize-handles">…</g> subtree intercepts pointer events',
+    '    - retrying click action',
+    '    - waiting 20ms',
+    '    2 × waiting for element to be visible, enabled and stable',
+    '      - element is visible, enabled and stable',
+    '      - scrolling into view if needed',
+    '      - done scrolling',
+    '      - <rect x="65.074" y="72.074" width="5.852" height="5.852" data-handle="s" data-id="mirror-1" data-no-pan="true" data-testid="handle-s" class="resize-handle resize-handle--s">…</rect> from <g data-id="mirror-1" data-no-pan="true" class="resize-handles" data-testid="resize-handles">…</g> subtree intercepts pointer events',
+    '    - retrying click action',
+    '      - waiting 100ms',
+    '    58 × waiting for element to be visible, enabled and stable',
+    '       - element is visible, enabled and stable',
+    '       - scrolling into view if needed',
+    '       - done scrolling',
+    '       - <rect x="65.074" y="72.074" width="5.852" height="5.852" data-handle="s" data-id="mirror-1" data-no-pan="true" data-testid="handle-s" class="resize-handle resize-handle--s">…</rect> from <g data-id="mirror-1" data-no-pan="true" class="resize-handles" data-testid="resize-handles">…</g> subtree intercepts pointer events',
+    '     - retrying click action',
+    '       - waiting 500ms'
+  ],
+  name: 'TimeoutError'
+}
+
+Node.js v26.15.1

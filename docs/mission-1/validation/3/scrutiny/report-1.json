@@ -1,0 +1,72 @@
+{
+  "overallStatus": "pass",
+  "commandResults": {
+    "typecheck": "pass",
+    "lint": "pass",
+    "test": "pass",
+    "build": "pass"
+  },
+  "autoFixesApplied": [],
+  "featureReviews": [
+    {
+      "featureId": "FEAT-010",
+      "commitId": "d127d64",
+      "verdict": "approved",
+      "findings": [
+        "src/store/schema.ts: validateConfig runs migrate -> field checks -> isLayout -> catalog size range -> invalidObjectIds (isPlacementValid: forbidden rects incl. stack wall + allowed-room containment); placement errors name each object and reason (overlaps-stack-wall / outside-room). MIGRATIONS chain handles gaps, newer versions and bad steps.",
+        "src/store/localStore.ts: every read is parsed+validated, corrupt/invalid values reported as typed StoreError and left in place; every write goes through validateForWrite; corrupt index blocks index writes; corrupt draft only replaced with replaceCorrupt after backup to :draft:corrupt; writeAll rolls back multi-key writes on quota/storage errors. Nothing throws.",
+        "Unit tests (schema.test.ts, localStore.test.ts) cover validateConfig, migrate, stack-wall/out-of-room rejection, corrupt/quota paths."
+      ]
+    },
+    {
+      "featureId": "FEAT-011",
+      "commitId": "074f2b093b999e53b3df7e8bec83029f8bf8f962",
+      "verdict": "approved",
+      "findings": [
+        "src/ui/app.ts + src/ui/configs.ts + src/store/draft.ts implement Save/Save As/Load/Rename/Delete (with in-panel confirm) per architecture; Load is an undoable replace-layout through showConfig and switches to After.",
+        "Debounced 500 ms autosave scheduled only on history.present/active change, waits out pending drags, flushes on pagehide; start-up errors combined into one error toast; in-memory fallback when localStorage is unavailable.",
+        "tests/e2e/configs.spec.ts VAL-STORE-001 checks the config-item name, the :config:<id> key and index entry, and exact layout restore after further edits; passes."
+      ]
+    },
+    {
+      "featureId": "FEAT-012",
+      "commitId": "b48d8c3",
+      "verdict": "approved",
+      "findings": [
+        "exportFile (src/store/draft.ts) validates before serializing, names <name>.bathroom-plan.json via exportFileName (sanitized); download uses a Blob URL (no network).",
+        "Import: >1 MB refused before reading; store.importConfig validates+migrates and assigns a fresh id; failure toasts 'Import failed: ...' and writes nothing.",
+        "Minor (non-blocking): app.ts onImport stores the config before showConfig runs replace-layout; if replace-layout were ever rejected, the stored copy would remain although the toast says it couldn't load. Unreachable today because validateConfig applies the same isPlacementValid rules that clampMove enforces.",
+        "Minor (cosmetic): with a corrupt configs index the import error toast is the store's 'saved-plans list is corrupt' message without the 'Import failed:' prefix; still an error toast and nothing changes.",
+        "tests/e2e/exchange.spec.ts covers VAL-STORE-004 (cleared-browser round trip, new id), 9 crafted bad files + non-JSON + oversized, corrupt index/config/draft, VAL-CROSS-001 and VAL-CROSS-002; all pass."
+      ]
+    }
+  ],
+  "assertionResults": [
+    {
+      "id": "VAL-STORE-001",
+      "status": "passed",
+      "evidence": "Code: configs panel Save -> store.saveConfig writes bathroom-planner:config:<id> + index atomically; onLoad -> loadConfig -> showConfig replace-layout. e2e configs.spec.ts 'VAL-STORE-001 save a named config and load it back exactly' + 'loading from Before' pass against preview :5318 (full suite 57/57)."
+    },
+    {
+      "id": "VAL-STORE-004",
+      "status": "passed",
+      "evidence": "Code: exportFile/serializeConfig include schemaVersion+layout; importConfig -> create() with freshId. e2e exchange.spec.ts VAL-STORE-004 tests pass: suggestedFilename 'Shared plan.bathroom-plan.json', fresh context import yields 1 item with different id and identical object snapshot/stored layout."
+    },
+    {
+      "id": "VAL-STORE-005",
+      "status": "passed",
+      "evidence": "Code: parseConfigJson/validateConfig reject parse, version, field, layout, size and placement errors; store never overwrites corrupt/invalid data. Unit tests (410 passing) cover validateConfig and migrate. e2e: malformed JSON, wrong schemas, stack-overlap and outside-bathroom imports, non-JSON and oversized files, corrupt index, corrupt/invalid config and invalid draft each show an error toast with storage dump and layout unchanged; app still loads."
+    },
+    {
+      "id": "VAL-CROSS-002",
+      "status": "passed",
+      "evidence": "Code: stack wall is a forbidden rect in isPlacementValid used by clampMove (add/move/resize/drag), replace-layout re-clamps every object, validateConfig rejects stack overlap on import/load/draft; isPlacedObject refuses id 'stack'. e2e 'VAL-CROSS-002 the stack wall survives every path' (adds, drag, numeric cx/cy/d, full undo/redo, crafted import rejected with storage unchanged, reload, Before) passes."
+    }
+  ],
+  "friction": [
+    "Build gate run as `tsc --noEmit && vite build --outDir <scratchpad>` to avoid touching the repo dist/ served by the shared preview; e2e run with --output to scratchpad for the same reason."
+  ],
+  "milestone": 3,
+  "type": "scrutiny",
+  "sequence": 1
+}

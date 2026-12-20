@@ -1,0 +1,13 @@
+{
+  "featureId": "FEAT-010",
+  "status": "completed",
+  "startedAt": "",
+  "completedAt": "2026-12-20T00:37:50Z",
+  "repoChanged": true,
+  "commitId": "d127d64",
+  "repoPath": "/Users/craigkelley/Projects/Bathroom",
+  "summary": "Added src/store/schema.ts (SavedConfig v1, migrate with from-version MIGRATIONS registry, validateConfig that migrates then checks id/name/timestamps, isLayout with catalog-based kinds and size ranges, and invalidObjectIds placement with overlaps-stack-wall/outside-room reasons; parseConfigJson, serializeConfig, exportFileName, makeConfig) and src/store/localStore.ts (createConfigStore over injected StorageLike/clock/id generator; draft, configs index and config:<id> CRUD plus importConfig; typed StoreResult errors corrupt/invalid/quota/storage/not-found/invalid-name; corrupt data reported and left untouched, invalid data never written, multi-key writes rolled back on quota). 40 new unit tests with an in-memory failure-injecting storage; typecheck, lint and all 388 tests pass. Library note docs/mission-1/library/persistence.md documents the API and UI expectations.",
+  "needsOrchestrator": false,
+  "orchestratorNote": null,
+  "workerSessionId": null
+}

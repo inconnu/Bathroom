@@ -1,0 +1,35 @@
+{
+  "overallStatus": "pass",
+  "assertionResults": [
+    {
+      "id": "VAL-FURN-001",
+      "status": "passed",
+      "evidence": "log-furn001-002.txt; furn001-1-added.png..furn001-6-deleted.png. add-king-bed -> obj-king-bed-1 data-kind=king-bed w=76 d=80 rot=0 at cx69,cy360 (SW bedroom 0-137 x 280-439). Disabled in Before. Drag +20in -> cx89; btn-rotate and key r -> rot 90; prop-w 70 and handle-n drag resize; btn-delete and Delete key remove it. Containment: drag 150in north into bathroom lands fully in NW bedroom (nearest bedroom); drag 200in east clamps inside; typed cy=214 (bathroom) -> moved back to SW bedroom cy320; typed w=300 clamped. Footprint in a bedroom after every edit. No console errors."
+    },
+    {
+      "id": "VAL-FURN-002",
+      "status": "passed",
+      "evidence": "log-furn001-002.txt; furn002-1-added.png, furn002-2-closet-west.png, furn002-3-final.png. closet-module-1 w36 d24 rot90 at cx125,cy74, footprint x113-137 (flush to ext-e at x=137); couch-1 72x34 at 69,74; mirror-1 30x2 at 66,54; all in NW bedroom (0-137 x 0-148). Closet module dropped 3in short of the west wall snapped to x=0; near the north wall snapped to y=0. A second closet module also defaults flush to ext-e."
+    },
+    {
+      "id": "VAL-FURN-003",
+      "status": "passed",
+      "evidence": "log-furn003-a.txt, log-furn003-b.txt; furn003-1..8 PNGs. During a move drag, plan-keep-clear has data-mode=drag, a #keep-clear-hatch fill and pointer-events none, and shows 5 zones: keep-clear-win-nw-north (x52 y0 32x36), barn-n-slide, barn-n-approach-n, barn-s-slide, barn-s-approach-s. Resize-handle drags also show data-mode=drag. Couch dragged to cy30 flags issue-blocks-window-couch-1, and the zone becomes data-intruded=true mid-drag. Boundary: top edge at 36in no issue, at 35in flagged. Mirror in the barn-n approach and barn-n slide zones, the king bed in the barn-s approach and the mirror in the barn-s slide each flag issue-blocks-barn-door-<id>. After the drop the layer switches to data-mode=issues and shows only the intruded zones. With nothing blocked (including the Starter layout) the layer is absent. Zones are soft: objects stay where dropped, as As-Built intends. Moving away clears the issue."
+    },
+    {
+      "id": "VAL-FURN-004",
+      "status": "passed",
+      "evidence": "log-furn004.txt; furn004-1..4 PNGs; furn004-localStorage-after-save.json, furn004-localStorage-autosave.json, furn004-localStorage-fresh-after-import.json; furn004-export-Furniture A.bathroom-plan.json. Undo/redo work on furniture add, move, rotate, resize (prop-w) and delete. Save 'Furniture A' writes all 4 furniture objects to config:<id> and to the draft. After deleting the bed and mirror, loading the config restores the exact layout, and the load itself can be undone and redone. Autosave draft plus reload restores the post-drag layout. The exported file contains all 4 kinds. Importing it into a fresh browser context restores an identical layout that survives a reload. No console or page errors."
+    }
+  ],
+  "friction": [
+    "The mirror is only 2in deep, so its resize handles cover it and a Playwright click on obj-mirror-1 times out (intercepted by handle-s). Workaround: use {force:true} or edit via prop-cx/prop-cy while it is selected. Real users may find the thin mirror hard to grab once selected.",
+    "Dragging the king bed from the SW bedroom far north across the bathroom moves it into the NW bedroom (nearest legal bedroom) rather than stopping at the SW wall. This fits 'stays inside a bedroom' but may surprise users.",
+    "Typing W=300 on the rotated bed clamps it to 84in, not to the room's 159in depth. Clamping is fine; the limit used is not obvious from the UI.",
+    "Cosmetic: the couch's default spot (69,74) overlaps the 'Bedroom, Upper NW' room label (screenshot furn003-1).",
+    "The keep-clear layer is absent when nothing is blocked, so you must start a drag (mouse down plus a move of at least 4px, then hold) to inspect zone coordinates. This works as documented in architecture.md."
+  ],
+  "milestone": 4,
+  "type": "user-testing",
+  "sequence": 1
+}

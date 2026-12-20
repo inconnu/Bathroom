@@ -1,0 +1,660 @@
+{
+ "initial": {
+  "state": {
+   "phase": "after",
+   "zoom": 171,
+   "scale": 1.709,
+   "tx": 382.61,
+   "ty": 34.252,
+   "grid": "on"
+  },
+  "afterPressed": "true",
+  "beforePressed": "false"
+ },
+ "plan001": {
+  "rooms": {
+   "nw-bedroom": {
+    "present": true,
+    "label": "Bedroom, Upper NW"
+   },
+   "sw-bedroom": {
+    "present": true,
+    "label": "Bedroom, Upper SW"
+   },
+   "hallway": {
+    "present": true,
+    "label": "Upper Hallway"
+   },
+   "bathroom": {
+    "present": true,
+    "label": "Bathroom"
+   }
+  },
+  "dims": {
+   "nw-bedroom-width": "11'5\"",
+   "nw-bedroom-depth": "12'4\"",
+   "sw-bedroom-width": "11'5\"",
+   "sw-bedroom-depth": "13'3\"",
+   "hallway-width": "3'2\"",
+   "hallway-depth": "10'4\"",
+   "bathroom-width": "7'11\"",
+   "bathroom-depth": "10'4\""
+  },
+  "roomTextVisible": [
+   "Bedroom, Upper NW",
+   "Bedroom, Upper SW",
+   "Upper Hallway",
+   "Bathroom"
+  ]
+ },
+ "plan003": {
+  "after": [
+   "opening-win-nw-north",
+   "opening-win-nw-west",
+   "opening-win-bath-west",
+   "opening-win-sw-west",
+   "opening-win-sw-south",
+   "opening-door-nw",
+   "opening-door-sw",
+   "opening-stair",
+   "opening-barn-n",
+   "opening-barn-s"
+  ],
+  "before": [
+   "opening-win-nw-north",
+   "opening-win-nw-west",
+   "opening-win-bath-west",
+   "opening-win-sw-west",
+   "opening-win-sw-south",
+   "opening-door-nw",
+   "opening-door-sw",
+   "opening-door-closet-n",
+   "opening-door-closet-s",
+   "opening-door-linen-n",
+   "opening-door-linen-s",
+   "opening-door-bath-east",
+   "opening-stair"
+  ]
+ },
+ "view002": {
+  "dims": {
+   "w": "7'11\"",
+   "d": "10'4\""
+  },
+  "room": {
+   "x0": 0,
+   "y0": 152,
+   "x1": 95,
+   "y1": 276
+  },
+  "wall-closet-n-div": false,
+  "wall-closet-s-div": false,
+  "wall-bath-n": false,
+  "wall-bath-s": false,
+  "room-closet-n": false,
+  "room-closet-s": false,
+  "room-linen-n": false,
+  "room-linen-s": false,
+  "doorBathEast": false,
+  "barnN": true,
+  "barnS": true,
+  "barnPanelN": {
+   "x0": 49,
+   "y0": 145.6,
+   "x1": 87,
+   "y1": 148
+  },
+  "barnPanelS": {
+   "x0": 49,
+   "y0": 280,
+   "x1": 87,
+   "y1": 282.3
+  },
+  "openingBarnN": {
+   "x0": 12,
+   "y0": 143.9,
+   "x1": 88,
+   "y1": 152
+  },
+  "openingBarnS": {
+   "x0": 12,
+   "y0": 276,
+   "x1": 88,
+   "y1": 284
+  },
+  "hallWest": {
+   "x0": 95,
+   "y0": 152,
+   "x1": 99,
+   "y1": 276
+  },
+  "infill": {
+   "x0": 95,
+   "y0": 212,
+   "x1": 99,
+   "y1": 242
+  },
+  "hallWestOpenings": [],
+  "greenFills": [
+   "rgb(46, 125, 50)",
+   "rgb(46, 125, 50)"
+  ],
+  "walls": [
+   "wall-ext-n",
+   "wall-ext-s",
+   "wall-ext-w",
+   "wall-ext-e",
+   "wall-bed-n",
+   "wall-bed-s",
+   "wall-hall-west",
+   "wall-stack",
+   "wall-bath-door-infill"
+  ],
+  "fixtures": [
+   "fixture-starter-tub",
+   "fixture-starter-toilet",
+   "fixture-starter-counter"
+  ]
+ },
+ "view003": {
+  "after": {
+   "x": "0",
+   "y": "180",
+   "w": "48",
+   "h": "4",
+   "immutable": "true",
+   "cls": "wall wall--stack wall--stack-highlight",
+   "fill": "rgb(211, 47, 47)",
+   "stroke": "none"
+  },
+  "afterBox": {
+   "x0": 0,
+   "y0": 180,
+   "x1": 48,
+   "y1": 184
+  },
+  "afterPartitionFill": "rgb(62, 76, 89)",
+  "before": {
+   "x": "0",
+   "y": "180",
+   "w": "48",
+   "h": "4",
+   "immutable": "true",
+   "cls": "wall wall--stack",
+   "fill": "rgb(62, 76, 89)",
+   "stroke": "none"
+  },
+  "beforeBox": {
+   "x0": 0,
+   "y0": 180,
+   "x1": 48,
+   "y1": 184
+  },
+  "beforePartitionFill": "rgb(62, 76, 89)"
+ },
+ "view004": {
+  "caveat": "Source measurements (Pillar To Post PDFs) are quoted at ±5%. The values below are estimated from the drawings and markup, not measured: verify them in the field.",
+  "rows": [
+   {
+    "n": "PARTITION_T",
+    "in": 4,
+    "t": "Interior wall thicknessPARTITION_T0'4\" est."
+   },
+   {
+    "n": "EXTERIOR_T",
+    "in": 6,
+    "t": "Exterior wall thicknessEXTERIOR_T0'6\" est."
+   },
+   {
+    "n": "CLOSET_DEPTH",
+    "in": 28,
+    "t": "Closet depth (N and S)CLOSET_DEPTH2'4\" est."
+   },
+   {
+    "n": "STACK_WALL_LEN",
+    "in": 48,
+    "t": "Sewer-stack (red) wall lengthSTACK_WALL_LEN4'0\" est."
+   },
+   {
+    "n": "WIN_NW_NORTH_X",
+    "in": 52,
+    "t": "NW north window start (x)WIN_NW_NORTH_X4'4\" est."
+   },
+   {
+    "n": "WIN_NW_NORTH_WIDTH",
+    "in": 32,
+    "t": "NW north window widthWIN_NW_NORTH_WIDTH2'8\" est."
+   },
+   {
+    "n": "WIN_NW_WEST_Y",
+    "in": 88,
+    "t": "NW west window start (y)WIN_NW_WEST_Y7'4\" est."
+   },
+   {
+    "n": "WIN_NW_WEST_WIDTH",
+    "in": 35,
+    "t": "NW west window widthWIN_NW_WEST_WIDTH2'11\" est."
+   },
+   {
+    "n": "WIN_BATH_WEST_Y",
+    "in": 201,
+    "t": "Bath west window start (y)WIN_BATH_WEST_Y16'9\" est."
+   },
+   {
+    "n": "WIN_BATH_WEST_WIDTH",
+    "in": 35,
+    "t": "Bath west window widthWIN_BATH_WEST_WIDTH2'11\" est."
+   },
+   {
+    "n": "WIN_SW_WEST_Y",
+    "in": 292,
+    "t": "SW west window start (y)WIN_SW_WEST_Y24'4\" est."
+   },
+   {
+    "n": "WIN_SW_WEST_WIDTH",
+    "in": 29,
+    "t": "SW west window widthWIN_SW_WEST_WIDTH2'5\" est."
+   },
+   {
+    "n": "WIN_SW_SOUTH_X",
+    "in": 33,
+    "t": "SW south window start (x)WIN_SW_SOUTH_X2'9\" est."
+   },
+   {
+    "n": "WIN_SW_SOUTH_WIDTH",
+    "in": 60,
+    "t": "SW south window widthWIN_SW_SOUTH_WIDTH5'0\" est."
+   },
+   {
+    "n": "BEDROOM_DOOR_X",
+    "in": 99,
+    "t": "Bedroom doors start (x)BEDROOM_DOOR_X8'3\" est."
+   },
+   {
+    "n": "BEDROOM_DOOR_WIDTH",
+    "in": 36,
+    "t": "Bedroom door widthBEDROOM_DOOR_WIDTH3'0\" est."
+   },
+   {
+    "n": "CLOSET_DOOR_X",
+    "in": 26,
+    "t": "Old closet doors start (x)CLOSET_DOOR_X2'2\" est."
+   },
+   {
+    "n": "CLOSET_DOOR_WIDTH",
+    "in": 30,
+    "t": "Old closet door widthCLOSET_DOOR_WIDTH2'6\" est."
+   },
+   {
+    "n": "LINEN_N_DOOR_Y",
+    "in": 154,
+    "t": "Old north linen door start (y)LINEN_N_DOOR_Y12'10\" est."
+   },
+   {
+    "n": "LINEN_S_DOOR_Y",
+    "in": 250,
+    "t": "Old south linen door start (y)LINEN_S_DOOR_Y20'10\" est."
+   },
+   {
+    "n": "LINEN_DOOR_WIDTH",
+    "in": 24,
+    "t": "Old linen door widthLINEN_DOOR_WIDTH2'0\" est."
+   },
+   {
+    "n": "BATH_DOOR_Y",
+    "in": 212,
+    "t": "Old east bath door start (y)BATH_DOOR_Y17'8\" est."
+   },
+   {
+    "n": "BATH_DOOR_WIDTH",
+    "in": 30,
+    "t": "Old east bath door widthBATH_DOOR_WIDTH2'6\" est."
+   },
+   {
+    "n": "STAIR_Y",
+    "in": 205,
+    "t": "Stair opening start (y)STAIR_Y17'1\" est."
+   },
+   {
+    "n": "BARN_N_X",
+    "in": 50,
+    "t": "North barn door start (x)BARN_N_X4'2\" est."
+   },
+   {
+    "n": "BARN_N_WIDTH",
+    "in": 36,
+    "t": "North barn door widthBARN_N_WIDTH3'0\" est."
+   },
+   {
+    "n": "BARN_S_X",
+    "in": 50,
+    "t": "South barn door start (x)BARN_S_X4'2\" est."
+   },
+   {
+    "n": "BARN_S_WIDTH",
+    "in": 36,
+    "t": "South barn door widthBARN_S_WIDTH3'0\" est."
+   },
+   {
+    "n": "BARN_PANEL_WIDTH",
+    "in": 38,
+    "t": "Barn door panel widthBARN_PANEL_WIDTH3'2\" est."
+   },
+   {
+    "n": "BARN_TRACK_X0",
+    "in": 12,
+    "t": "Barn door track west end (x)BARN_TRACK_X01'0\" est."
+   },
+   {
+    "n": "BARN_TRACK_X1",
+    "in": 88,
+    "t": "Barn door track east end (x)BARN_TRACK_X17'4\" est."
+   },
+   {
+    "n": "TUB_LENGTH",
+    "in": 60,
+    "t": "Existing tub lengthTUB_LENGTH5'0\" est."
+   },
+   {
+    "n": "TUB_WIDTH",
+    "in": 30,
+    "t": "Existing tub widthTUB_WIDTH2'6\" est."
+   },
+   {
+    "n": "TOILET_WIDTH",
+    "in": 18,
+    "t": "Existing toilet widthTOILET_WIDTH1'6\" est."
+   },
+   {
+    "n": "TOILET_DEPTH",
+    "in": 28,
+    "t": "Existing toilet depthTOILET_DEPTH2'4\" est."
+   },
+   {
+    "n": "TOILET_CENTER_X",
+    "in": 46,
+    "t": "Toilet drain center (x)TOILET_CENTER_X3'10\" est."
+   },
+   {
+    "n": "VANITY_X0",
+    "in": 55,
+    "t": "Existing vanity west edge (x)VANITY_X04'7\" est."
+   },
+   {
+    "n": "VANITY_X1",
+    "in": 84,
+    "t": "Existing vanity east edge (x)VANITY_X17'0\" est."
+   },
+   {
+    "n": "VANITY_Y0",
+    "in": 186,
+    "t": "Existing vanity north edge (y)VANITY_Y015'6\" est."
+   },
+   {
+    "n": "VANITY_Y1",
+    "in": 205,
+    "t": "Existing vanity south edge (y)VANITY_Y117'1\" est."
+   },
+   {
+    "n": "STARTER_COUNTER_Y0",
+    "in": 160,
+    "t": "Starter counter north end (y)STARTER_COUNTER_Y013'4\" est."
+   },
+   {
+    "n": "STARTER_COUNTER_Y1",
+    "in": 268,
+    "t": "Starter counter south end (y)STARTER_COUNTER_Y122'4\" est."
+   }
+  ],
+  "visible": true
+ },
+ "before": {
+  "state": {
+   "phase": "before",
+   "zoom": 171,
+   "scale": 1.709,
+   "tx": 382.61,
+   "ty": 34.252,
+   "grid": "on"
+  },
+  "beforePressed": "true",
+  "afterPressed": "false"
+ },
+ "view001": {
+  "walls": [
+   "wall-ext-n",
+   "wall-ext-s",
+   "wall-ext-w",
+   "wall-ext-e",
+   "wall-bed-n",
+   "wall-bed-s",
+   "wall-hall-west",
+   "wall-stack",
+   "wall-bath-n",
+   "wall-bath-s",
+   "wall-closet-n-div",
+   "wall-closet-s-div"
+  ],
+  "wall-closet-n-div": true,
+  "wall-closet-s-div": true,
+  "wall-bath-n": true,
+  "wall-bath-s": true,
+  "wall-stack": true,
+  "bathNBox": {
+   "x0": 48,
+   "y0": 180,
+   "x1": 95,
+   "y1": 184
+  },
+  "bathSBox": {
+   "x0": 0,
+   "y0": 244,
+   "x1": 95,
+   "y1": 248
+  },
+  "doorBathEast": true,
+  "barn": {
+   "n": false,
+   "s": false,
+   "anyBarn": 0
+  },
+  "fixtures": [
+   {
+    "t": "fixture-before-tub",
+    "kind": "bathtub",
+    "x": "0",
+    "y": "184",
+    "w": "60",
+    "d": "30",
+    "rot": "90",
+    "ro": "true",
+    "vis": true
+   },
+   {
+    "t": "fixture-before-toilet",
+    "kind": "toilet",
+    "x": "37",
+    "y": "184",
+    "w": "18",
+    "d": "28",
+    "rot": "0",
+    "ro": "true",
+    "vis": true
+   },
+   {
+    "t": "fixture-before-vanity",
+    "kind": "counter",
+    "x": "55",
+    "y": "186",
+    "w": "29",
+    "d": "19",
+    "rot": "0",
+    "ro": "true",
+    "vis": true
+   }
+  ],
+  "dims": {
+   "w": "7'11\"",
+   "d": "5'0\""
+  },
+  "room": {
+   "x0": 0,
+   "y0": 184,
+   "x1": 95,
+   "y1": 244
+  },
+  "roomAttrs": {
+   "x": "0",
+   "y": "184",
+   "w": "95",
+   "h": "60"
+  },
+  "infill": false
+ },
+ "afterAgain": {
+  "phase": "after",
+  "zoom": 171,
+  "scale": 1.709,
+  "tx": 382.61,
+  "ty": 34.252,
+  "grid": "on"
+ },
+ "plan004": {
+  "fit0": {
+   "phase": "after",
+   "zoom": 171,
+   "scale": 1.709,
+   "tx": 382.61,
+   "ty": 34.252,
+   "grid": "on"
+  },
+  "in1": {
+   "phase": "after",
+   "zoom": 214,
+   "scale": 2.136,
+   "tx": 341.388,
+   "ty": -59.513,
+   "grid": "on"
+  },
+  "in1Label": "214%",
+  "out3": {
+   "phase": "after",
+   "zoom": 109,
+   "scale": 1.094,
+   "tx": 441.971,
+   "ty": 169.274,
+   "grid": "on"
+  },
+  "out3Label": "109%",
+  "minZoom": 25,
+  "maxZoom": 800,
+  "fit1": {
+   "phase": "after",
+   "zoom": 171,
+   "scale": 1.709,
+   "tx": 382.61,
+   "ty": 34.252,
+   "grid": "on"
+  },
+  "fitFrame": {
+   "svg": [
+    0,
+    81,
+    1095,
+    900
+   ],
+   "floor": [
+    372,
+    105,
+    723,
+    876
+   ],
+   "inside": true
+  },
+  "wheel": {
+   "phase": "after",
+   "zoom": 268,
+   "scale": 2.68,
+   "tx": 289.185,
+   "ty": -178.508,
+   "grid": "on"
+  },
+  "emptyHit": "plan-svg / svg",
+  "panBefore": {
+   "phase": "after",
+   "zoom": 171,
+   "scale": 1.709,
+   "tx": 382.61,
+   "ty": 34.252,
+   "grid": "on"
+  },
+  "panAfter": {
+   "phase": "after",
+   "zoom": 171,
+   "scale": 1.709,
+   "tx": 502.61,
+   "ty": 114.252,
+   "grid": "on"
+  },
+  "panOnRoom": {
+   "before": {
+    "phase": "after",
+    "zoom": 171,
+    "scale": 1.709,
+    "tx": 502.61,
+    "ty": 114.252,
+    "grid": "on"
+   },
+   "after": {
+    "phase": "after",
+    "zoom": 171,
+    "scale": 1.709,
+    "tx": 452.61,
+    "ty": 84.252,
+    "grid": "on"
+   }
+  },
+  "gridInitial": {
+   "attr": "on",
+   "gridEls": 1,
+   "pressed": "true"
+  },
+  "gridOff": {
+   "attr": "off",
+   "gridEls": 0,
+   "gridVisible": false,
+   "pressed": "false"
+  },
+  "gridOn": {
+   "attr": "on",
+   "gridEls": 1,
+   "gridVisible": true,
+   "pressed": "true"
+  },
+  "readoutDefaultZoom": 171,
+  "nwCornerFromRoomBBox": [
+   382.61016845703125,
+   115.62721252441406
+  ],
+  "nwCornerFromTransform": [
+   382.61,
+   115.62700000000001
+  ],
+  "readoutCorner": {
+   "text": "0'0 1/4\", 0'0 1/4\"",
+   "x": "0.25",
+   "y": "0.25"
+  },
+  "readoutSE": {
+   "text": "11'5\", 12'4\"",
+   "x": "137",
+   "y": "148"
+  },
+  "readoutOutside": "—",
+  "readoutCornerZoomed": {
+   "zoom": 267,
+   "text": "—"
+  }
+ },
+ "errors": []
+}

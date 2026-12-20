@@ -1,0 +1,13 @@
+{
+  "featureId": "FEAT-006",
+  "status": "completed",
+  "startedAt": "",
+  "completedAt": "2026-12-20T00:08:03Z",
+  "repoChanged": true,
+  "commitId": "0ce8a0a",
+  "repoPath": "/Users/craigkelley/Projects/Bathroom",
+  "summary": "Added src/model/history.ts: an immutable History value {present, undoStack, redoStack, maxDepth=200, drag}. execute(history, EditRequest, plan) handles add/move/resize/rotate/delete/replace-layout, re-validating through placeNew/clampMove/clampResize/clampRotate (replace-layout re-checks every object through clampMove) and applying via addObject/replaceObject/removeObject. Rejected or no-op edits return the same history (no entry, redo kept); a recorded command clears redo and trims to 200. Entries hold exact before/after layout snapshots, so undo/redo restore exactly. Drag coalescing: beginDrag/updateDrag/commitDrag/cancelDrag, one drag = one move/resize entry. 46 unit tests in tests/unit/history.test.ts including a randomized stack-wall invariant check; typecheck, lint and npm test (319) pass.",
+  "needsOrchestrator": false,
+  "orchestratorNote": null,
+  "workerSessionId": null
+}

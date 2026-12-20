@@ -1,0 +1,295 @@
+{
+ "exportToast": {
+  "hidden": false,
+  "kind": "info",
+  "text": "Exported “Export Me” as Export Me.bathroom-plan.json."
+ },
+ "filename": "Export Me.bathroom-plan.json",
+ "fileKeys": [
+  "schemaVersion",
+  "id",
+  "name",
+  "createdAt",
+  "updatedAt",
+  "layout"
+ ],
+ "fileSchema": 1,
+ "fileObjs": [
+  {
+   "id": "starter-tub",
+   "kind": "bathtub",
+   "cx": 15,
+   "cy": 220,
+   "w": 60,
+   "d": 30,
+   "rot": 90
+  },
+  {
+   "id": "starter-toilet",
+   "kind": "toilet",
+   "cx": 46,
+   "cy": 204,
+   "w": 18,
+   "d": 28,
+   "rot": 0
+  },
+  {
+   "id": "starter-counter",
+   "kind": "counter",
+   "cx": 84,
+   "cy": 214,
+   "w": 108,
+   "d": 22,
+   "rot": 90
+  }
+ ],
+ "srcItems": [
+  {
+   "id": "b19beeab-5fbc-41be-b1cd-36f12cc42f37",
+   "name": "Export Me",
+   "active": "true"
+  }
+ ],
+ "srcLayout": [
+  {
+   "id": "starter-counter",
+   "kind": "counter",
+   "cx": 84,
+   "cy": 214,
+   "w": 108,
+   "d": 22,
+   "rot": 90,
+   "issue": null
+  },
+  {
+   "id": "starter-toilet",
+   "kind": "toilet",
+   "cx": 46,
+   "cy": 204,
+   "w": 18,
+   "d": 28,
+   "rot": 0,
+   "issue": null
+  },
+  {
+   "id": "starter-tub",
+   "kind": "bathtub",
+   "cx": 15,
+   "cy": 220,
+   "w": 60,
+   "d": 30,
+   "rot": 90,
+   "issue": null
+  }
+ ],
+ "err1": [],
+ "cleanLs": {},
+ "cleanItems": [],
+ "importToast": {
+  "hidden": false,
+  "kind": "info",
+  "text": "Imported “Export Me” from export-Export_Me.bathroom-plan.json."
+ },
+ "impItems": [
+  {
+   "id": "39fd64de-5eef-4072-8d51-2250d0f0cb36",
+   "name": "Export Me",
+   "active": "true"
+  }
+ ],
+ "impLayout": [
+  {
+   "id": "starter-counter",
+   "kind": "counter",
+   "cx": 84,
+   "cy": 214,
+   "w": 108,
+   "d": 22,
+   "rot": 90,
+   "issue": null
+  },
+  {
+   "id": "starter-toilet",
+   "kind": "toilet",
+   "cx": 46,
+   "cy": 204,
+   "w": 18,
+   "d": 28,
+   "rot": 0,
+   "issue": null
+  },
+  {
+   "id": "starter-tub",
+   "kind": "bathtub",
+   "cx": 15,
+   "cy": 220,
+   "w": 60,
+   "d": 30,
+   "rot": 90,
+   "issue": null
+  }
+ ],
+ "impLs": {
+  "bathroom-planner:config:39fd64de-5eef-4072-8d51-2250d0f0cb36": "{\"schemaVersion\":1,\"id\":\"39fd64de-5eef-4072-8d51-2250d0f0cb36\",\"name\":\"Export Me\",\"createdAt\":\"2026-12-20T00:52:08.990Z\",\"updatedAt\":\"2026-12-20T00:52:08.990Z\",\"layout\":{\"schemaVersion\":1,\"objects\":[{\"id\":\"starter-tub\",\"kind\":\"bathtub\",\"cx\":15,\"cy\":220,\"w\":60,\"d\":30,\"rot\":90},{\"id\":\"starter-toilet\",\"kind\":\"toilet\",\"cx\":46,\"cy\":204,\"w\":18,\"d\":28,\"rot\":0},{\"id\":\"starter-counter\",\"kind\":\"counter\",\"cx\":84,\"cy\":214,\"w\":108,\"d\":22,\"rot\":90}]}}",
+  "bathroom-planner:configs": "[{\"id\":\"39fd64de-5eef-4072-8d51-2250d0f0cb36\",\"name\":\"Export Me\",\"updatedAt\":\"2026-12-20T00:52:08.990Z\"}]"
+ },
+ "layoutEqual": true,
+ "newId": true,
+ "cases": {
+  "malformed": {
+   "toast": {
+    "hidden": false,
+    "kind": "error",
+    "text": "Import failed: Not valid JSON: Expected double-quoted property name in JSON at position 20 (line 1 column 21)"
+   },
+   "lsUnchanged": false,
+   "layoutUnchanged": true,
+   "itemsUnchanged": true
+  },
+  "wrongVersion": {
+   "toast": {
+    "hidden": false,
+    "kind": "error",
+    "text": "Import failed: This plan was saved by a newer version of the app (format 99; this app reads up to 1)."
+   },
+   "lsUnchanged": true,
+   "layoutUnchanged": true,
+   "itemsUnchanged": true
+  },
+  "missingLayout": {
+   "toast": {
+    "hidden": false,
+    "kind": "error",
+    "text": "Import failed: Plan layout is invalid: layout is missing or not an object."
+   },
+   "lsUnchanged": true,
+   "layoutUnchanged": true,
+   "itemsUnchanged": true
+  },
+  "wrongShape": {
+   "toast": {
+    "hidden": false,
+    "kind": "error",
+    "text": "Import failed: Not a bathroom plan: expected a JSON object."
+   },
+   "lsUnchanged": true,
+   "layoutUnchanged": true,
+   "itemsUnchanged": true
+  },
+  "stackOverlap": {
+   "toast": {
+    "hidden": false,
+    "kind": "error",
+    "text": "Import failed: Plan rejected: \"starter-toilet\" overlaps the sewer-stack wall."
+   },
+   "lsUnchanged": true,
+   "layoutUnchanged": true,
+   "itemsUnchanged": true
+  },
+  "outside": {
+   "toast": {
+    "hidden": false,
+    "kind": "error",
+    "text": "Import failed: Plan rejected: \"starter-toilet\" is outside the bathroom."
+   },
+   "lsUnchanged": true,
+   "layoutUnchanged": true,
+   "itemsUnchanged": true
+  }
+ },
+ "err2": [],
+ "corruptDraft": {
+  "toast": {
+   "hidden": false,
+   "kind": "error",
+   "text": "Saved data at bathroom-planner:draft is corrupt (not valid JSON); it was left untouched. Starting from the Starter layout."
+  },
+  "lsAfterLoad": {
+   "bathroom-planner:config:314072a7-4b65-4c09-8fc3-4f00e55bb523": "{\"schemaVersion\":1,\"id\":\"314072a7-4b65-4c09-8fc3-4f00e55bb523\",\"name\":\"Keep\",\"createdAt\":\"2026-12-20T00:52:11.967Z\",\"updatedAt\":\"2026-12-20T00:52:11.967Z\",\"layout\":{\"schemaVersion\":1,\"objects\":[{\"id\":\"starter-tub\",\"kind\":\"bathtub\",\"cx\":15,\"cy\":214,\"w\":60,\"d\":30,\"rot\":90},{\"id\":\"starter-toilet\",\"kind\":\"toilet\",\"cx\":46,\"cy\":198,\"w\":18,\"d\":28,\"rot\":0},{\"id\":\"starter-counter\",\"kind\":\"counter\",\"cx\":84,\"cy\":214,\"w\":108,\"d\":22,\"rot\":90}]}}",
+   "bathroom-planner:draft": "{not json",
+   "bathroom-planner:configs": "[{\"id\":\"314072a7-4b65-4c09-8fc3-4f00e55bb523\",\"name\":\"Keep\",\"updatedAt\":\"2026-12-20T00:52:11.967Z\"}]"
+  },
+  "items": [
+   {
+    "id": "314072a7-4b65-4c09-8fc3-4f00e55bb523",
+    "name": "Keep",
+    "active": "false"
+   }
+  ],
+  "objs": [
+   {
+    "id": "starter-counter",
+    "kind": "counter",
+    "cx": 84,
+    "cy": 214,
+    "w": 108,
+    "d": 22,
+    "rot": 90,
+    "issue": null
+   },
+   {
+    "id": "starter-toilet",
+    "kind": "toilet",
+    "cx": 46,
+    "cy": 198,
+    "w": 18,
+    "d": 28,
+    "rot": 0,
+    "issue": null
+   },
+   {
+    "id": "starter-tub",
+    "kind": "bathtub",
+    "cx": 15,
+    "cy": 214,
+    "w": 60,
+    "d": 30,
+    "rot": 90,
+    "issue": null
+   }
+  ],
+  "unchangedOnLoad": true,
+  "afterEdit": {
+   "corruptBackup": "{not json",
+   "draftNowValid": true,
+   "configKept": true
+  }
+ },
+ "corruptIndex": {
+  "toast": {
+   "hidden": false,
+   "kind": "error",
+   "text": "The saved-plans list is corrupt (not valid JSON); it was left untouched."
+  },
+  "items": [],
+  "status": "The saved-plans list is corrupt (not valid JSON); it was left untouched.",
+  "indexKept": true,
+  "configKept": true,
+  "saveToast": {
+   "hidden": false,
+   "kind": "error",
+   "text": "The saved-plans list is corrupt (not valid JSON); it was left untouched."
+  },
+  "saveChangedNothing": true,
+  "importToast": {
+   "hidden": false,
+   "kind": "error",
+   "text": "The saved-plans list is corrupt (not valid JSON); it was left untouched."
+  }
+ },
+ "corruptConfig": {
+  "toast": {
+   "hidden": false,
+   "kind": "error",
+   "text": "Saved data at bathroom-planner:config:314072a7-4b65-4c09-8fc3-4f00e55bb523 is corrupt (not valid JSON); it was left untouched."
+  },
+  "layoutUnchanged": true,
+  "valueKept": true
+ },
+ "err3": [],
+ "requests": [
+  "GET http://localhost:5318/",
+  "GET http://localhost:5318/assets/index-CpBwAPGZ.js",
+  "GET http://localhost:5318/assets/index-DdfqZF5B.css"
+ ]
+}

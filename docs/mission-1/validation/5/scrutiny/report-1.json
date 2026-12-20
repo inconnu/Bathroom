@@ -1,0 +1,53 @@
+{
+  "overallStatus": "pass",
+  "commandResults": {
+    "typecheck": "pass",
+    "lint": "pass",
+    "test": "pass",
+    "build": "pass"
+  },
+  "autoFixesApplied": [],
+  "featureReviews": [
+    {
+      "featureId": "FEAT-015",
+      "commitId": "0530698",
+      "verdict": "approved",
+      "findings": [
+        "Pure scene model src/three/sceneModel.ts: walls are plan.ceilingHeight (CEILING_HEIGHT=120) tall, split along the long axis around every phase opening (wallBoxes L138-176): doors/barn/stair leave 0-80 with a lintel, windows 30-80 with sill and lintel. Objects are objectRect(o) x CATALOG[kind].height (L178-183); Before shows the read-only fixtures.",
+        "Stack wall red in both phases via wall.immutable (wallColor L108-113), which is the accepted orchestrator decision.",
+        "view.ts is reached only via dynamic import in app.ts syncThree (threeModule ??= import('../three/view.ts')); it handles import failure and missing WebGL2 (three-status). dispose() releases geometry, materials, controls, renderer, forces context loss and removes the canvas. data-mesh-count comes from a real scene.traverse count.",
+        "View-only: isEditable() = after && 2d gates edit(), stepHistory, beginDrag and the pointer host; palette, props, undo/redo, zoom and grid are disabled in 3D, and any in-progress drag is cancelled when switching modes. onMode('2d') keeps history and selection.",
+        "Non-blocking: architecture.md's component table names src/three/scene.ts, but the code is sceneModel.ts + view.ts (the As-Built notes record this). Loading or importing a config while in 3D is still allowed (an undoable replace-layout, not an edit control) and just refreshes the scene."
+      ]
+    },
+    {
+      "featureId": "FEAT-016",
+      "commitId": "028bcd6",
+      "verdict": "approved",
+      "findings": [
+        "src/three/walk.ts is pure. walkObstacles reuses wallBoxes with only door/barn-door openings cut and keeps full-height pieces only, so windows and the stair stay solid. moveCircle substeps at <=3 in, moves per axis and bisects to contact, so the walker slides and doesn't tunnel. Rects already overlapped at the start are ignored (covers leaving a wall after a phase change).",
+        "EYE_HEIGHT 64 and WALK_RADIUS 9 match the feature. walkStart falls back to a ring search if the preferred spot is blocked. Objects don't block the walker by orchestrator decision; {objects:true} is implemented and tested but unused.",
+        "view.ts setCameraMode swaps the controls. setModel refreshes the walk obstacles on a phase or layout change. Escape or a lost pointer lock exits through a queued microtask, and leaving 3D resets walking. walk-toggle is disabled until the view is mounted. 21 unit and 5 e2e tests."
+      ]
+    }
+  ],
+  "assertionResults": [
+    {
+      "id": "VAL-3D-001",
+      "status": "passed",
+      "evidence": "Code: buildSceneModel makes 120 in walls for wallsFor(phase), cut around openingsFor(phase) (door heads 80; window sills 30 and heads 80), a red stack wall (SCENE_COLORS.stack 0xd32f2f, one solid 0-120 piece) and one block per placed object with objectRect footprint and CATALOG height. Unit tests in sceneModel.test.ts assert the piece counts, the cut-outs, the stack color and height, object footprints and heights, and that no block hits the stack wall. e2e three.spec.ts covers the After mesh counts, following the phase toggle, furniture blocks, and mode-2d returning with the same layout and selection; it passes against the :5318 preview."
+    },
+    {
+      "id": "VAL-3D-003",
+      "status": "passed",
+      "evidence": "Scratch build (vite build --outDir scratchpad/dist): index-*.js is 87.39 kB (29.62 kB gzip) with 0 occurrences of WebGLRenderer/BufferGeometry. view-*.js is 557.30 kB (137.55 kB gzip) with the Three.js code, reached only through import(`./view-*.js`). index.html has no modulepreload for it. Editing is gated by isEditable (after && 2d) across every edit path. The e2e tests 'nothing is editable in 3D', 'Three.js is not loaded until 3D is first shown' and 'toggling 2D/3D 10 times leaves one canvas and no console errors' pass."
+    }
+  ],
+  "friction": [
+    "Built to a scratch --outDir so the shared dist/ served on :5318 stayed untouched; the e2e suite reused the running preview server.",
+    "Regression check: npm ls --omit=dev shows three@0.187.0 as the only runtime dependency (@types/three is a dev dependency). Milestone 5 commits don't touch src/render, src/store, rules, history or layout, and only add tests (804 insertions, 0 deletions under tests/). All 511 unit tests (23 files) and 81 e2e tests pass, including every sealed M1-M4 spec."
+  ],
+  "milestone": 5,
+  "type": "scrutiny",
+  "sequence": 1
+}

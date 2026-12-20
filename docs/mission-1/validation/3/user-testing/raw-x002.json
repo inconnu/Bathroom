@@ -1,0 +1,434 @@
+{
+ "checks": [
+  {
+   "label": "initial",
+   "stackPresent": true,
+   "stackUnchanged": true,
+   "immutable": true,
+   "overlapping": [],
+   "objs": 3
+  },
+  {
+   "label": "after adding 3 fixtures",
+   "stackPresent": true,
+   "stackUnchanged": true,
+   "immutable": true,
+   "overlapping": [],
+   "objs": 6
+  },
+  {
+   "label": "after drag toward stack",
+   "stackPresent": true,
+   "stackUnchanged": true,
+   "immutable": true,
+   "overlapping": [],
+   "objs": 6
+  },
+  {
+   "label": "after tub drag toward stack",
+   "stackPresent": true,
+   "stackUnchanged": true,
+   "immutable": true,
+   "overlapping": [],
+   "objs": 6
+  },
+  {
+   "label": "after numeric overlap attempt",
+   "stackPresent": true,
+   "stackUnchanged": true,
+   "immutable": true,
+   "overlapping": [],
+   "objs": 6
+  },
+  {
+   "label": "after numeric resize attempt",
+   "stackPresent": true,
+   "stackUnchanged": true,
+   "immutable": true,
+   "overlapping": [],
+   "objs": 6
+  },
+  {
+   "label": "undo 0",
+   "stackPresent": true,
+   "stackUnchanged": true,
+   "immutable": true,
+   "overlapping": [],
+   "objs": 6
+  },
+  {
+   "label": "undo 1",
+   "stackPresent": true,
+   "stackUnchanged": true,
+   "immutable": true,
+   "overlapping": [],
+   "objs": 6
+  },
+  {
+   "label": "undo 2",
+   "stackPresent": true,
+   "stackUnchanged": true,
+   "immutable": true,
+   "overlapping": [],
+   "objs": 6
+  },
+  {
+   "label": "undo 3",
+   "stackPresent": true,
+   "stackUnchanged": true,
+   "immutable": true,
+   "overlapping": [],
+   "objs": 6
+  },
+  {
+   "label": "undo 4",
+   "stackPresent": true,
+   "stackUnchanged": true,
+   "immutable": true,
+   "overlapping": [],
+   "objs": 5
+  },
+  {
+   "label": "undo 5",
+   "stackPresent": true,
+   "stackUnchanged": true,
+   "immutable": true,
+   "overlapping": [],
+   "objs": 4
+  },
+  {
+   "label": "undo 6",
+   "stackPresent": true,
+   "stackUnchanged": true,
+   "immutable": true,
+   "overlapping": [],
+   "objs": 3
+  },
+  {
+   "label": "redo 0",
+   "stackPresent": true,
+   "stackUnchanged": true,
+   "immutable": true,
+   "overlapping": [],
+   "objs": 4
+  },
+  {
+   "label": "redo 1",
+   "stackPresent": true,
+   "stackUnchanged": true,
+   "immutable": true,
+   "overlapping": [],
+   "objs": 5
+  },
+  {
+   "label": "redo 2",
+   "stackPresent": true,
+   "stackUnchanged": true,
+   "immutable": true,
+   "overlapping": [],
+   "objs": 6
+  },
+  {
+   "label": "redo 3",
+   "stackPresent": true,
+   "stackUnchanged": true,
+   "immutable": true,
+   "overlapping": [],
+   "objs": 6
+  },
+  {
+   "label": "redo 4",
+   "stackPresent": true,
+   "stackUnchanged": true,
+   "immutable": true,
+   "overlapping": [],
+   "objs": 6
+  },
+  {
+   "label": "redo 5",
+   "stackPresent": true,
+   "stackUnchanged": true,
+   "immutable": true,
+   "overlapping": [],
+   "objs": 6
+  },
+  {
+   "label": "redo 6",
+   "stackPresent": true,
+   "stackUnchanged": true,
+   "immutable": true,
+   "overlapping": [],
+   "objs": 6
+  },
+  {
+   "label": "after crafted import",
+   "stackPresent": true,
+   "stackUnchanged": true,
+   "immutable": true,
+   "overlapping": [],
+   "objs": 6
+  },
+  {
+   "label": "after reload",
+   "stackPresent": true,
+   "stackUnchanged": true,
+   "immutable": true,
+   "overlapping": [],
+   "objs": 6
+  }
+ ],
+ "toiletAfterDrag": {
+  "from": {
+   "id": "starter-toilet",
+   "kind": "toilet",
+   "cx": 46,
+   "cy": 198,
+   "w": 18,
+   "d": 28,
+   "rot": 0,
+   "issue": "true"
+  },
+  "to": {
+   "id": "starter-toilet",
+   "kind": "toilet",
+   "cx": 36,
+   "cy": 198,
+   "w": 18,
+   "d": 28,
+   "rot": 0,
+   "issue": "true"
+  }
+ },
+ "tubAfterDrag": {
+  "from": {
+   "id": "starter-tub",
+   "kind": "bathtub",
+   "cx": 15,
+   "cy": 214,
+   "w": 60,
+   "d": 30,
+   "rot": 90,
+   "issue": "true"
+  },
+  "to": {
+   "id": "starter-tub",
+   "kind": "bathtub",
+   "cx": 15,
+   "cy": 214,
+   "w": 60,
+   "d": 30,
+   "rot": 90,
+   "issue": "true"
+  }
+ },
+ "toiletAfterNumeric": {
+  "from": {
+   "id": "starter-toilet",
+   "kind": "toilet",
+   "cx": 36,
+   "cy": 198,
+   "w": 18,
+   "d": 28,
+   "rot": 0,
+   "issue": "true"
+  },
+  "to": {
+   "id": "starter-toilet",
+   "kind": "toilet",
+   "cx": 24,
+   "cy": 166,
+   "w": 18,
+   "d": 28,
+   "rot": 0,
+   "issue": "true"
+  },
+  "toast": {
+   "hidden": true,
+   "text": ""
+  },
+  "propCy": "13'10\""
+ },
+ "tubAfterResize": {
+  "id": "starter-tub",
+  "kind": "bathtub",
+  "cx": 21,
+  "cy": 214,
+  "w": 60,
+  "d": 42,
+  "rot": 90,
+  "issue": "true"
+ },
+ "afterUndoAll": [
+  {
+   "id": "starter-counter",
+   "kind": "counter",
+   "cx": 84,
+   "cy": 214,
+   "w": 108,
+   "d": 22,
+   "rot": 90,
+   "issue": null
+  },
+  {
+   "id": "starter-toilet",
+   "kind": "toilet",
+   "cx": 46,
+   "cy": 198,
+   "w": 18,
+   "d": 28,
+   "rot": 0,
+   "issue": null
+  },
+  {
+   "id": "starter-tub",
+   "kind": "bathtub",
+   "cx": 15,
+   "cy": 214,
+   "w": 60,
+   "d": 30,
+   "rot": 90,
+   "issue": null
+  }
+ ],
+ "afterRedoAll": [
+  {
+   "id": "bathtub-1",
+   "kind": "bathtub",
+   "cx": 42,
+   "cy": 260,
+   "w": 60,
+   "d": 30,
+   "rot": 0,
+   "issue": null
+  },
+  {
+   "id": "counter-1",
+   "kind": "counter",
+   "cx": 84,
+   "cy": 214,
+   "w": 60,
+   "d": 22,
+   "rot": 90,
+   "issue": "true"
+  },
+  {
+   "id": "starter-counter",
+   "kind": "counter",
+   "cx": 84,
+   "cy": 214,
+   "w": 108,
+   "d": 22,
+   "rot": 90,
+   "issue": "true"
+  },
+  {
+   "id": "starter-toilet",
+   "kind": "toilet",
+   "cx": 24,
+   "cy": 166,
+   "w": 18,
+   "d": 28,
+   "rot": 0,
+   "issue": "true"
+  },
+  {
+   "id": "starter-tub",
+   "kind": "bathtub",
+   "cx": 21,
+   "cy": 214,
+   "w": 60,
+   "d": 42,
+   "rot": 90,
+   "issue": "true"
+  },
+  {
+   "id": "toilet-1",
+   "kind": "toilet",
+   "cx": 48,
+   "cy": 230,
+   "w": 18,
+   "d": 28,
+   "rot": 0,
+   "issue": "true"
+  }
+ ],
+ "import": {
+  "toast": {
+   "hidden": false,
+   "kind": "error",
+   "text": "Import failed: Plan rejected: \"toilet-9\" overlaps the sewer-stack wall."
+  },
+  "layoutUnchanged": true,
+  "items": []
+ },
+ "afterReload": [
+  {
+   "id": "bathtub-1",
+   "kind": "bathtub",
+   "cx": 42,
+   "cy": 260,
+   "w": 60,
+   "d": 30,
+   "rot": 0,
+   "issue": null
+  },
+  {
+   "id": "counter-1",
+   "kind": "counter",
+   "cx": 84,
+   "cy": 214,
+   "w": 60,
+   "d": 22,
+   "rot": 90,
+   "issue": "true"
+  },
+  {
+   "id": "starter-counter",
+   "kind": "counter",
+   "cx": 84,
+   "cy": 214,
+   "w": 108,
+   "d": 22,
+   "rot": 90,
+   "issue": "true"
+  },
+  {
+   "id": "starter-toilet",
+   "kind": "toilet",
+   "cx": 24,
+   "cy": 166,
+   "w": 18,
+   "d": 28,
+   "rot": 0,
+   "issue": "true"
+  },
+  {
+   "id": "starter-tub",
+   "kind": "bathtub",
+   "cx": 21,
+   "cy": 214,
+   "w": 60,
+   "d": 42,
+   "rot": 90,
+   "issue": "true"
+  },
+  {
+   "id": "toilet-1",
+   "kind": "toilet",
+   "cx": 48,
+   "cy": 230,
+   "w": 18,
+   "d": 28,
+   "rot": 0,
+   "issue": "true"
+  }
+ ],
+ "reloadEqualsRedo": true,
+ "beforeStack": {
+  "imm": "true",
+  "html": "<rect data-testid=\"wall-stack\" class=\"wall wall--stack\" data-kind=\"stack\" data-immutable=\"true\" data-x=\"0\" data-y=\"180\" data-w=\"48\" data-h=\"4\" x=\"0\" y=\"180\" width=\"48\" height=\"4\"></rect>"
+ },
+ "errors": [],
+ "allOk": true,
+ "stack0": "<rect data-testid=\"wall-stack\" class=\"wall wall--stack wall--stack-highlight\" data-kind=\"stack\" data-immutable=\"true\" data-x=\"0\" data-y=\"180\" data-w=\"48\" data-h=\"4\" x=\"0\" y=\"180\" width=\"48\" height=\"4\"></rect>"
+}
